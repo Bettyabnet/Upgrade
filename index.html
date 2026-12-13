@@ -1099,6 +1099,11 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
       </table>
     </div>
     <p class="advanced-muted" style="margin-top:8px">Totals include only distributions and payments dated within the selected month. Outstanding = distributions minus payments.</p>
+    <div class="form-grid-2" style="margin-top:14px;align-items:end">
+      <div class="form-group"><label for="monthly-pdf-member">Create individual monthly PDF</label><select id="monthly-pdf-member"></select></div>
+      <div class="form-group"><button class="secondary" style="width:100%" onclick="exportMonthlyMemberPDF()">Download member PDF</button></div>
+    </div>
+    <p class="advanced-muted">Choose a member to create a separate, print-ready PDF for the selected month.</p>
   </div>
   <div class="advanced-panel">
     <div class="form-card-title">Sales & collections</div>
@@ -2178,6 +2183,12 @@ function renderMonthlySummary(){
   const monthDist=distributions.filter(d=>String(d.date||"").slice(0,7)===month);
   const monthPays=payments.filter(p=>String(p.date||"").slice(0,7)===month);
   const members=[...new Set([...MEMBERS,...monthDist.map(d=>d.member),...monthPays.map(p=>p.member)])];
+  const memberSelect=document.getElementById("monthly-pdf-member");
+  if(memberSelect){
+    const previous=memberSelect.value;
+    memberSelect.innerHTML=members.map(m=>'<option value="'+escapeHTML(m)+'">'+escapeHTML(m)+'</option>').join("");
+    if(members.includes(previous))memberSelect.value=previous;
+  }
   let grandDist=0,grandPaid=0;
   body.innerHTML=members.map(member=>{
     const dist=monthDist.filter(d=>d.member===member).reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
@@ -2187,6 +2198,62 @@ function renderMonthlySummary(){
   }).join("");
   foot.innerHTML="<tr><th>All members</th><th>"+fmtFull(grandDist)+"</th><th>"+fmtFull(grandPaid)+"</th><th>"+fmtFull(grandDist-grandPaid)+"</th></tr>";
 }
+
+function exportMonthlyMemberPDF(){
+  const month=document.getElementById("report-month")?.value;
+  const member=document.getElementById("monthly-pdf-member")?.value;
+  if(!month||!member){showToast("Choose a month and member first.");return;}
+  const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const money=v=>"ETB "+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const ds=distributions.filter(d=>String(d.date||"").slice(0,7)===month&&d.member===member);
+  const ps=payments.filter(p=>String(p.date||"").slice(0,7)===month&&p.member===member);
+  const distTotal=ds.reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
+  const payTotal=ps.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const monthLabel=new Date(month+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const w=window.open("","_blank");
+  if(!w){showToast("Please allow pop-ups to create the PDF report.");return;}
+  w.document.open();
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(member)} - ${esc(monthLabel)} Monthly Report</title><style>
+    @page{size:A4 portrait;margin:16mm}*{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;color:#202938;font-size:11px;line-height:1.45;margin:0}
+    h1{font-size:23px;color:#173b70;margin:0 0 5px}
+    .subtitle{font-size:14px;color:#475467;margin:0 0 18px}
+    .meta{border-bottom:1px solid #cbd5e1;padding-bottom:12px;margin-bottom:18px;color:#667085}
+    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}
+    .stat{border:1px solid #cbd5e1;background:#f4f7fb;padding:10px;border-radius:4px}
+    .stat span{display:block;font-size:9px;color:#667085;margin-bottom:4px;text-transform:uppercase}
+    .stat strong{font-size:13px;color:#173b70}
+    h2{font-size:14px;color:#173b70;margin:20px 0 8px}
+    table{width:100%;border-collapse:collapse;margin-bottom:12px}
+    th,td{border:1px solid #cbd5e1;padding:7px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+    thead{display:table-header-group}tr{break-inside:avoid;page-break-inside:avoid}
+    thead th{background:#eaf0f8!important}tbody tr:nth-child(even){background:#f7f9fc}
+    tfoot th{background:#edf2f8!important}
+    .balance{margin-top:20px;padding:13px;background:#edf2f8;border:1px solid #cbd5e1;text-align:right;font-size:14px}
+    @media print{body{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
+    @media screen{body{max-width:850px;margin:24px auto;padding:24px;background:white;box-shadow:0 1px 8px #0002}}
+  </style></head><body>
+    <h1>Monthly Member Report</h1><p class="subtitle">${esc(member)} · ${esc(monthLabel)}</p>
+    <div class="meta">Generated: ${esc(new Date().toLocaleString())}</div>
+    <div class="totals">
+      <div class="stat"><span>Total distributions</span><strong>${money(distTotal)}</strong></div>
+      <div class="stat"><span>Total payments</span><strong>${money(payTotal)}</strong></div>
+      <div class="stat"><span>Outstanding balance</span><strong>${money(distTotal-payTotal)}</strong></div>
+    </div>
+    <h2>Distribution details</h2>
+    <table><thead><tr><th>Date</th><th>Fabric</th><th>Rolls</th><th>Per roll</th><th>Quantity</th><th>Unit</th><th>Unit price</th><th>Total (ETB)</th></tr></thead><tbody>
+    ${ds.length?ds.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)}</td><td>${esc(d.unit)}</td><td>${money(d.price)}</td><td>${money(d.totalAmount)}</td></tr>`).join(""):'<tr><td colspan="8">No distributions recorded for this month.</td></tr>'}
+    </tbody><tfoot><tr><th colspan="7">Distribution total</th><th>${money(distTotal)}</th></tr></tfoot></table>
+    <h2>Payment details</h2>
+    <table><thead><tr><th>Date</th><th>Company</th><th>Payment method</th><th>Amount (ETB)</th><th>Notes</th></tr></thead><tbody>
+    ${ps.length?ps.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.company)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${esc(p.notes||"")}</td></tr>`).join(""):'<tr><td colspan="5">No payments recorded for this month.</td></tr>'}
+    </tbody><tfoot><tr><th colspan="3">Payment total</th><th colspan="2">${money(payTotal)}</th></tr></tfoot></table>
+    <div class="balance">Outstanding balance: <strong>${money(distTotal-payTotal)}</strong></div>
+    <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
 function renderReports(){
   const ds=periodFilter(distributions),ps=periodFilter(payments);
   const sales=ds.reduce((a,d)=>a+Number(d.totalAmount||0),0),paid=ps.reduce((a,p)=>a+Number(p.amount||0),0);

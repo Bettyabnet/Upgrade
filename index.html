@@ -1768,7 +1768,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group"><label>From</label><input type="date" id="report-from" onchange="renderReports()"></div>
       <div class="form-group"><label>To</label><input type="date" id="report-to" onchange="renderReports()"></div>
     </div>
-    <div class="report-period-actions"><button type="button" class="btn-sm btn-edit" onclick="clearReportPeriod()">Clear date range · All dates</button></div>
+    <div class="report-period-actions"><button type="button" class="btn-sm btn-edit" onclick="clearReportPeriod()">Clear</button></div>
   </div>
   <div class="advanced-panel">
     <div class="form-card-title">Monthly member summary</div>
@@ -1781,9 +1781,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       </table>
     </div>
     <p class="advanced-muted" style="margin-top:8px">Totals include only distributions and payments dated within the selected month. Outstanding = distributions minus payments.</p>
-    <div class="form-grid-2" style="margin-top:14px;align-items:end">
-      <div class="form-group"><label for="monthly-pdf-member">Create individual monthly PDF</label><select id="monthly-pdf-member"></select></div>
-      <div class="form-group"><button class="secondary" style="width:100%" onclick="exportMonthlyMemberPDF()">Download member PDF</button></div>
+    <div class="member-pdf-row" style="margin-top:14px">
+      <div class="form-group"><label for="monthly-pdf-member">Member PDF</label><select id="monthly-pdf-member"></select></div>
+      <button type="button" class="member-pdf-download" onclick="exportMonthlyMemberPDF()">Download</button>
     </div>
     <p class="advanced-muted">Choose a member to create a separate, print-ready PDF for the selected month.</p>
   </div>
@@ -3261,6 +3261,15 @@ function exportReportPDF(){
       .balance{break-inside:avoid;page-break-inside:avoid}
     }
   
+
+/* Compact, polished member PDF action and report date controls */
+.member-pdf-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:end}
+.member-pdf-row .form-group{min-width:0;margin-bottom:0}
+.member-pdf-download{min-height:52px;margin-bottom:0;padding:11px 14px;border:1px solid #93C5FD;border-radius:13px;background:linear-gradient(135deg,#2563EB,#1E3A8A);color:#fff;font:800 16px 'Noto Sans Ethiopic',sans-serif;letter-spacing:.2px;box-shadow:0 5px 14px rgba(37,99,235,.28);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.member-pdf-download:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 7px rgba(37,99,235,.22)}
+.report-period-actions button{min-width:76px;min-height:42px;padding:8px 13px;font-size:14px;border-radius:10px}
+.report-period-grid input[type=date]{min-width:0;width:100%;padding:11px 8px;font-size:14px}
+@media(max-width:360px){.member-pdf-row{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.member-pdf-download{font-size:14px;padding:9px 8px}}
 </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${monthlySummary}${sections}
   <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
   w.document.close();

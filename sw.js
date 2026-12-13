@@ -1,4 +1,4 @@
-const CACHE = "textile-v35";
+const CACHE = "textile-v36";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", event => {

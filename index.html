@@ -1193,7 +1193,7 @@ body[data-management-theme="midnight"] .form-card,body[data-management-theme="mi
   <div class="advanced-panel"><div class="form-card-title">3. Record distributions / sales</div><p class="advanced-muted">Open Distribution, choose date, member and fabric, enter quantity and selling price, then save. If stock tracking has been initialized for that fabric and unit, the app checks availability and deducts the quantity automatically.</p></div>
   <div class="advanced-panel"><div class="form-card-title">4. Record payments and edit records</div><p class="advanced-muted">Use Payment to record money received. Open Records to edit or delete a distribution or payment. A distribution linked to stock cannot change its fabric or unit during editing; delete and re-enter it to keep stock correct.</p></div>
   <div class="advanced-panel"><div class="form-card-title">5. Reports and profit</div><p class="advanced-muted">Reports shows sales, collections, outstanding balance, stock valuation and a gross-profit estimate for sales with recorded purchase costs. Older sales without cost data are excluded. Other expenses are not included in profit yet.</p></div>
-  <div class="advanced-panel"><div class="form-card-title">6. Back up your records</div><p class="advanced-muted">From Dashboard, choose Backup download regularly and keep the JSON file somewhere safe. Restore only the correct backup. Before restoring, the app downloads a safety copy of the current data. Data is stored in this browser on this device; it does not automatically sync to other devices.</p></div>
+  <div class="advanced-panel"><div class="form-card-title">6. Back up your records</div><p class="advanced-muted">From Dashboard, choose Download PDF Backup regularly and save the printable PDF somewhere safe. The PDF contains separate distribution and payment tables with totals, plus fabric, incoming-stock, stock-movement and change-history records. It is a readable archive, not a restore file. Your working data remains stored in this browser on this device and does not automatically sync to other devices.</p></div>
   <div class="advanced-panel"><div class="form-card-title">7. Change history</div><p class="advanced-muted">Open History to review key changes recorded on this device. Export the history file if you need a separate copy. Clearing history does not clear sales, payments or stock.</p></div>
 </div>
 <!-- ========== አባላት ========== -->
@@ -2532,7 +2532,11 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "የተከፈለ መጠን (ብር) *":"Amount Paid (ETB) *","📊 ከክፍያ በኋላ ያለ ሂሳብ":"📊 Balance After Payment",
   "አሁን ያለ ቀሪ ዕዳ":"Current Outstanding","የሚከፈለው":"Payment Amount","የሚቀረው":"Remaining Balance",
   "ማጣቀሻ / ማስታወሻ":"Reference / Notes","ደረሰኝ ቁጥር፣ ማስታወሳ...":"Receipt number, notes...","✅ ክፍያ መዝግብ":"✅ Save Payment",
-  "ሁሉም መዝገቦች":"All Records","ሁሉንም ዳታ ተሰርዟል":"All data deleted"
+  "ሁሉም መዝገቦች":"All Records","ሁሉም":"All","አጽዳ":"Clear","የአባላት ሂሳብ":"Member Accounts","ሁሉንም ዳታ ተሰርዟል":"All data deleted",
+  "የጨርቅ ዓይነት":"Fabric Type","የተቀበሉት ክፍሎች":"Units received","በአንድ ክፍል ያለ ሜትር":"Meters per roll",
+  "የክፍያ ዘዴ ይጻፉ...":"Enter payment method...","ለምሳሌ፡ 150":"Example: 150","ለምሳሌ፡ 22.85":"Example: 22.85",
+  "ለምሳሌ፡ 260":"Example: 260","ለምሳሌ፡ 800000":"Example: 800000","የሚከፈለው":"Amount to pay",
+  "የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity","የአባላት ቀሪ ሂሳብ":"Member Outstanding Balances"
  };
  function applyAppLanguage() {
   const lang = localStorage.getItem(APP_LANGUAGE_KEY) || "am";

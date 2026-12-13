@@ -1178,6 +1178,31 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 @keyframes dashSheen{to{transform:translateX(70%) rotate(8deg)}}
 @keyframes dashBarRise{to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){#tab-dashboard.dashboard-motion *{animation:none!important;transition:none!important}}
+
+/* Refined dashboard chart entrance: headings arrive first, then each month and bar cascades in. */
+#tab-dashboard.dashboard-motion .chart-heading{animation:dashFadeUp .62s cubic-bezier(.18,.75,.22,1) .36s both}
+#tab-dashboard.dashboard-motion .chart-legend{animation:dashFadeUp .58s cubic-bezier(.18,.75,.22,1) .48s both}
+#tab-dashboard.dashboard-motion .management-chart .mchart-bar{
+  animation:dashBarRise 1.05s cubic-bezier(.16,.78,.2,1) both;
+  animation-delay:calc(.48s + var(--dash-index,0)*.075s);
+  filter:drop-shadow(0 2px 3px color-mix(in srgb,var(--gold) 18%,transparent));
+}
+#tab-dashboard.dashboard-motion .management-chart .mchart-month small{
+  animation:dashFadeUp .48s ease both;
+  animation-delay:calc(.82s + var(--month-index,0)*.075s);
+}
+@keyframes dashBarRise{
+  0%{transform:scaleY(.025);opacity:.25;filter:brightness(1.35)}
+  72%{transform:scaleY(1.035);opacity:1}
+  100%{transform:scaleY(1);opacity:1;filter:brightness(1)}
+}
+@media(prefers-reduced-motion:reduce){
+  #tab-dashboard.dashboard-motion .chart-heading,
+  #tab-dashboard.dashboard-motion .chart-legend,
+  #tab-dashboard.dashboard-motion .management-chart .mchart-bar,
+  #tab-dashboard.dashboard-motion .management-chart .mchart-month small{animation:none!important;filter:none!important}
+}
+
 </style>
 
 </head>
@@ -2601,6 +2626,9 @@ function triggerDashboardEntrance(){
   const root=document.getElementById('tab-dashboard');if(!root)return;
   root.classList.remove('dashboard-motion');
   root.querySelectorAll('.summary-card,.member-bal-card,.recent-row').forEach((el,i)=>el.style.setProperty('--dash-index',i%8));
+  root.querySelectorAll('.management-chart .mchart-month').forEach((el,i)=>el.style.setProperty('--month-index',i));
+  root.querySelectorAll('.management-chart .mchart-bar').forEach((el,i)=>el.style.setProperty('--dash-index',i));
+  root.querySelectorAll('.management-chart .mchart-month small').forEach((el,i)=>el.style.setProperty('--month-index',i));
   void root.offsetWidth;root.classList.add('dashboard-motion');
 }
 function renderDashboard() {

@@ -2184,7 +2184,14 @@ function showTab(id, btn, slideDirection) {
   }
   const navButtons=[...document.querySelectorAll("nav .nav-btn")];
   const matching=btn||navButtons.find(b=>(b.getAttribute("onclick")||"").includes("'"+id+"'"));
-  if(matching)matching.classList.add("active");
+  if(matching){
+    matching.classList.add("active");
+    const nav=matching.closest("nav");
+    if(nav){
+      const targetLeft=matching.offsetLeft-(nav.clientWidth-matching.offsetWidth)/2;
+      nav.scrollTo({left:Math.max(0,targetLeft),behavior:"smooth"});
+    }
+  }
   if (id === "dashboard") renderDashboard();
   if (id === "materials") renderMaterials();
   if (id === "records")   { renderDistRecords(); renderPayRecords(); }

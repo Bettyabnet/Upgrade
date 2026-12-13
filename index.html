@@ -11,6 +11,7 @@
 <link rel="manifest" href="./manifest.json">
 <title>ጨርቅ አስተዳደር</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;900&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root {
   --gold:    #60A5FA;
@@ -651,6 +652,43 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
 .nav-btn{min-width:74px!important}
 @media(max-width:390px){.advanced-grid{gap:8px}.advanced-stat{padding:10px}.advanced-stat strong{font-size:16px}}
 
+/* Luxury dashboard refresh */
+body{font-family:"DM Sans","Noto Sans Ethiopic","Segoe UI",sans-serif;background-image:radial-gradient(ellipse at 8% 8%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 34%),radial-gradient(ellipse at 92% 30%,color-mix(in srgb,var(--blue) 9%,transparent),transparent 30%)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:repeating-linear-gradient(45deg,transparent 0 17px,color-mix(in srgb,var(--gold) 16%,transparent) 18px,transparent 19px 36px),repeating-linear-gradient(-45deg,transparent 0 17px,color-mix(in srgb,var(--blue) 12%,transparent) 18px,transparent 19px 36px);mask-image:linear-gradient(to bottom,black,transparent 75%)}
+.header-title,.section-title,.form-card-title{font-family:"Playfair Display","Noto Sans Ethiopic",Georgia,serif}
+.logo-wrap{background:linear-gradient(135deg,#38202d,#754354,#b98570);box-shadow:0 7px 22px #0003,inset 0 1px #ffffff44}
+.luxury-hero{position:relative;overflow:hidden;min-height:178px;margin:0 0 18px;padding:23px 20px;border-radius:23px;color:#fff9f2;background:linear-gradient(118deg,#38202d 0%,#754354 48%,#b98570 100%);box-shadow:0 14px 32px #5733442b;isolation:isolate}
+.luxury-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.24;background:repeating-linear-gradient(135deg,transparent 0 12px,#fff 13px,transparent 14px 25px),repeating-linear-gradient(45deg,transparent 0 20px,#e7c9aa 21px,transparent 22px 40px);mask-image:linear-gradient(90deg,black,transparent 80%)}
+.hero-copy{position:relative;z-index:2;max-width:78%}.hero-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#f0d6b5}.hero-copy h2{font:700 clamp(20px,5vw,28px)/1.2 "Playfair Display","Noto Sans Ethiopic",Georgia,serif;margin:10px 0 7px;max-width:350px}.hero-copy p{font-size:12px;color:#f6e9e0;margin:0;letter-spacing:.2px}
+.hero-art{position:absolute;right:-8px;top:0;width:48%;height:100%;opacity:.72;pointer-events:none}.hero-art:before,.hero-art:after{content:"";position:absolute;border:1px solid #f2d8bb;border-radius:50%;width:132px;height:132px;right:12px;top:18px;box-shadow:0 0 0 10px #ffffff0a,0 0 0 22px #ffffff0a,0 0 0 34px #ffffff0a;animation:bossOrbit 18s linear infinite}.hero-art:after{width:84px;height:84px;right:36px;top:42px;border-style:dashed;animation-direction:reverse;animation-duration:24s}.hero-art span{position:absolute;color:#f6d7ae;font-size:19px;animation:bossTwinkle 3.5s ease-in-out infinite}.hero-art span:nth-child(1){right:35px;top:22px}.hero-art span:nth-child(2){right:135px;top:104px;font-size:14px;animation-delay:1s}.hero-art span:nth-child(3){right:10px;bottom:23px;animation-delay:1.8s}.hero-art i{position:absolute;width:100px;height:2px;background:linear-gradient(90deg,transparent,#f5d6b4,transparent);right:4px;top:50%;transform:rotate(-36deg)}.hero-thread{position:absolute;right:15px;bottom:-20px;font-size:105px;color:#f5d8b8;opacity:.17;transform:rotate(-25deg)}
+@keyframes bossOrbit{to{transform:rotate(360deg)}}@keyframes bossTwinkle{50%{opacity:.35;transform:scale(.8)}}
+.theme-panel{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;margin:0 0 20px;border-radius:16px;background:var(--ui-surface,var(--card));border:1px solid var(--ui-line,var(--border2));box-shadow:var(--ui-shadow,var(--shadow))}
+.theme-panel strong{display:block;font-size:13px;color:var(--ui-ink,var(--text))}.theme-panel small{display:block;color:var(--ui-muted,var(--text3));font-size:10px;margin-top:3px}
+.theme-panel select{max-width:58%;padding:10px 11px;border-radius:11px;font-size:12px;background:var(--ui-bg,var(--bg2));color:var(--ui-ink,var(--text));border:1px solid var(--ui-line,var(--border2))}
+.summary-card,.form-card,.backup-panel,.member-bal-card,.txn-card,.pay-card,.advanced-panel,.material-row{transition:transform .28s ease,box-shadow .28s ease,border-color .28s ease}
+.summary-card:hover,.form-card:hover,.backup-panel:hover,.advanced-panel:hover{transform:translateY(-2px);box-shadow:0 14px 34px color-mix(in srgb,var(--text) 12%,transparent)}
+.btn-primary,.btn-sm,.btn-backup,.sub-tab,.nav-btn{transition:transform .2s ease,filter .2s ease,box-shadow .2s ease}
+.btn-primary:active,.btn-sm:active,.btn-backup:active{transform:scale(.975)}
+.tab.active .summary-card{animation:bossRise .55s both}.tab.active .summary-card:nth-child(2){animation-delay:.08s}.tab.active .summary-card:nth-child(3){animation-delay:.16s}.tab.active .summary-card:nth-child(4){animation-delay:.24s}
+@keyframes bossRise{from{opacity:0;transform:translateY(13px)}to{opacity:1;transform:translateY(0)}}
+.chart-panel{padding:17px 16px 14px;margin:0 0 22px;border-radius:20px;background:var(--ui-surface,var(--card));border:1px solid var(--ui-line,var(--border2));box-shadow:var(--ui-shadow,var(--shadow))}
+.chart-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}.chart-heading p{margin:4px 0 0;color:var(--ui-muted,var(--text3));font-size:11px}.chart-mark{font-size:24px;color:var(--gold)}
+.chart-legend{display:flex;gap:18px;margin:17px 0 9px;font-size:11px;color:var(--ui-muted,var(--text3))}.chart-legend span{display:flex;align-items:center;gap:6px}.chart-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}.legend-dist{background:var(--blue)}.legend-pay{background:var(--green)}
+.management-chart{height:154px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;padding:8px 2px 0;border-bottom:1px solid var(--ui-line,var(--border2))}
+.mchart-month{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;gap:7px}.mchart-bars{height:112px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--ui-line,var(--border2));background:repeating-linear-gradient(to top,transparent 0 27px,color-mix(in srgb,var(--ui-line,var(--border2)) 65%,transparent) 28px,transparent 29px)}
+.mchart-bar{width:min(13px,34%);min-height:3px;border-radius:5px 5px 1px 1px;transform-origin:bottom;animation:bossBarRise .8s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 2px 6px #00000012}.mchart-bar.dist{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 65%,white),var(--blue))}.mchart-bar.pay{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 55%,white),var(--green))}
+.mchart-month small{font-size:10px;color:var(--ui-muted,var(--text3));white-space:nowrap}.mchart-empty{grid-column:1/-1;align-self:center;text-align:center;color:var(--ui-muted,var(--text3));font-size:12px;padding:20px 0}
+@keyframes bossBarRise{from{transform:scaleY(.08);opacity:.35}to{transform:scaleY(1);opacity:1}}
+body[data-management-theme="roseGold"]{--bg:#f8f0ee;--bg2:#f1dfe1;--bg3:#ead0d5;--card:#fffaf7;--border:#ead9d7;--border2:#d9b9bd;--text:#452c35;--text2:#704d59;--text3:#927a80;--gold:#a85f70;--gold2:#c58b8d;--gold3:#f0d6d4;--goldDim:#824454;--blue:#a85f70;--green:#6d8b78;--ui-bg:#f8f0ee;--ui-surface:#fffaf7;--ui-ink:#452c35;--ui-muted:#927a80;--ui-line:#ead9d7;--ui-primary:#a85f70;--ui-primary-soft:#f1dfe1}
+body[data-management-theme="midnight"]{--bg:#211d2b;--bg2:#30283a;--bg3:#463650;--card:#30283a;--border:#51435d;--border2:#665572;--text:#f8f0f5;--text2:#e5d5e8;--text3:#c0afc7;--gold:#b58ac7;--gold2:#d1b1d8;--gold3:#eadcf0;--goldDim:#9367a8;--blue:#b58ac7;--green:#8bb7a0;--ui-bg:#211d2b;--ui-surface:#30283a;--ui-ink:#f8f0f5;--ui-muted:#c0afc7;--ui-line:#51435d;--ui-primary:#b58ac7;--ui-primary-soft:#463650}
+body[data-management-theme="cocoa"]{--bg:#f2e9df;--bg2:#ead9ca;--bg3:#ddc6b2;--card:#fffaf3;--border:#e4d3c4;--border2:#d3bba7;--text:#402b22;--text2:#6d5143;--text3:#8c7568;--gold:#bd8051;--gold2:#d7a77b;--gold3:#f0ddc8;--goldDim:#81513c;--blue:#81513c;--green:#6d8460;--ui-bg:#f2e9df;--ui-surface:#fffaf3;--ui-ink:#402b22;--ui-muted:#8c7568;--ui-line:#e4d3c4;--ui-primary:#81513c;--ui-primary-soft:#ead9ca}
+body[data-management-theme="ocean"]{--bg:#eaf1f3;--bg2:#dcebef;--bg3:#c9dfe5;--card:#fbffff;--border:#d4e1e5;--border2:#bfd3db;--text:#203945;--text2:#47636e;--text3:#718892;--gold:#c5a36c;--gold2:#dfc18b;--gold3:#f2e7d0;--goldDim:#397b91;--blue:#397b91;--green:#5f8b7b;--ui-bg:#eaf1f3;--ui-surface:#fbffff;--ui-ink:#203945;--ui-muted:#718892;--ui-line:#d4e1e5;--ui-primary:#397b91;--ui-primary-soft:#dcebef}
+body[data-management-theme="emerald"]{--bg:#eaf1e9;--bg2:#dce9d9;--bg3:#c8dcc4;--card:#fbfff9;--border:#d4e2d0;--border2:#bdd0b7;--text:#253c2a;--text2:#4f6852;--text3:#768a78;--gold:#b69b5d;--gold2:#d4bd82;--gold3:#efe4c4;--goldDim:#4e7857;--blue:#4e7857;--green:#568b65;--ui-bg:#eaf1e9;--ui-surface:#fbfff9;--ui-ink:#253c2a;--ui-muted:#768a78;--ui-line:#d4e2d0;--ui-primary:#4e7857;--ui-primary-soft:#dce9d9}
+body[data-management-theme="midnight"] header,body[data-management-theme="midnight"] nav{background:#292331}
+body[data-management-theme="midnight"] input,body[data-management-theme="midnight"] select{background:#292331;color:var(--text);border-color:var(--border2)}
+body[data-management-theme="midnight"] .form-card,body[data-management-theme="midnight"] .backup-panel,body[data-management-theme="midnight"] .advanced-panel,body[data-management-theme="midnight"] .chart-panel,body[data-management-theme="midnight"] .theme-panel{background:#30283a;color:var(--text)}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
+
 </style>
 
 </head>
@@ -847,6 +885,8 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
 <!-- ========== ዳሽቦርድ ========== -->
 
 <div id="tab-dashboard" class="tab active">
+  <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>ንግድዎን በውብ መንገድ ያስተዳድሩ</h2><p>እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
+  <div class="theme-panel"><div><strong>Choose your app style</strong><small>Saved on this device</small></div><select id="management-theme" aria-label="Choose app theme"><option value="classic">Classic Blue</option><option value="roseGold">Rose Gold Atelier</option><option value="midnight">Midnight Orchid</option><option value="cocoa">Cocoa & Copper</option><option value="ocean">Ocean Pearl</option><option value="emerald">Emerald Velvet</option></select></div>
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">
     <div class="summary-card" style="border-top: 3px solid #F0B429;">
@@ -871,6 +911,7 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
     </div>
   </div>
 
+  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">የ6 ወር የንግድ እንቅስቃሴ</div><p>ስርጭቶችን እና ክፍያዎችን ያወዳድሩ</p></div><span class="chart-mark">✦</span></div><div class="chart-legend"><span><i class="legend-dist"></i> ስርጭት</span><span><i class="legend-pay"></i> ክፍያ</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div></div>
   <div class="section-title">ማህደር</div>
   <div class="backup-panel">
     <div class="data-stats">
@@ -1923,6 +1964,26 @@ function deletePay(id) {
 }
 
 // ============ RENDER FUNCTIONS ============
+function applyManagementTheme(name){
+ const allowed=["classic","roseGold","midnight","cocoa","ocean","emerald"];
+ const theme=allowed.includes(name)?name:"classic";
+ document.body.dataset.managementTheme=theme;
+ const picker=document.getElementById("management-theme");
+ if(picker)picker.value=theme;
+ try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
+}
+function renderManagementChart(){
+ const el=document.getElementById("management-chart");if(!el)return;
+ const now=new Date(),months=[];
+ for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:new Intl.DateTimeFormat("en-US",{month:"short"}).format(d)})}
+ const sums=months.map(m=>({...m,dist:0,pay:0}));
+ distributions.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.dist+=Number(x.totalAmount)||0});
+ payments.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.pay+=Number(x.amount)||0});
+ const max=Math.max(1,...sums.flatMap(x=>[x.dist,x.pay]));
+ if(!sums.some(x=>x.dist||x.pay)){el.innerHTML='<div class="mchart-empty">የ6 ወር እንቅስቃሴዎ ስርጭትና ክፍያ ሲመዘግቡ እዚህ ይታያል።</div>';return}
+ el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
+}
+
 function renderDashboard() {
   const totalDist   = distributions.reduce((s,d)=>s+d.totalAmount,0);
   const totalPaid   = payments.reduce((s,p)=>s+p.amount,0);
@@ -1932,6 +1993,7 @@ function renderDashboard() {
   document.getElementById("d-outstanding").textContent = fmt(outstanding);
   document.getElementById("d-count").textContent       = distributions.length;
   updateDataStats();
+  renderManagementChart();
 
   const grid = document.getElementById("d-member-grid");
   grid.innerHTML = MEMBERS.map(name => {
@@ -2417,6 +2479,8 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
 
 // ============ INIT ============
 loadData();
+applyManagementTheme(localStorage.getItem("boss_management_theme")||"classic");
+document.getElementById("management-theme").addEventListener("change",e=>applyManagementTheme(e.target.value));
 setHeaderDate();
 document.getElementById("f-date").value = getToday();
 document.getElementById("p-date").value = getToday();

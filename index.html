@@ -1033,6 +1033,14 @@ html[data-management-theme] .nav-btn.active{background:var(--bg3)!important;colo
 html[data-management-theme] .summary-card,html[data-management-theme] .form-card,html[data-management-theme] .chart-panel,html[data-management-theme] .theme-panel,html[data-management-theme] .backup-panel,html[data-management-theme] .advanced-panel,html[data-management-theme] .member-bal-card,html[data-management-theme] .txn-card,html[data-management-theme] .pay-card,html[data-management-theme] .material-row,html[data-management-theme] .report-card,html[data-management-theme] .audit-card,html[data-management-theme] .modal-content{background:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important}
 html[data-management-theme] input,html[data-management-theme] select,html[data-management-theme] textarea{background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border2)!important}
 
+
+/* Visible slide transition for touch-driven section changes. */
+@keyframes sectionSlideFromRight{from{opacity:.72;transform:translateX(34px)}to{opacity:1;transform:translateX(0)}}
+@keyframes sectionSlideFromLeft{from{opacity:.72;transform:translateX(-34px)}to{opacity:1;transform:translateX(0)}}
+.tab.slide-in-left{animation:sectionSlideFromRight .22s ease-out}
+.tab.slide-in-right{animation:sectionSlideFromLeft .22s ease-out}
+main{touch-action:pan-y}
+
 </style>
 
 </head>
@@ -2041,11 +2049,17 @@ function dismissBanner() {
 }
 
 // ============ TAB NAVIGATION ============
-function showTab(id, btn) {
-  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
-  document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
-  document.getElementById("tab-" + id).classList.add("active");
-  btn.classList.add("active");
+function showTab(id, btn, slideDirection) {
+  const target=document.getElementById("tab-"+id);
+  if(!target)return;
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active","slide-in-left","slide-in-right"));
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+  target.classList.add("active");
+  const navButtons=[...document.querySelectorAll("nav .nav-btn")];
+  const matching=btn||navButtons.find(b=>(b.getAttribute("onclick")||"").includes("'"+id+"'"));
+  if(matching)matching.classList.add("active");
+  if(slideDirection==="left")target.classList.add("slide-in-left");
+  if(slideDirection==="right")target.classList.add("slide-in-right");
   if (id === "dashboard") renderDashboard();
   if (id === "materials") renderMaterials();
   if (id === "records")   { renderDistRecords(); renderPayRecords(); }
@@ -2993,37 +3007,42 @@ restoreEntryDates();
 applyManagementTheme("roseGold");
 initBilingualLanguage();
 
-/* Mobile swipe navigation: horizontal swipe changes the active app section. */
+/* Full-page touch navigation: swipe left/right to move between sections. */
 (function initSectionSwipe(){
  const order=["dashboard","materials","add","payment","records","members","reports","history","manual"];
  const main=document.querySelector("main");
- if(!main||main.dataset.swipeReady)return;
- main.dataset.swipeReady="1";
- let startX=0,startY=0,startAt=0;
- const ignored="input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
- main.addEventListener("touchstart",e=>{
-  if(e.touches.length!==1||e.target.closest(ignored))return;
-  const scroller=e.target.closest(".advanced-table-wrap,.nav-scroll,.horizontal-scroll");
+ if(!main||document.documentElement.dataset.fullSwipeReady)return;
+ document.documentElement.dataset.fullSwipeReady="1";
+ let startX=0,startY=0,startTime=0,startTarget=null;
+ const ignore="input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
+ const horizontalScroll=".advanced-table-wrap,.nav-scroll,.horizontal-scroll";
+ document.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1||!main.contains(e.target)||e.target.closest(ignore))return;
+  const scroller=e.target.closest(horizontalScroll);
   if(scroller&&scroller.scrollWidth>scroller.clientWidth)return;
-  startX=e.touches[0].clientX;startY=e.touches[0].clientY;startAt=Date.now();
- },{passive:true});
- main.addEventListener("touchend",e=>{
-  if(!startAt||!e.changedTouches.length)return;
-  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
-  const elapsed=Date.now()-startAt;startAt=0;
-  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25||elapsed>900)return;
-  const active=document.querySelector(".nav-btn.active");
+  startX=e.touches[0].clientX;
+  startY=e.touches[0].clientY;
+  startTime=Date.now();
+  startTarget=e.target;
+ },{passive:true,capture:true});
+ document.addEventListener("touchend",e=>{
+  if(!startTime||!startTarget||!e.changedTouches.length){startTime=0;return;}
+  const dx=e.changedTouches[0].clientX-startX;
+  const dy=e.changedTouches[0].clientY-startY;
+  const elapsed=Date.now()-startTime;
+  startTime=0;startTarget=null;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25||elapsed>1000)return;
+  const active=document.querySelector("nav .nav-btn.active");
   const buttons=[...document.querySelectorAll("nav .nav-btn")];
-  const current=buttons.indexOf(active);
-  if(current<0)return;
-  const next=Math.max(0,Math.min(buttons.length-1,current+(dx<0?1:-1)));
-  if(next===current)return;
-  const id=order[next];
-  if(!id||!document.getElementById("tab-"+id))return;
-  showTab(id,buttons[next]);
- },{passive:true});
+  let index=buttons.indexOf(active);
+  if(index<0)return;
+  const next=Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)));
+  if(next===index)return;
+  const direction=dx<0?"left":"right";
+  showTab(order[next],buttons[next],direction);
+  buttons[next].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+ },{passive:true,capture:true});
 })();
-
 setHeaderDate();
 renderDashboard();
 renderMaterials();

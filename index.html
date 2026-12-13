@@ -1045,9 +1045,9 @@ main{touch-action:pan-y}
 /* Full content panel moves like a book page; navigation strip stays stationary. */
 @keyframes bookPageFromRight{0%{opacity:.55;transform:perspective(1200px) rotateY(-7deg) translateX(9%);transform-origin:left center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
 @keyframes bookPageFromLeft{0%{opacity:.55;transform:perspective(1200px) rotateY(7deg) translateX(-9%);transform-origin:right center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
-main{perspective:1200px;overflow-x:hidden}
-main .tab.slide-in-left{animation:bookPageFromRight .28s cubic-bezier(.2,.75,.25,1)}
-main .tab.slide-in-right{animation:bookPageFromLeft .28s cubic-bezier(.2,.75,.25,1)}
+main{perspective:1200px;overflow-x:hidden;touch-action:pan-y}
+main .tab.slide-in-left{animation:bookPageFromRight .38s cubic-bezier(.2,.75,.25,1);backface-visibility:hidden}
+main .tab.slide-in-right{animation:bookPageFromLeft .38s cubic-bezier(.2,.75,.25,1);backface-visibility:hidden}
 
 
 .theme-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
@@ -3035,28 +3035,36 @@ restoreEntryDates();
 applyManagementTheme(localStorage.getItem("boss_management_theme")||"roseGold");
 initBilingualLanguage();
 
-/* Whole-screen book-style page turning. Gestures work anywhere except the nav strip and controls. */
+/* Whole-page swipe navigation: the content turns like a book; the nav strip stays still. */
 (function initBookPageTurning(){
  const order=["dashboard","materials","add","payment","records","members","reports","history","settings"];
  if(document.documentElement.dataset.bookSwipeReady)return;
  document.documentElement.dataset.bookSwipeReady="1";
- let x0=0,y0=0,t0=0,valid=false;
- const blocked="nav, input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
- document.addEventListener("touchstart",e=>{
-  valid=false;
-  if(e.touches.length!==1||e.target.closest(blocked))return;
-  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();valid=true;
- },{passive:true,capture:true});
- document.addEventListener("touchend",e=>{
-  if(!valid||!e.changedTouches.length)return;
-  valid=false;
-  const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0,duration=Date.now()-t0;
-  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35||duration>1100)return;
-  const active=document.querySelector("main .tab.active");if(!active)return;
-  const index=order.indexOf(active.id.replace("tab-",""));if(index<0)return;
-  const next=Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)));if(next===index)return;
+ let startX=0,startY=0,startTime=0,pointerId=null;
+ const blocked="nav,input,textarea,select,[contenteditable='true'],.modal-overlay,.modal-content";
+ const getElement=target=>target instanceof Element?target:target&&target.parentElement instanceof Element?target.parentElement:null;
+ document.addEventListener("pointerdown",e=>{
+  if(e.pointerType!=="touch"||!e.isPrimary)return;
+  const el=getElement(e.target);
+  if(!el||el.closest(blocked))return;
+  startX=e.clientX;startY=e.clientY;startTime=Date.now();pointerId=e.pointerId;
+ },{capture:true,passive:true});
+ document.addEventListener("pointerup",e=>{
+  if(pointerId===null||e.pointerId!==pointerId)return;
+  pointerId=null;
+  const dx=e.clientX-startX,dy=e.clientY-startY,duration=Date.now()-startTime;
+  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25||duration>1400)return;
+  const active=document.querySelector("main .tab.active");
+  if(!active)return;
+  const index=order.indexOf(active.id.replace("tab-",""));
+  if(index<0)return;
+  const next=Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)));
+  if(next===index)return;
   showTab(order[next],null,dx<0?"left":"right");
- },{passive:true,capture:true});
+ },{capture:true,passive:true});
+ const reset=()=>{pointerId=null;};
+ document.addEventListener("pointercancel",reset,{capture:true,passive:true});
+ document.addEventListener("lostpointercapture",reset,{capture:true,passive:true});
 })();
 setHeaderDate();
 renderDashboard();

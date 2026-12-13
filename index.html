@@ -1041,6 +1041,14 @@ html[data-management-theme] input,html[data-management-theme] select,html[data-m
 .tab.slide-in-right{animation:sectionSlideFromLeft .22s ease-out}
 main{touch-action:pan-y}
 
+
+/* Full content panel moves like a book page; navigation strip stays stationary. */
+@keyframes bookPageFromRight{0%{opacity:.55;transform:perspective(1200px) rotateY(-7deg) translateX(9%);transform-origin:left center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
+@keyframes bookPageFromLeft{0%{opacity:.55;transform:perspective(1200px) rotateY(7deg) translateX(-9%);transform-origin:right center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
+main{perspective:1200px;overflow-x:hidden}
+main .tab.slide-in-left{animation:bookPageFromRight .28s cubic-bezier(.2,.75,.25,1)}
+main .tab.slide-in-right{animation:bookPageFromLeft .28s cubic-bezier(.2,.75,.25,1)}
+
 </style>
 
 </head>
@@ -3007,40 +3015,27 @@ restoreEntryDates();
 applyManagementTheme("roseGold");
 initBilingualLanguage();
 
-/* Full-page touch navigation: swipe left/right to move between sections. */
-(function initSectionSwipe(){
+/* Whole-screen book-style page turning. Gestures work anywhere except the nav strip and controls. */
+(function initBookPageTurning(){
  const order=["dashboard","materials","add","payment","records","members","reports","history","manual"];
- const main=document.querySelector("main");
- if(!main||document.documentElement.dataset.fullSwipeReady)return;
- document.documentElement.dataset.fullSwipeReady="1";
- let startX=0,startY=0,startTime=0,startTarget=null;
- const ignore="input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
- const horizontalScroll=".advanced-table-wrap,.nav-scroll,.horizontal-scroll";
+ if(document.documentElement.dataset.bookSwipeReady)return;
+ document.documentElement.dataset.bookSwipeReady="1";
+ let x0=0,y0=0,t0=0,valid=false;
+ const blocked="nav, input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
  document.addEventListener("touchstart",e=>{
-  if(e.touches.length!==1||!main.contains(e.target)||e.target.closest(ignore))return;
-  const scroller=e.target.closest(horizontalScroll);
-  if(scroller&&scroller.scrollWidth>scroller.clientWidth)return;
-  startX=e.touches[0].clientX;
-  startY=e.touches[0].clientY;
-  startTime=Date.now();
-  startTarget=e.target;
+  valid=false;
+  if(e.touches.length!==1||e.target.closest(blocked))return;
+  x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();valid=true;
  },{passive:true,capture:true});
  document.addEventListener("touchend",e=>{
-  if(!startTime||!startTarget||!e.changedTouches.length){startTime=0;return;}
-  const dx=e.changedTouches[0].clientX-startX;
-  const dy=e.changedTouches[0].clientY-startY;
-  const elapsed=Date.now()-startTime;
-  startTime=0;startTarget=null;
-  if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.25||elapsed>1000)return;
-  const active=document.querySelector("nav .nav-btn.active");
-  const buttons=[...document.querySelectorAll("nav .nav-btn")];
-  let index=buttons.indexOf(active);
-  if(index<0)return;
-  const next=Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)));
-  if(next===index)return;
-  const direction=dx<0?"left":"right";
-  showTab(order[next],buttons[next],direction);
-  buttons[next].scrollIntoView({behavior:"smooth",block:"nearest",inline:"center"});
+  if(!valid||!e.changedTouches.length)return;
+  valid=false;
+  const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0,duration=Date.now()-t0;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.35||duration>1100)return;
+  const active=document.querySelector("main .tab.active");if(!active)return;
+  const index=order.indexOf(active.id.replace("tab-",""));if(index<0)return;
+  const next=Math.max(0,Math.min(order.length-1,index+(dx<0?1:-1)));if(next===index)return;
+  showTab(order[next],null,dx<0?"left":"right");
  },{passive:true,capture:true});
 })();
 setHeaderDate();

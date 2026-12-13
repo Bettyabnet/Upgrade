@@ -425,6 +425,19 @@ border-color: #60A5FA; color: #93C5FD;
 .empty { text-align: center; color: var(–text3); padding: 44px 0; font-size: 17px; }
 .tab { display: none; }
 .tab.active { display: block; }
+@keyframes pageEnterFromRight {
+  from { opacity: .72; transform: translate3d(32px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+@keyframes pageEnterFromLeft {
+  from { opacity: .72; transform: translate3d(-32px,0,0); }
+  to { opacity: 1; transform: translate3d(0,0,0); }
+}
+.tab.page-enter-from-right { animation: pageEnterFromRight .24s cubic-bezier(.2,.7,.25,1) both; }
+.tab.page-enter-from-left { animation: pageEnterFromLeft .24s cubic-bezier(.2,.7,.25,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .tab.page-enter-from-right,.tab.page-enter-from-left { animation: none; }
+}
 .red { color: var(–red); }
 .green { color: var(–green); }
 .blue { color: var(–blue); }
@@ -2120,9 +2133,11 @@ function dismissBanner() {
 function showTab(id, btn, slideDirection) {
   const target=document.getElementById("tab-"+id);
   if(!target)return;
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active","slide-in-left","slide-in-right","book-leaf-drag","book-leaf-under","book-leaf-settle","swipe-current","swipe-next"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active","page-enter-from-right","page-enter-from-left"));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
   target.classList.add("active");
+  if(slideDirection==="left") target.classList.add("page-enter-from-right");
+  if(slideDirection==="right") target.classList.add("page-enter-from-left");
   const navButtons=[...document.querySelectorAll("nav .nav-btn")];
   const matching=btn||navButtons.find(b=>(b.getAttribute("onclick")||"").includes("'"+id+"'"));
   if(matching)matching.classList.add("active");
@@ -3077,7 +3092,37 @@ restoreEntryDates();
 applyManagementTheme(localStorage.getItem("boss_management_theme")||"roseGold");
 initBilingualLanguage();
 
-/* Page swipe/drag navigation removed. Tabs switch instantly for a clean baseline. */
+// ============ HORIZONTAL PAGE SWIPE ============
+function initPageSwipeNavigation() {
+  const main=document.querySelector("main");
+  if(!main)return;
+  const pageOrder=["dashboard","materials","add","payment","records","members","reports","history","settings"];
+  let startX=0,startY=0,startTime=0,tracking=false;
+  const ignored='input,textarea,select,button,a,[contenteditable="true"],.nav-btn,.sub-tab,.chip,.modal-overlay';
+  main.addEventListener("touchstart",event=>{
+    if(event.touches.length!==1 || event.target.closest(ignored)){tracking=false;return;}
+    const touch=event.touches[0];
+    startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
+  },{passive:true});
+  main.addEventListener("touchend",event=>{
+    if(!tracking || !event.changedTouches.length)return;
+    tracking=false;
+    const touch=event.changedTouches[0];
+    const dx=touch.clientX-startX,dy=touch.clientY-startY;
+    const elapsed=Date.now()-startTime;
+    if(Math.abs(dx)<68 || Math.abs(dx)<Math.abs(dy)*1.35 || elapsed>900)return;
+    const active=document.querySelector(".tab.active");
+    if(!active)return;
+    const current=active.id.replace("tab-","");
+    const index=pageOrder.indexOf(current);
+    if(index<0)return;
+    const nextIndex=index+(dx<0?1:-1);
+    if(nextIndex<0 || nextIndex>=pageOrder.length)return;
+    showTab(pageOrder[nextIndex],null,dx<0?"left":"right");
+  },{passive:true});
+  main.addEventListener("touchcancel",()=>{tracking=false;},{passive:true});
+}
+initPageSwipeNavigation();
 setHeaderDate();
 renderDashboard();
 renderMaterials();

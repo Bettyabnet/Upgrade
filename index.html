@@ -2120,21 +2120,12 @@ function dismissBanner() {
 function showTab(id, btn, slideDirection) {
   const target=document.getElementById("tab-"+id);
   if(!target)return;
-  const pageOrder=["dashboard","materials","add","payment","records","members","reports","history","settings"];
-  const oldActive=document.querySelector("main .tab.active");
-  if(!slideDirection&&oldActive){
-    const oldIndex=pageOrder.indexOf(oldActive.id.replace("tab-",""));
-    const newIndex=pageOrder.indexOf(id);
-    if(oldIndex>=0&&newIndex>=0&&oldIndex!==newIndex)slideDirection=newIndex>oldIndex?"left":"right";
-  }
-  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active","slide-in-left","slide-in-right"));
+  document.querySelectorAll(".tab").forEach(t=>t.classList.remove("active","slide-in-left","slide-in-right","book-leaf-drag","book-leaf-under","book-leaf-settle","swipe-current","swipe-next"));
   document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
   target.classList.add("active");
   const navButtons=[...document.querySelectorAll("nav .nav-btn")];
   const matching=btn||navButtons.find(b=>(b.getAttribute("onclick")||"").includes("'"+id+"'"));
   if(matching)matching.classList.add("active");
-  if(slideDirection==="left")target.classList.add("slide-in-left");
-  if(slideDirection==="right")target.classList.add("slide-in-right");
   if (id === "dashboard") renderDashboard();
   if (id === "materials") renderMaterials();
   if (id === "records")   { renderDistRecords(); renderPayRecords(); }
@@ -3086,85 +3077,7 @@ restoreEntryDates();
 applyManagementTheme(localStorage.getItem("boss_management_theme")||"roseGold");
 initBilingualLanguage();
 
-/* Reliable iPhone swipe navigation: the current page follows the finger horizontally. */
-(function initPageSwipe(){
- const order=["dashboard","materials","add","payment","records","members","reports","history","settings"];
- const main=document.querySelector("main"); if(!main||main.dataset.swipeReady)return;
- main.dataset.swipeReady="1";
- main.style.position="relative";
- let g=null;
- const blocked="nav,button,a,input,textarea,select,[contenteditable='true'],.modal-overlay,.modal-content";
- const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- function reset(){
-  if(!g)return;
-  [g.current,g.next].filter(Boolean).forEach(el=>{
-   el.classList.remove("swipe-current","swipe-next");
-   el.style.removeProperty("transform");el.style.removeProperty("transition");
-   el.style.removeProperty("z-index");el.style.removeProperty("position");
-   el.style.removeProperty("inset");el.style.removeProperty("width");el.style.removeProperty("display");
-  });
-  g=null;
- }
- function begin(x,y,target,id){
-  if(g||!(target instanceof Element)||target.closest(blocked))return;
-  const current=main.querySelector(".tab.active");if(!current)return;
-  const index=order.indexOf(current.id.replace("tab-",""));if(index<0)return;
-  g={x,y,lastX:x,time:Date.now(),id,current,index,next:null,forward:true,drag:false};
- }
- function move(x,y,id){
-  if(!g||g.id!==id)return;
-  const dx=x-g.x,dy=y-g.y;
-  if(!g.drag){
-   if(Math.abs(dx)<10||Math.abs(dx)<Math.abs(dy)*1.15)return;
-   const forward=dx<0,ni=g.index+(forward?1:-1);
-   if(ni<0||ni>=order.length){g=null;return;}
-   g.forward=forward;g.next=document.getElementById("tab-"+order[ni]);if(!g.next){g=null;return;}
-   g.next.classList.add("swipe-next");g.next.style.display="block";
-   g.next.style.position="absolute";g.next.style.inset="0 auto auto 0";g.next.style.width="100%";
-   g.next.style.zIndex="1";
-   g.current.classList.add("swipe-current");g.current.style.position="relative";g.current.style.zIndex="2";
-   g.drag=true;
-  }
-  const w=Math.max(1,main.clientWidth),sign=g.forward?-1:1;
-  const distance=clamp(Math.abs(dx),0,w);
-  g.current.style.transform="translate3d("+(dx)+"px,0,0) scale("+(1-distance/w*.025)+")";
-  g.next.style.transform="translate3d("+(sign*w+dx)+"px,0,0)";
-  g.lastX=x;
- }
- function finish(x,id){
-  if(!g||g.id!==id)return;
-  const state=g;
-  if(!state.drag){g=null;return;}
-  const dx=x-state.x,w=Math.max(1,main.clientWidth);
-  const elapsed=Math.max(1,Date.now()-state.time),velocity=Math.abs(dx)/elapsed;
-  const commit=Math.abs(dx)>w*.2||velocity>.55&&Math.abs(dx)>24;
-  if(commit){
-   state.current.style.transition="transform .2s ease-out";
-   state.next.style.transition="transform .2s ease-out";
-   const sign=state.forward?-1:1;
-   state.current.style.transform="translate3d("+(sign*w)+"px,0,0)";
-   state.next.style.transform="translate3d(0,0,0)";
-   const destination=order[state.index+(state.forward?1:-1)];
-   setTimeout(()=>{reset();showTab(destination,null,state.forward?"left":"right");},210);
-  }else{
-   state.current.style.transition="transform .18s ease-out";
-   state.next.style.transition="transform .18s ease-out";
-   state.current.style.transform="translate3d(0,0,0)";
-   state.next.style.transform="translate3d("+(state.forward?w:-w)+"px,0,0)";
-   setTimeout(reset,190);
-  }
- }
- main.addEventListener("touchstart",e=>{if(e.touches.length===1){const t=e.touches[0];begin(t.clientX,t.clientY,e.target,t.identifier);}},{passive:true});
- document.addEventListener("touchmove",e=>{
-  if(!g||e.touches.length!==1)return;
-  const t=e.touches[0];if(t.identifier!==g.id)return;
-  const dx=t.clientX-g.x,dy=t.clientY-g.y;
-  if(g.drag||Math.abs(dx)>10&&Math.abs(dx)>Math.abs(dy)*1.15)e.preventDefault();
-  move(t.clientX,t.clientY,t.identifier);
- },{passive:false});
- document.addEventListener("touchend",e=>{if(!g)return;const t=[...e.changedTouches].find(v=>v.identifier===g.id);if(t)finish(t.clientX,t.identifier);},{passive:true});
- document.addEventListener("touchcancel",reset,{passive:true});
-})();
+/* Page swipe/drag navigation removed. Tabs switch instantly for a clean baseline. */
 setHeaderDate();
 renderDashboard();
 renderMaterials();

@@ -2969,42 +2969,6 @@ function exportReportPDF(){
       .balance{break-inside:avoid;page-break-inside:avoid}
     }
   
-/* FINAL iPhone layout corrections: keep the app chrome fixed and fit all sections. */
-header{
-  position:fixed!important;top:0!important;left:50%!important;right:auto!important;
-  transform:translateX(-50%)!important;width:100%!important;max-width:500px!important;
-  height:calc(68px + env(safe-area-inset-top))!important;
-  min-height:calc(68px + env(safe-area-inset-top))!important;
-  padding:calc(8px + env(safe-area-inset-top)) 12px 8px!important;
-  z-index:1000!important;
-}
-nav{
-  position:fixed!important;top:calc(68px + env(safe-area-inset-top))!important;
-  left:50%!important;right:auto!important;transform:translateX(-50%)!important;
-  width:100%!important;max-width:500px!important;height:58px!important;min-height:58px!important;
-  display:flex!important;flex-wrap:nowrap!important;overflow:hidden!important;
-  z-index:999!important;
-}
-nav .nav-btn{
-  flex:1 1 0!important;width:0!important;min-width:0!important;max-width:none!important;
-  height:58px!important;min-height:58px!important;padding:4px 1px!important;
-  display:flex!important;flex-direction:column!important;align-items:center!important;
-  justify-content:center!important;gap:2px!important;font-size:16px!important;
-  overflow:hidden!important;white-space:normal!important;
-}
-nav .nav-btn .nav-label{
-  display:block!important;width:100%!important;font-size:clamp(7px,2.1vw,10px)!important;
-  line-height:1.05!important;text-align:center!important;white-space:normal!important;
-  overflow-wrap:anywhere!important;
-}
-main{
-  padding:calc(68px + env(safe-area-inset-top) + 58px + 14px) 14px 110px!important;
-  touch-action:pan-y!important;overflow-x:clip!important;
-}
-/* Keep the requested swipe animation visible even when iOS Reduce Motion is enabled. */
-.tab.page-enter-from-right{animation:pageEnterFromRight .28s cubic-bezier(.2,.7,.25,1) both!important}
-.tab.page-enter-from-left{animation:pageEnterFromLeft .28s cubic-bezier(.2,.7,.25,1) both!important}
-
 </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${monthlySummary}${sections}
   <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
   w.document.close();

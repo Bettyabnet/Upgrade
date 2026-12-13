@@ -2200,7 +2200,7 @@ function exportReportCSV(){
     add("","","TOTAL PAYMENTS (ETB)",payTotal.toFixed(2));
     add("","","OUTSTANDING BALANCE (ETB)",(distTotal-payTotal).toFixed(2));
   });
-  const csv="\\uFEFF"+rows.join("\\r\\n");
+  const csv="\uFEFF"+rows.join("\r\n");
   downloadText(csv,"member-wise-distribution-payment-report.csv","text/csv;charset=utf-8");
 }
 function downloadText(content,name,type){

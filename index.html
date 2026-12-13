@@ -1209,13 +1209,18 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 .luxury-hero:before{opacity:.12;background:radial-gradient(circle at 78% 50%,#e9c995 0 1px,transparent 2px);background-size:17px 17px;mask-image:linear-gradient(90deg,transparent,#000)}
 .hero-copy{max-width:70%;align-self:center}.hero-kicker{font-size:8px;letter-spacing:2.4px;color:#e7c99e}
 .hero-copy h2{font-size:clamp(17px,4.8vw,22px);line-height:1.15;margin:8px 0 0;color:#fff5e8;letter-spacing:.1px}
-.hero-orbit{position:absolute;right:17px;top:50%;width:104px;height:82px;transform:translateY(-50%);perspective:220px;animation:orbitFloat 6s ease-in-out infinite}
-.orbit-ring{position:absolute;left:50%;top:50%;width:76px;height:76px;border:1.4px solid #e9c995;border-radius:50%;box-shadow:0 0 10px #e9c99526,inset 0 0 8px #e9c99512}
-.orbit-ring-one{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-28deg)}
-.orbit-ring-two{width:65px;height:65px;border-color:#fff0d0a8;transform:translate(-50%,-50%) rotateY(67deg) rotateZ(24deg)}
-.orbit-core{position:absolute;left:50%;top:50%;width:25px;height:25px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 26%,#fff8e8 0%,#f0d6a6 18%,#bd8c50 48%,#563647 78%);box-shadow:0 0 14px #f0d6a655,0 7px 16px #09050a66,inset -4px -5px 9px #43263788}
-.orbit-spark{position:absolute;left:calc(50% + 31px);top:calc(50% - 24px);width:7px;height:7px;border-radius:50%;background:#fff0c8;box-shadow:0 0 10px 3px #e9c99588}
-@keyframes orbitFloat{0%,100%{transform:translateY(-50%) rotate(-3deg)}50%{transform:translateY(calc(-50% - 4px)) rotate(3deg)}}
+.hero-orbit{position:absolute;right:17px;top:50%;width:104px;height:82px;transform:translateY(-50%);perspective:260px;animation:orbitFloat 8s cubic-bezier(.45,0,.55,1) infinite}
+.hero-orbit:before{content:"";position:absolute;left:50%;top:50%;width:54px;height:54px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle,#e9c99520 0%,#e9c9950b 48%,transparent 72%);filter:blur(5px)}
+.orbit-ring{position:absolute;left:50%;top:50%;width:76px;height:76px;border:1px solid #e9c995b8;border-radius:50%;box-shadow:0 0 3px #f5d9a966,inset 0 0 5px #e9c99518}
+.orbit-ring-one{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-28deg);border-top-color:#fff0cf;border-right-color:#d0a66c88;animation:orbitTurnOne 24s linear infinite}
+.orbit-ring-two{width:66px;height:66px;border-color:#fff0d080;border-left-color:#fff2d8;transform:translate(-50%,-50%) rotateY(67deg) rotateZ(24deg);animation:orbitTurnTwo 32s linear infinite}
+.orbit-core{position:absolute;left:50%;top:50%;width:23px;height:23px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 29% 23%,#fffdf2 0%,#f7e4bd 9%,#d6ad70 30%,#a97743 58%,#573747 88%);box-shadow:0 0 8px #f0d6a655,0 0 19px #e9c99525,0 5px 12px #09050a77,inset -4px -5px 7px #43263799}
+.orbit-core:after{content:"";position:absolute;inset:2px;border-radius:50%;border:1px solid #fff4d455}
+.orbit-spark{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff8df;box-shadow:0 0 7px 2px #e9c99599;transform:translate(36px,-24px);animation:orbitSpark 12s linear infinite}
+@keyframes orbitFloat{0%,100%{transform:translateY(-50%)}50%{transform:translateY(calc(-50% - 3px))}}
+@keyframes orbitTurnOne{from{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-28deg)}to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(332deg)}}
+@keyframes orbitTurnTwo{from{transform:translate(-50%,-50%) rotateY(67deg) rotateZ(24deg)}to{transform:translate(-50%,-50%) rotateY(67deg) rotateZ(-336deg)}}
+@keyframes orbitSpark{from{transform:rotate(0deg) translateX(36px) rotate(0deg)}to{transform:rotate(360deg) translateX(36px) rotate(-360deg)}}
 .sticky-notes{margin:0 0 22px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#fff8df,#f5e8bf);border:1px solid #e7d39b;box-shadow:0 8px 22px #71572b12;color:#51432a}
 .sticky-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.sticky-eyebrow{font-size:8px;letter-spacing:2px;font-weight:800;color:#a17a38}.sticky-head h3{font:700 18px Georgia,serif;margin:3px 0 0;color:#51432a}.sticky-pin{color:#b58a42;font-size:19px}
 #sticky-note-input{width:100%;min-height:62px;resize:vertical;border:1px solid #e5d5a9;border-radius:10px;background:#fffdf4;color:#51432a;padding:11px;font:13px inherit;outline:none}
@@ -3405,3 +3410,5 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
+
+@media(prefers-reduced-motion:reduce){.hero-orbit,.orbit-ring-one,.orbit-ring-two,.orbit-spark{animation:none!important}}

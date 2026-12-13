@@ -827,6 +827,7 @@ body[data-management-theme="midnight"] .form-card,body[data-management-theme="mi
     </div>
   </div>
   <div class="header-right">
+    <button type="button" id="language-toggle" class="btn-sm" onclick="toggleLanguage()" style="margin-right:8px">አማርኛ / EN</button>
     <div class="header-date" id="headerDate"></div>
     <div class="save-indicator"><span class="save-dot"></span><span id="save-status">ተቀምጧል</span></div>
   </div>
@@ -929,9 +930,8 @@ body[data-management-theme="midnight"] .form-card,body[data-management-theme="mi
       </div>
     </div>
     <div class="backup-btns">
-      <button class="btn-backup btn-backup-export" onclick="exportBackup()">📁 Backup ወርድ</button>
-      <button class="btn-backup btn-backup-import" onclick="document.getElementById('import-file').click()">📂 Backup ጫን</button>
-      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importBackup(this)">
+      <button class="btn-backup btn-backup-export" onclick="exportBackup()">📄 Download PDF Backup</button>
+      <p class="advanced-muted" style="grid-column:1/-1;margin:0">PDF backup includes separate distribution and payment tables, totals, fabrics and saved records. It is a readable snapshot, not a restore file.</p>
       <button class="btn-backup btn-backup-clear" onclick="clearAllData()">🗑️ ሰርዝ</button>
     </div>
   </div>
@@ -1561,25 +1561,35 @@ function updateUnitLabels() {
 
 // ============ BACKUP / RESTORE ============
 function exportBackup() {
-  const data = {
-    version: 1,
-    exportDate: new Date().toISOString(),
-    distributions,
-    payments,
-    materials,
-    incoming,
-    stockMoves,
-    auditHistory
-  };
-  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
-  const url  = URL.createObjectURL(blob);
-  const a    = document.createElement("a");
-  const d    = new Date();
-  a.href     = url;
-  a.download = `textile-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
-  a.click();
-  URL.revokeObjectURL(url);
-  showToast("📁 Backup ተወርዷል");
+  const w = window.open("", "_blank");
+  if (!w) { showToast("Please allow pop-ups to create the PDF backup."); return; }
+  const esc = v => escapeHTML(v == null ? "" : String(v));
+  const money = v => "ETB " + Number(v || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
+  const stamp = new Date();
+  const dateLabel = stamp.toLocaleString();
+  const distTotal = distributions.reduce((n,x)=>n+(Number(x.totalAmount)||0),0);
+  const payTotal = payments.reduce((n,x)=>n+(Number(x.amount)||0),0);
+  const table = (headers, rows, empty, footer) => `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.join(""):`<tr><td colspan="${headers.length}" class="empty">${empty}</td></tr>`}</tbody>${footer?`<tfoot><tr>${footer}</tr></tfoot>`:""}</table>`;
+  const distRows = distributions.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.member)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)} ${esc(d.unit)}</td><td>${money(d.price)}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes)}</td></tr>`);
+  const payRows = payments.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.member)}</td><td>${esc(p.company)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${esc(p.notes)}</td></tr>`);
+  const matRows = materials.map(m=>`<tr><td>${esc(m.name)}</td><td>${money(m.price)}</td></tr>`);
+  const incRows = incoming.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name||x.item||"")}</td><td>${esc(x.qty||x.quantity||"")}</td><td>${esc(x.unit||"")}</td><td>${money(x.totalCost||x.cost||0)}</td></tr>`);
+  const stockRows = stockMoves.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.item)}</td><td>${esc(x.type)}</td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${money(x.unitCost)}</td><td>${esc(x.notes)}</td></tr>`);
+  const auditRows = auditHistory.slice(0,500).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`);
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Boss Management PDF Backup</title><style>
+  @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172033;margin:0}h1{font-size:22px;margin:0 0 5px;color:#142b50}h2{font-size:15px;margin:22px 0 7px;color:#142b50;border-bottom:2px solid #d7b779;padding-bottom:5px}.meta{color:#667085;margin-bottom:14px}.stats{display:flex;gap:12px;margin:12px 0}.stat{border:1px solid #d8dee9;border-radius:7px;padding:9px 13px;min-width:150px}.stat b{display:block;font-size:15px;margin-top:4px}table{width:100%;border-collapse:collapse;margin:6px 0 16px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #d8dee9;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eef2f7;color:#172b4d;font-weight:700}tfoot th{background:#f8f3e8}.empty{color:#667085;text-align:center;padding:12px}.note{font-size:9px;color:#667085;margin-top:20px}@media print{button{display:none}}</style></head><body>
+  <h1>Boss Management — Full PDF Backup</h1><div class="meta">Generated: ${esc(dateLabel)} · Distribution and payment records are shown in separate tables.</div>
+  <div class="stats"><div class="stat">Total distributions<b>${money(distTotal)}</b></div><div class="stat">Total payments<b>${money(payTotal)}</b></div><div class="stat">Outstanding balance<b>${money(distTotal-payTotal)}</b></div><div class="stat">Records<b>${distributions.length+payments.length}</b></div></div>
+  <h2>Distribution records (${distributions.length})</h2>${table(["Date","Member","Fabric","Rolls","Per roll","Total quantity","Unit price","Distribution total","Notes"],distRows,"No distribution records",`<th colspan="7">TOTAL DISTRIBUTIONS</th><th>${money(distTotal)}</th><th></th>`)}
+  <h2>Payment records (${payments.length})</h2>${table(["Date","Member","Company","Payment method","Payment amount","Notes"],payRows,"No payment records",`<th colspan="4">TOTAL PAYMENTS</th><th>${money(payTotal)}</th><th></th>`)}
+  <h2>Fabric list (${materials.length})</h2>${table(["Fabric","Price"],matRows,"No fabrics saved","")}
+  <h2>Incoming fabric records (${incoming.length})</h2>${table(["Date","Fabric","Quantity","Unit","Cost"],incRows,"No incoming records","")}
+  <h2>Stock movements (${stockMoves.length})</h2>${table(["Date","Fabric","Movement","Quantity","Unit cost","Notes"],stockRows,"No stock movements","")}
+  <h2>Change history (latest 500 of ${auditHistory.length})</h2>${table(["Date","Action","Details"],auditRows,"No history records","")}
+  <p class="note">This PDF is a printable record snapshot for reading and archiving. It cannot be imported to restore app data. Keep the app data on this device and save a new PDF backup regularly.</p>
+  <script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
+  w.document.close();
+  showToast("PDF backup is ready — choose Save as PDF in the print dialog.");
 }
 
 function importBackup(input) {
@@ -1644,7 +1654,29 @@ function fmt(n) {
 function fmtFull(n) {
   return "ብር " + Number(n||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
 }
-function getToday() { return new Date().toISOString().split("T")[0]; }
+function getToday() {
+  const d = new Date();
+  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
+}
+const ENTRY_DATE_KEY = "boss_management_entry_dates_v1";
+function rememberEntryDate(kind, value) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(ENTRY_DATE_KEY) || "{}");
+    saved[kind] = { value, savedAt: Date.now() };
+    localStorage.setItem(ENTRY_DATE_KEY, JSON.stringify(saved));
+  } catch(e) {}
+}
+function restoreEntryDates() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(ENTRY_DATE_KEY) || "{}"); } catch(e) {}
+  [["dist","f-date"],["pay","p-date"]].forEach(([kind,id]) => {
+    const input = document.getElementById(id);
+    const entry = saved[kind];
+    input.value = entry && entry.value ? entry.value : getToday();
+    input.addEventListener("change", () => rememberEntryDate(kind,input.value || getToday()));
+    if (!entry || !entry.value) rememberEntryDate(kind,input.value);
+  });
+}
 
 function showToast(msg) {
   const t = document.getElementById("toast");
@@ -2477,13 +2509,80 @@ function renderAudit(){
 function exportHistory(){downloadText(JSON.stringify(auditHistory,null,2),"textile-history.json","application/json");}
 function clearHistory(){if(!confirm("Clear the local change history? This will not delete sales, payments or stock."))return;auditHistory=[];saveAdvancedData();renderAudit();showToast("History cleared");}
 
+
+ // ============ BILINGUAL UI ============
+ const APP_LANGUAGE_KEY = "boss_management_language";
+ const APP_TRANSLATIONS = {
+  "የጨርቅ አስተዳደር":"Textile Management","የስርጭት መዝገብ ስርዓት":"Distribution Record System","ተቀምጧል":"Saved",
+  "ዳሽቦርድ":"Dashboard","ጨርቅ":"Fabrics","ስርጭት":"Distribution","ክፍያ":"Payment","መዝገብ":"Records","አባላት":"Members",
+  "ጨርቅ ና ዋጋ":"Fabrics & Prices","አዲስ ጨርቅ ጨምር":"Add New Fabric","ጨርቅ ስም":"Fabric name","ዋጋ (ብር)":"Price (ETB)","ጨምር":"Add",
+  "የጨርቅ ስምና ዋጋ እዚህ ያስገቡ። ዋጋውን በኋላ Edit በመጫን ማዘመን ይችላሉ።":"Enter the fabric name and price here. You can update the price later using Edit.",
+  "ሁሉንም ጨርቅና ዋጋ አጥፋ":"Delete All Fabrics & Prices","አጠቃላይ ሁኔታ":"Overview","ጠቅላላ ስርጭት":"Total Distribution",
+  "ጠቅላላ ክፍያ":"Total Payments","ቀሪ ዕዳ":"Outstanding Balance","የስርጭት ቁጥር":"Distribution Count",
+  "የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity","ስርጭቶችን እና ክፍያዎችን ያወዳድሩ":"Compare distributions and payments",
+  "ማህደር":"Backup","ስርጭቶች":"Distributions","ክፍያዎች":"Payments","የአባላት ቀሪ ሂሳብ":"Member Balances",
+  "የቅርብ ጊዜ እንቅስቃሴ":"Recent Activity","አዲስ ስርጭት መዝገብ":"Record New Distribution","መሠረታዊ መረጃ":"Basic Information",
+  "ቀን *":"Date *","አባል *":"Member *","የጨርቅ ዓይነት *":"Fabric Type *","— ጨርቅ ይምረጡ —":"— Select fabric —",
+  "ክፍል ና መጠን":"Unit & Quantity","ክፍል *":"Unit *","ሜትር":"Meter","ኪግ":"Kg","ፋርዳ":"Furda",
+  "የክፍሎች ብዛት *":"Number of rolls *","የተቀበሉት ክፍሎች":"Number of units received","በክፍል *":"Per roll *",
+  "ዋጋ / ":"Price / ","(ብር) *":"(ETB) *","🧮 ስሌት":"🧮 Calculation","ጠቅላላ መጠን":"Total Quantity","ጠቅላላ ዋጋ":"Total Price",
+  "ማስታወሻ (አስፈላጊ ከሆነ)":"Notes (optional)","ተጨማሪ ማስታወሳ...":"Additional notes...","📦 ስርጭት መዝግብ":"📦 Save Distribution",
+  "ክፍያ መዝገብ":"Record Payment","💳 የክፍያ መረጃ":"💳 Payment Information","ኩባንያ *":"Company *",
+  "የክፍያ ዘዴ *":"Payment Method *","ጥሬ ገንዘብ":"Cash","ሌላ":"Other","የክፍያ ዘዴ ይጻፉ...":"Enter payment method...",
+  "የተከፈለ መጠን (ብር) *":"Amount Paid (ETB) *","📊 ከክፍያ በኋላ ያለ ሂሳብ":"📊 Balance After Payment",
+  "አሁን ያለ ቀሪ ዕዳ":"Current Outstanding","የሚከፈለው":"Payment Amount","የሚቀረው":"Remaining Balance",
+  "ማጣቀሻ / ማስታወሻ":"Reference / Notes","ደረሰኝ ቁጥር፣ ማስታወሳ...":"Receipt number, notes...","✅ ክፍያ መዝግብ":"✅ Save Payment",
+  "ሁሉም መዝገቦች":"All Records","ሁሉንም ዳታ ተሰርዟል":"All data deleted"
+ };
+ function applyAppLanguage() {
+  const lang = localStorage.getItem(APP_LANGUAGE_KEY) || "am";
+  document.documentElement.lang = lang;
+  document.querySelectorAll("body *").forEach(el => {
+   if (el.children.length === 0 && el.dataset.amText === undefined) {
+    const original = (el.textContent || "").trim();
+    if (APP_TRANSLATIONS[original]) el.dataset.amText = original;
+   }
+   if (el.children.length === 0 && el.dataset.amText) {
+    const am = el.dataset.amText;
+    el.textContent = lang === "en" ? (APP_TRANSLATIONS[am] || am) : am;
+   }
+   ["placeholder","aria-label"].forEach(attr => {
+    if (el.hasAttribute(attr)) {
+     const key = "am" + attr;
+     if (!el.dataset[key]) el.dataset[key] = el.getAttribute(attr);
+     const value = el.dataset[key];
+     if (lang === "en" && APP_TRANSLATIONS[value]) el.setAttribute(attr,APP_TRANSLATIONS[value]);
+     else if (lang === "am") el.setAttribute(attr,value);
+    }
+   });
+  });
+  const toggle = document.getElementById("language-toggle");
+  if (toggle) toggle.textContent = lang === "am" ? "English" : "አማርኛ";
+ }
+ function toggleLanguage() {
+  const next = (localStorage.getItem(APP_LANGUAGE_KEY) || "am") === "am" ? "en" : "am";
+  localStorage.setItem(APP_LANGUAGE_KEY,next);
+  applyAppLanguage();
+ }
+ function initBilingualLanguage() {
+  applyAppLanguage();
+  const observer = new MutationObserver(() => {
+   if (!document.body.dataset.translating) {
+    document.body.dataset.translating = "1";
+    applyAppLanguage();
+    delete document.body.dataset.translating;
+   }
+  });
+  observer.observe(document.body,{childList:true,subtree:true});
+ }
+
 // ============ INIT ============
 loadData();
+restoreEntryDates();
 applyManagementTheme(localStorage.getItem("boss_management_theme")||"classic");
+initBilingualLanguage();
 document.getElementById("management-theme").addEventListener("change",e=>applyManagementTheme(e.target.value));
 setHeaderDate();
-document.getElementById("f-date").value = getToday();
-document.getElementById("p-date").value = getToday();
 renderDashboard();
 renderMaterials();
 

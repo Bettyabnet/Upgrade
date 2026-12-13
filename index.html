@@ -3105,14 +3105,14 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   document.querySelectorAll("input,textarea,select,button,[aria-label]").forEach(el => {
    ["placeholder","aria-label","title"].forEach(attr => {
     if (!el.hasAttribute(attr)) return;
-    const dataKey = "original" + attr.charAt(0).toUpperCase() + attr.slice(1);
-    if (!el.dataset[dataKey]) el.dataset[dataKey] = el.getAttribute(attr);
-    const original = el.dataset[dataKey];
+    const store = "data-original-" + attr;
+    if (!el.hasAttribute(store)) el.setAttribute(store, el.getAttribute(attr));
+    const original = el.getAttribute(store);
     el.setAttribute(attr,lang === "en" ? (APP_TRANSLATIONS[original] || original) : original);
    });
   });
   const toggle = document.getElementById("language-toggle");
-  if (toggle) toggle.textContent = lang === "am" ? "English" : "አማርኛ";
+  if (toggle) { const label = lang === "am" ? "English" : "አማርኛ"; if (toggle.textContent !== label) toggle.textContent = label; }
  }
  function toggleLanguage() {
   const next = (localStorage.getItem(APP_LANGUAGE_KEY) || "am") === "am" ? "en" : "am";

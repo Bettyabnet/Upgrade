@@ -1049,6 +1049,23 @@ main{perspective:1200px;overflow-x:hidden}
 main .tab.slide-in-left{animation:bookPageFromRight .28s cubic-bezier(.2,.75,.25,1)}
 main .tab.slide-in-right{animation:bookPageFromLeft .28s cubic-bezier(.2,.75,.25,1)}
 
+
+.theme-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.theme-choice{position:relative;display:flex;align-items:center;gap:10px;min-height:66px;padding:10px;border:1px solid var(--border2);border-radius:14px;background:var(--card);color:var(--text);text-align:left}
+.theme-choice.selected{outline:2px solid var(--gold);border-color:var(--gold)}
+.theme-swatch{width:34px;height:34px;flex:0 0 34px;border-radius:10px;border:1px solid var(--border2)}
+.theme-roseGold{background:linear-gradient(135deg,#f8f0ee 0 50%,#a85f70 50%)}
+.theme-midnight{background:linear-gradient(135deg,#211d2b 0 50%,#b58ac7 50%)}
+.theme-cocoa{background:linear-gradient(135deg,#f2e9df 0 50%,#bd8051 50%)}
+.theme-ocean{background:linear-gradient(135deg,#eaf1f3 0 50%,#397b91 50%)}
+.theme-emerald{background:linear-gradient(135deg,#eaf1e9 0 50%,#4e7857 50%)}
+.theme-burgundy{background:linear-gradient(135deg,#2c1722 0 50%,#d9b879 50%)}
+.theme-lavender{background:linear-gradient(135deg,#f0edf6 0 50%,#8e78b7 50%)}
+.theme-charcoal{background:linear-gradient(135deg,#202225 0 50%,#c6a45e 50%)}
+.theme-choice-check{display:none;margin-left:auto;color:var(--gold);font-weight:900}
+.theme-choice.selected .theme-choice-check{display:inline}
+@media(max-width:420px){.theme-choice-grid{grid-template-columns:1fr}}
+
 </style>
 
 </head>
@@ -1216,7 +1233,7 @@ main .tab.slide-in-right{animation:bookPageFromLeft .28s cubic-bezier(.2,.75,.25
   <button class="nav-btn" onclick="showTab('reports',this)"><span>📈</span><span class="nav-label">Reports</span></button>
   <button class="nav-btn" onclick="showTab('history',this)"><span>🕘</span><span class="nav-label">History</span></button>
 
-<button class="nav-btn" onclick="showTab('manual',this)"><span>📖</span><span class="nav-label">Manual</span></button></nav>
+<button class="nav-btn" onclick="showTab('settings',this)"><span>⚙️</span><span class="nav-label">Settings</span></button></nav>
 
 <main>
 
@@ -1546,9 +1563,16 @@ main .tab.slide-in-right{animation:bookPageFromLeft .28s cubic-bezier(.2,.75,.25
   </div>
 </div>
 
-<div id="tab-manual" class="tab">
-  <div class="section-title">📖 Quick user manual</div>
-  <div class="advanced-panel"><div class="form-card-title">1. Set up your fabrics</div><p class="advanced-muted">Open Fabrics. Add each fabric name and its selling price. Use Stock movement to enter an opening balance or new delivery, selecting the correct unit and recording the purchase cost per unit.</p></div>
+<div id="tab-settings" class="tab">
+ <div class="section-title">⚙️ Settings</div>
+ <div class="advanced-panel">
+  <div class="form-card-title">Choose your classic app theme</div>
+  <p class="advanced-muted">Choose a colour style for the whole app. Your selection is saved on this device.</p>
+  <div class="theme-choice-grid">
+   <button type="button" class="theme-choice" data-theme-choice="roseGold" onclick="applyManagementTheme('roseGold')"><span class="theme-swatch theme-roseGold"></span><strong>Rose Gold Atelier</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="midnight" onclick="applyManagementTheme('midnight')"><span class="theme-swatch theme-midnight"></span><strong>Midnight Orchid</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="cocoa" onclick="applyManagementTheme('cocoa')"><span class="theme-swatch theme-cocoa"></span><strong>Cocoa & Copper</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="ocean" onclick="applyManagementTheme('ocean')"><span class="theme-swatch theme-ocean"></span><strong>Ocean Pearl</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="emerald" onclick="applyManagementTheme('emerald')"><span class="theme-swatch theme-emerald"></span><strong>Emerald Velvet</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="burgundy" onclick="applyManagementTheme('burgundy')"><span class="theme-swatch theme-burgundy"></span><strong>Burgundy & Champagne</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="lavender" onclick="applyManagementTheme('lavender')"><span class="theme-swatch theme-lavender"></span><strong>Lavender Silver</strong><span class="theme-choice-check">✓</span></button><button type="button" class="theme-choice" data-theme-choice="charcoal" onclick="applyManagementTheme('charcoal')"><span class="theme-swatch theme-charcoal"></span><strong>Charcoal & Gold</strong><span class="theme-choice-check">✓</span></button>
+  </div>
+ </div>
+</div><p class="advanced-muted">Open Fabrics. Add each fabric name and its selling price. Use Stock movement to enter an opening balance or new delivery, selecting the correct unit and recording the purchase cost per unit.</p></div>
   <div class="advanced-panel"><div class="form-card-title">2. Record stock movements</div><p class="advanced-muted">Choose a fabric, select Stock in or Stock out, enter quantity, unit, date and (for stock received) purchase cost. Enter opening stock before recording stock-out adjustments. Stock levels are tracked separately for each unit.</p></div>
   <div class="advanced-panel"><div class="form-card-title">3. Record distributions / sales</div><p class="advanced-muted">Open Distribution, choose date, member and fabric, enter quantity and selling price, then save. If stock tracking has been initialized for that fabric and unit, the app checks availability and deducts the quantity automatically.</p></div>
   <div class="advanced-panel"><div class="form-card-title">4. Record payments and edit records</div><p class="advanced-muted">Use Payment to record money received. Open Records to edit or delete a distribution or payment. A distribution linked to stock cannot change its fabric or unit during editing; delete and re-enter it to keep stock correct.</p></div>
@@ -2364,12 +2388,15 @@ function deletePay(id) {
 // ============ RENDER FUNCTIONS ============
 function applyManagementTheme(name){
  const palettes={
-  roseGold:{bg:"#f8f0ee",bg2:"#f1dfe1",bg3:"#ead0d5",card:"#fffaf7",border:"#ead9d7",border2:"#d9b9bd",text:"#452c35",text2:"#704d59",text3:"#927a80",gold:"#a85f70",gold2:"#c58b8d",gold3:"#f0d6d4",goldDim:"#824454",green:"#6d8b78",blue:"#a85f70"},
-  midnight:{bg:"#211d2b",bg2:"#30283a",bg3:"#463650",card:"#30283a",border:"#51435d",border2:"#665572",text:"#f8f0f5",text2:"#e5d5e8",text3:"#c0afc7",gold:"#b58ac7",gold2:"#d1b1d8",gold3:"#eadcf0",goldDim:"#9367a8",green:"#8bb7a0",blue:"#b58ac7"},
-  cocoa:{bg:"#f2e9df",bg2:"#ead9ca",bg3:"#ddc6b2",card:"#fffaf3",border:"#e4d3c4",border2:"#d3bba7",text:"#402b22",text2:"#6d5143",text3:"#8c7568",gold:"#bd8051",gold2:"#d7a77b",gold3:"#f0ddc8",goldDim:"#81513c",green:"#6d8460",blue:"#81513c"},
-  ocean:{bg:"#eaf1f3",bg2:"#dcebef",bg3:"#c9dfe5",card:"#fbffff",border:"#d4e1e5",border2:"#bfd3db",text:"#203945",text2:"#47636e",text3:"#718892",gold:"#c5a36c",gold2:"#dfc18b",gold3:"#f2e7d0",goldDim:"#397b91",green:"#5f8b7b",blue:"#397b91"},
-  emerald:{bg:"#eaf1e9",bg2:"#dce9d9",bg3:"#c8dcc4",card:"#fbfff9",border:"#d4e2d0",border2:"#bdd0b7",text:"#253c2a",text2:"#4f6852",text3:"#768a78",gold:"#b69b5d",gold2:"#d4bd82",gold3:"#efe4c4",goldDim:"#4e7857",green:"#568b65",blue:"#4e7857"}
- };
+  roseGold:{label:"Rose Gold Atelier",bg:"#f8f0ee",bg2:"#f1dfe1",bg3:"#ead0d5",card:"#fffaf7",border:"#ead9d7",border2:"#d9b9bd",text:"#452c35",text2:"#704d59",text3:"#927a80",gold:"#a85f70",gold2:"#c58b8d",gold3:"#f0d6d4",goldDim:"#824454",green:"#6d8b78",blue:"#a85f70"},
+  midnight:{label:"Midnight Orchid",bg:"#211d2b",bg2:"#30283a",bg3:"#463650",card:"#30283a",border:"#51435d",border2:"#665572",text:"#f8f0f5",text2:"#e5d5e8",text3:"#c0afc7",gold:"#b58ac7",gold2:"#d1b1d8",gold3:"#eadcf0",goldDim:"#9367a8",green:"#8bb7a0",blue:"#b58ac7"},
+  cocoa:{label:"Cocoa & Copper",bg:"#f2e9df",bg2:"#ead9ca",bg3:"#ddc6b2",card:"#fffaf3",border:"#e4d3c4",border2:"#d3bba7",text:"#402b22",text2:"#6d5143",text3:"#8c7568",gold:"#bd8051",gold2:"#d7a77b",gold3:"#f0ddc8",goldDim:"#81513c",green:"#6d8460",blue:"#81513c"},
+  ocean:{label:"Ocean Pearl",bg:"#eaf1f3",bg2:"#dcebef",bg3:"#c9dfe5",card:"#fbffff",border:"#d4e1e5",border2:"#bfd3db",text:"#203945",text2:"#47636e",text3:"#718892",gold:"#c5a36c",gold2:"#dfc18b",gold3:"#f2e7d0",goldDim:"#397b91",green:"#5f8b7b",blue:"#397b91"},
+  emerald:{label:"Emerald Velvet",bg:"#eaf1e9",bg2:"#dce9d9",bg3:"#c8dcc4",card:"#fbfff9",border:"#d4e2d0",border2:"#bdd0b7",text:"#253c2a",text2:"#4f6852",text3:"#768a78",gold:"#b69b5d",gold2:"#d4bd82",gold3:"#efe4c4",goldDim:"#4e7857",green:"#568b65",blue:"#4e7857"},
+  burgundy:{label:"Burgundy & Champagne",bg:"#2c1722",bg2:"#472332",bg3:"#613044",card:"#3a202d",border:"#694354",border2:"#956b79",text:"#fff4ed",text2:"#e8cbd0",text3:"#cbaab4",gold:"#d9b879",gold2:"#ead39e",gold3:"#f5e8c9",goldDim:"#95643e",green:"#8caf91",blue:"#d9b879"},
+  lavender:{label:"Lavender Silver",bg:"#f0edf6",bg2:"#e3ddef",bg3:"#d4cbe5",card:"#fbfaff",border:"#ded7eb",border2:"#c4b8d8",text:"#332c45",text2:"#5d5473",text3:"#827994",gold:"#8e78b7",gold2:"#b4a4d0",gold3:"#e9e2f3",goldDim:"#66518e",green:"#729b89",blue:"#8e78b7"},
+  charcoal:{label:"Charcoal & Gold",bg:"#202225",bg2:"#2c3035",bg3:"#3b4148",card:"#292d32",border:"#424950",border2:"#626b74",text:"#f6f1e7",text2:"#d2c9b8",text3:"#aaa18f",gold:"#c6a45e",gold2:"#e0c681",gold3:"#f2e4bd",goldDim:"#8d713c",green:"#8baa8b",blue:"#c6a45e"}
+ };;
  let requested=name||localStorage.getItem("boss_management_theme")||"roseGold";
  if(requested==="classic"||!Object.prototype.hasOwnProperty.call(palettes,requested))requested="roseGold";
  const theme=requested;
@@ -2402,7 +2429,8 @@ function applyManagementTheme(name){
   document.body.style.setProperty("--ui-green",p.green);
  const picker=document.getElementById("management-theme");
  if(picker&&picker.value!==theme)picker.value=theme;
- try{localStorage.setItem("boss_management_theme","roseGold")}catch(e){}
+ document.querySelectorAll("[data-theme-choice]").forEach(el=>el.classList.toggle("selected",el.dataset.themeChoice===theme));
+ try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
 }
 function renderManagementChart(){
  const el=document.getElementById("management-chart");if(!el)return;
@@ -3017,7 +3045,7 @@ initBilingualLanguage();
 
 /* Whole-screen book-style page turning. Gestures work anywhere except the nav strip and controls. */
 (function initBookPageTurning(){
- const order=["dashboard","materials","add","payment","records","members","reports","history","manual"];
+ const order=["dashboard","materials","add","payment","records","members","reports","history","settings"];
  if(document.documentElement.dataset.bookSwipeReady)return;
  document.documentElement.dataset.bookSwipeReady="1";
  let x0=0,y0=0,t0=0,valid=false;

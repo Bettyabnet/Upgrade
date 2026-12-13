@@ -2248,6 +2248,26 @@ function exportReportPDF(){
   const from=document.getElementById("report-from")?.value||"";
   const to=document.getElementById("report-to")?.value||"";
   const period=from||to?(from||"Beginning")+" to "+(to||"Today"):"All dates";
+  const monthInput=document.getElementById("report-month");
+  const selectedMonth=monthInput?.value||(()=>{const n=new Date();return n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")})();
+  const monthlyDist=distributions.filter(d=>String(d.date||"").slice(0,7)===selectedMonth);
+  const monthlyPays=payments.filter(p=>String(p.date||"").slice(0,7)===selectedMonth);
+  const monthlyMembers=[...new Set([...MEMBERS,...monthlyDist.map(d=>d.member),...monthlyPays.map(p=>p.member)])];
+  let monthlyGrandDist=0,monthlyGrandPaid=0;
+  const monthlyRows=monthlyMembers.map(member=>{
+    const dTotal=monthlyDist.filter(d=>d.member===member).reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
+    const pTotal=monthlyPays.filter(p=>p.member===member).reduce((sum,p)=>sum+Number(p.amount||0),0);
+    monthlyGrandDist+=dTotal;monthlyGrandPaid+=pTotal;
+    return "<tr><td>"+esc(member)+"</td><td>"+money(dTotal)+"</td><td>"+money(pTotal)+"</td><td>"+money(dTotal-pTotal)+"</td></tr>";
+  }).join("");
+  const monthLabel=new Date(selectedMonth+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
+  const monthlySummary=`<section class="monthly-summary">
+    <h2>Monthly Member Summary — ${esc(monthLabel)}</h2>
+    <table><thead><tr><th>Member</th><th>Distribution total</th><th>Payments total</th><th>Outstanding balance</th></tr></thead>
+    <tbody>${monthlyRows}</tbody>
+    <tfoot><tr><th>All members total</th><th>${money(monthlyGrandDist)}</th><th>${money(monthlyGrandPaid)}</th><th>${money(monthlyGrandDist-monthlyGrandPaid)}</th></tr></tfoot></table>
+    <p class="balance">Outstanding balance = monthly distributions minus monthly payments.</p>
+  </section>`;
   let sections="";
   members.forEach(member=>{
     const md=ds.filter(d=>d.member===member),mp=ps.filter(p=>p.member===member);
@@ -2271,12 +2291,12 @@ function exportReportPDF(){
   w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Member-wise report</title><style>
     @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#182230;font-size:10px;margin:0}
-    h1{font-size:22px;margin:0 0 5px}h2{font-size:17px;margin:0 0 10px;color:#174ea6}h3{font-size:12px;margin:14px 0 6px}
+    h1{font-size:22px;margin:0 0 5px}.monthly-summary{break-after:page;page-break-after:always;margin-bottom:18px}.monthly-summary h2{color:#174ea6}h2{font-size:17px;margin:0 0 10px;color:#174ea6}h3{font-size:12px;margin:14px 0 6px}
     .meta{color:#667085;margin-bottom:18px}.member{break-after:page;page-break-after:always;padding:0 0 12px}.member:last-child{break-after:auto;page-break-after:auto}
     table{width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:auto}th,td{border:1px solid #d0d5dd;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
     thead th{background:#eef2f7}tfoot th{background:#f3f6fa}.balance{font-size:12px;text-align:right;margin-top:12px;padding:8px;background:#f3f6fa}
     @media screen{body{padding:18px} .member{margin-bottom:22px}} 
-  </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${sections}
+  </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${monthlySummary}${sections}
   <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
   w.document.close();
 }

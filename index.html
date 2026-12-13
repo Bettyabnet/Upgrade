@@ -1042,12 +1042,34 @@ html[data-management-theme] input,html[data-management-theme] select,html[data-m
 main{touch-action:pan-y}
 
 
-/* Full content panel moves like a book page; navigation strip stays stationary. */
-@keyframes bookPageFromRight{0%{opacity:.55;transform:perspective(1200px) rotateY(-7deg) translateX(9%);transform-origin:left center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
-@keyframes bookPageFromLeft{0%{opacity:.55;transform:perspective(1200px) rotateY(7deg) translateX(-9%);transform-origin:right center}100%{opacity:1;transform:perspective(1200px) rotateY(0) translateX(0)}}
-main{perspective:1200px;overflow-x:hidden;touch-action:pan-y}
-main .tab.slide-in-left{animation:bookPageFromRight .38s cubic-bezier(.2,.75,.25,1);backface-visibility:hidden}
-main .tab.slide-in-right{animation:bookPageFromLeft .38s cubic-bezier(.2,.75,.25,1);backface-visibility:hidden}
+/* Realistic book-leaf transition: hinged edge, gentle curl, and moving page shade. */
+@keyframes bookPageFromRight{
+  0%{opacity:.96;transform:perspective(1500px) translate3d(4.5%,0,0) rotateY(-15deg) scale(.985);transform-origin:left center;filter:brightness(.88) drop-shadow(-10px 3px 12px rgba(0,0,0,.22))}
+  42%{opacity:1;filter:brightness(.96) drop-shadow(-5px 2px 8px rgba(0,0,0,.14))}
+  100%{opacity:1;transform:perspective(1500px) translate3d(0,0,0) rotateY(0) scale(1);filter:brightness(1) drop-shadow(0 0 0 transparent)}
+}
+@keyframes bookPageFromLeft{
+  0%{opacity:.96;transform:perspective(1500px) translate3d(-4.5%,0,0) rotateY(15deg) scale(.985);transform-origin:right center;filter:brightness(.88) drop-shadow(10px 3px 12px rgba(0,0,0,.22))}
+  42%{opacity:1;filter:brightness(.96) drop-shadow(5px 2px 8px rgba(0,0,0,.14))}
+  100%{opacity:1;transform:perspective(1500px) translate3d(0,0,0) rotateY(0) scale(1);filter:brightness(1) drop-shadow(0 0 0 transparent)}
+}
+@keyframes pageShadeForward{0%{opacity:.28}45%{opacity:.12}100%{opacity:0}}
+@keyframes pageShadeBackward{0%{opacity:.28}45%{opacity:.12}100%{opacity:0}}
+main{perspective:1500px;perspective-origin:50% 45%;overflow-x:hidden;touch-action:pan-y}
+main .tab{transform-style:preserve-3d;-webkit-transform-style:preserve-3d}
+main .tab.slide-in-left,main .tab.slide-in-right{position:relative;isolation:isolate;-webkit-backface-visibility:hidden;backface-visibility:hidden;will-change:transform,opacity,filter}
+main .tab.slide-in-left{animation:bookPageFromRight .62s cubic-bezier(.22,.72,.18,1) both}
+main .tab.slide-in-right{animation:bookPageFromLeft .62s cubic-bezier(.22,.72,.18,1) both}
+main .tab.slide-in-left::after,main .tab.slide-in-right::after{
+  content:"";position:absolute;inset:0;z-index:20;pointer-events:none;border-radius:2px;
+  background:linear-gradient(90deg,rgba(0,0,0,.18),transparent 13%,transparent 84%,rgba(255,255,255,.08));
+  opacity:0;animation:pageShadeForward .62s ease-out both;
+}
+main .tab.slide-in-right::after{background:linear-gradient(270deg,rgba(0,0,0,.18),transparent 13%,transparent 84%,rgba(255,255,255,.08));animation-name:pageShadeBackward}
+@media(prefers-reduced-motion:reduce){
+  main .tab.slide-in-left,main .tab.slide-in-right{animation-duration:.01ms}
+  main .tab.slide-in-left::after,main .tab.slide-in-right::after{animation-duration:.01ms}
+}
 
 
 .theme-choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}

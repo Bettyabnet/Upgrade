@@ -62,7 +62,7 @@ header {
 background: linear-gradient(135deg, #000B47 0%, #001A4D 60%, #003D82 100%);
 padding: 0 18px;
 display: flex; align-items: center; justify-content: space-between;
-position: sticky; top: 0; z-index: 20;
+position: fixed; top: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px; z-index: 30;
 box-shadow: 0 2px 20px rgba(59,130,246,0.2);
 min-height: 80px;
 padding-top: env(safe-area-inset-top);
@@ -99,7 +99,7 @@ animation: pulse 2s infinite;
 nav {
 display: flex; background: #0F2847;
 border-bottom: 2px solid #60A5FA;
-position: sticky; top: 80px; z-index: 10;
+position: fixed; top: calc(80px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%); width: 100%; max-width: 500px; z-index: 29;
 box-shadow: 0 2px 12px rgba(59,130,246,0.15);
 overflow-x: auto;
 }
@@ -117,7 +117,7 @@ min-width: 90px;
 .nav-label { font-size: 15px; font-weight: 700; letter-spacing: 0.2px; color: inherit; }
 
 /* MAIN */
-main { padding: 24px 16px 140px; }
+main { padding: calc(80px + env(safe-area-inset-top) + 94px) 16px 140px; touch-action: pan-y; }
 
 .section-title {
 font-size: 19px; font-weight: 900; color: var(–goldDim);
@@ -435,9 +435,7 @@ border-color: #60A5FA; color: #93C5FD;
 }
 .tab.page-enter-from-right { animation: pageEnterFromRight .24s cubic-bezier(.2,.7,.25,1) both; }
 .tab.page-enter-from-left { animation: pageEnterFromLeft .24s cubic-bezier(.2,.7,.25,1) both; }
-@media (prefers-reduced-motion: reduce) {
-  .tab.page-enter-from-right,.tab.page-enter-from-left { animation: none; }
-}
+/* Keep the requested page movement visible even when device-level reduced motion is enabled. */
 .red { color: var(–red); }
 .green { color: var(–green); }
 .blue { color: var(–blue); }
@@ -3094,23 +3092,22 @@ initBilingualLanguage();
 
 // ============ HORIZONTAL PAGE SWIPE ============
 function initPageSwipeNavigation() {
-  const main=document.querySelector("main");
-  if(!main)return;
   const pageOrder=["dashboard","materials","add","payment","records","members","reports","history","settings"];
   let startX=0,startY=0,startTime=0,tracking=false;
   const ignored='input,textarea,select,button,a,[contenteditable="true"],.nav-btn,.sub-tab,.chip,.modal-overlay';
-  main.addEventListener("touchstart",event=>{
-    if(event.touches.length!==1 || event.target.closest(ignored)){tracking=false;return;}
+  document.addEventListener("touchstart",event=>{
+    const main=event.target.closest("main");
+    if(!main || event.touches.length!==1 || event.target.closest(ignored)){tracking=false;return;}
     const touch=event.touches[0];
     startX=touch.clientX;startY=touch.clientY;startTime=Date.now();tracking=true;
-  },{passive:true});
-  main.addEventListener("touchend",event=>{
+  },{passive:true,capture:true});
+  document.addEventListener("touchend",event=>{
     if(!tracking || !event.changedTouches.length)return;
     tracking=false;
     const touch=event.changedTouches[0];
     const dx=touch.clientX-startX,dy=touch.clientY-startY;
     const elapsed=Date.now()-startTime;
-    if(Math.abs(dx)<68 || Math.abs(dx)<Math.abs(dy)*1.35 || elapsed>900)return;
+    if(Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.15 || elapsed>1400)return;
     const active=document.querySelector(".tab.active");
     if(!active)return;
     const current=active.id.replace("tab-","");
@@ -3119,8 +3116,8 @@ function initPageSwipeNavigation() {
     const nextIndex=index+(dx<0?1:-1);
     if(nextIndex<0 || nextIndex>=pageOrder.length)return;
     showTab(pageOrder[nextIndex],null,dx<0?"left":"right");
-  },{passive:true});
-  main.addEventListener("touchcancel",()=>{tracking=false;},{passive:true});
+  },{passive:true,capture:true});
+  document.addEventListener("touchcancel",()=>{tracking=false;},{passive:true,capture:true});
 }
 initPageSwipeNavigation();
 setHeaderDate();

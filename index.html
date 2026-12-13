@@ -2179,7 +2179,7 @@ function showTab(id, btn, slideDirection) {
     const from=dir==="left"?80:-80;
     target.animate(
       [{transform:"translate3d("+from+"px,0,0)",opacity:0},{transform:"translate3d(0,0,0)",opacity:1}],
-      {duration:340,easing:"cubic-bezier(.22,.8,.25,1)"}
+      {duration:180,easing:"cubic-bezier(.2,.75,.25,1)"}
     );
   }
   const navButtons=[...document.querySelectorAll("nav .nav-btn")];
@@ -3184,12 +3184,12 @@ function initPageSwipeNavigation() {
     if(go){
       busy=true;
       const outX=dx<0?-120:120;
-      const a=t.animate([{transform:"translate3d("+curX+"px,0,0)",opacity:t.style.opacity||1},{transform:"translate3d("+outX+"px,0,0)",opacity:0}],{duration:160,easing:"ease-in",fill:"forwards"});
+      const a=t.animate([{transform:"translate3d("+curX+"px,0,0)",opacity:t.style.opacity||1},{transform:"translate3d("+outX+"px,0,0)",opacity:0}],{duration:105,easing:"ease-in",fill:"forwards"});
       let done=false;
       const finishSwap=()=>{ if(done)return; done=true; a.cancel(); reset(t); showTab(next,null,dx<0?"left":"right"); busy=false; };
-      a.onfinish=finishSwap; setTimeout(finishSwap,260);
+      a.onfinish=finishSwap; setTimeout(finishSwap,180);
     }else{
-      const a=t.animate([{transform:"translate3d("+curX+"px,0,0)",opacity:t.style.opacity||1},{transform:"translate3d(0,0,0)",opacity:1}],{duration:220,easing:"cubic-bezier(.2,.8,.3,1)"});
+      const a=t.animate([{transform:"translate3d("+curX+"px,0,0)",opacity:t.style.opacity||1},{transform:"translate3d(0,0,0)",opacity:1}],{duration:150,easing:"cubic-bezier(.2,.8,.3,1)"});
       reset(t);
     }
   }

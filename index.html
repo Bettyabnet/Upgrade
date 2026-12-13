@@ -2174,11 +2174,34 @@ function renderReports(){
 }
 function clearReportPeriod(){document.getElementById("report-from").value="";document.getElementById("report-to").value="";renderReports();}
 function exportReportCSV(){
-  const rows=[["Type","Date","Customer/member","Item/company","Quantity","Unit","Amount ETB","Unit cost ETB","Notes"]];
-  periodFilter(distributions).forEach(d=>rows.push(["Sale",d.date,d.member,d.item,d.totalQty,d.unit,d.totalAmount,d.unitCost||"",d.notes||""]));
-  periodFilter(payments).forEach(p=>rows.push(["Payment",p.date,p.member,p.company,"","",""+p.amount,"",p.notes||""]));
-  const csv=rows.map(r=>r.map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(",")).join("\n");
-  downloadText(csv,"textile-report.csv","text/csv;charset=utf-8");
+  const ds=periodFilter(distributions);
+  const ps=periodFilter(payments);
+  const members=[...new Set([...MEMBERS,...ds.map(d=>d.member),...ps.map(p=>p.member)])];
+  const rows=[];
+  const cell=v=>String(v??"").replace(/\r?\n/g," ").replace(/"/g,'""');
+  const add=(...values)=>rows.push(values.map(v=>'"'+cell(v)+'"').join(","));
+  members.forEach((member,index)=>{
+    const md=ds.filter(d=>d.member===member);
+    const mp=ps.filter(p=>p.member===member);
+    const distTotal=md.reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
+    const payTotal=mp.reduce((sum,p)=>sum+Number(p.amount||0),0);
+    if(index) rows.push("");
+    add("MEMBER",member);
+    add("DISTRIBUTIONS");
+    add("Date","Fabric","Rolls","Per roll","Total quantity","Unit","Price per unit (ETB)","Distribution total (ETB)","Notes");
+    md.forEach(d=>add(d.date,d.item,d.rolls,d.perRoll,d.totalQty,d.unit,d.price,d.totalAmount,d.notes||""));
+    if(!md.length) add("No distribution records");
+    add("","","","","","","TOTAL DISTRIBUTION (ETB)",distTotal.toFixed(2));
+    rows.push("");
+    add("PAYMENTS");
+    add("Date","Company","Payment method","Amount (ETB)","Notes");
+    mp.forEach(p=>add(p.date,p.company,p.method,p.amount,p.notes||""));
+    if(!mp.length) add("No payment records");
+    add("","","TOTAL PAYMENTS (ETB)",payTotal.toFixed(2));
+    add("","","OUTSTANDING BALANCE (ETB)",(distTotal-payTotal).toFixed(2));
+  });
+  const csv="\\uFEFF"+rows.join("\\r\\n");
+  downloadText(csv,"member-wise-distribution-payment-report.csv","text/csv;charset=utf-8");
 }
 function downloadText(content,name,type){
   const blob=new Blob([content],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");

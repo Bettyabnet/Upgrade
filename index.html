@@ -3232,7 +3232,7 @@ function initPageSwipeNavigation() {
   main.addEventListener("touchstart",e=>{ if(e.touches.length!==1){tracking=false;return;} start(e.touches[0].clientX,e.touches[0].clientY,e.target); },{passive:true});
   main.addEventListener("touchmove",e=>{ move(e.touches[0].clientX,e.touches[0].clientY); },{passive:true});
   main.addEventListener("touchend",e=>{ end(e.changedTouches[0]?e.changedTouches[0].clientX:null); },{passive:true});
-  main.addEventListener("touchcancel",()=>{ tracking=false;mode=null;reset(el); },{passive:true});
+  main.addEventListener("touchcancel",()=>{ tracking=false;mode=null;reset(el);resetNav();restoreNavSelection(); },{passive:true});
 
   // Mouse (desktop testing)
   let mouseDown=false;

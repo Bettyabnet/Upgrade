@@ -3122,7 +3122,7 @@ initBilingualLanguage();
    g.next.classList.add("swipe-next");g.next.style.display="block";
    g.next.style.position="absolute";g.next.style.inset="0 auto auto 0";g.next.style.width="100%";
    g.next.style.zIndex="1";
-   g.current.classList.add("swipe-current");g.current.style.zIndex="2";
+   g.current.classList.add("swipe-current");g.current.style.position="relative";g.current.style.zIndex="2";
    g.drag=true;
   }
   const w=Math.max(1,main.clientWidth),sign=g.forward?-1:1;

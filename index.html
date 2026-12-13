@@ -1231,7 +1231,7 @@ html[data-management-theme] input,html[data-management-theme] select,html[data-m
 
 <div id="tab-dashboard" class="tab active">
   <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>ንግድዎን በውብ መንገድ ያስተዳድሩ</h2><p>እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
-  <div class="theme-panel"><div><strong>Choose your app style</strong><small>Saved on this device</small></div><select id="management-theme" aria-label="Choose app theme"><option value="roseGold">Rose Gold Atelier</option><option value="midnight">Midnight Orchid</option><option value="cocoa">Cocoa & Copper</option><option value="ocean">Ocean Pearl</option><option value="emerald">Emerald Velvet</option></select></div>
+  
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">
     <div class="summary-card" style="border-top: 3px solid #F0B429;">
@@ -2380,7 +2380,7 @@ function applyManagementTheme(name){
   document.body.style.setProperty("--ui-green",p.green);
  const picker=document.getElementById("management-theme");
  if(picker&&picker.value!==theme)picker.value=theme;
- try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
+ try{localStorage.setItem("boss_management_theme","roseGold")}catch(e){}
 }
 function renderManagementChart(){
  const el=document.getElementById("management-chart");if(!el)return;
@@ -2990,7 +2990,7 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
 // ============ INIT ============
 loadData();
 restoreEntryDates();
-applyManagementTheme(localStorage.getItem("boss_management_theme")||"roseGold");
+applyManagementTheme("roseGold");
 initBilingualLanguage();
 document.getElementById("management-theme").addEventListener("change",e=>applyManagementTheme(e.target.value));
 

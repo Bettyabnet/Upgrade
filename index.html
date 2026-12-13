@@ -2348,8 +2348,9 @@ function applyManagementTheme(name){
   ocean:{bg:"#eaf1f3",bg2:"#dcebef",bg3:"#c9dfe5",card:"#fbffff",border:"#d4e1e5",border2:"#bfd3db",text:"#203945",text2:"#47636e",text3:"#718892",gold:"#c5a36c",gold2:"#dfc18b",gold3:"#f2e7d0",goldDim:"#397b91",green:"#5f8b7b",blue:"#397b91"},
   emerald:{bg:"#eaf1e9",bg2:"#dce9d9",bg3:"#c8dcc4",card:"#fbfff9",border:"#d4e2d0",border2:"#bdd0b7",text:"#253c2a",text2:"#4f6852",text3:"#768a78",gold:"#b69b5d",gold2:"#d4bd82",gold3:"#efe4c4",goldDim:"#4e7857",green:"#568b65",blue:"#4e7857"}
  };
- const requested=name||localStorage.getItem("boss_management_theme")||"classic";
- const theme=Object.prototype.hasOwnProperty.call(palettes,requested)?requested:"classic";
+ let requested=name||localStorage.getItem("boss_management_theme")||"roseGold";
+ if(requested==="classic"||!Object.prototype.hasOwnProperty.call(palettes,requested))requested="roseGold";
+ const theme=requested;
  const p=palettes[theme];
  document.body.dataset.managementTheme=theme;
  document.documentElement.dataset.managementTheme=theme;

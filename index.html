@@ -1209,13 +1209,13 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 .luxury-hero:before{opacity:.12;background:radial-gradient(circle at 78% 50%,#e9c995 0 1px,transparent 2px);background-size:17px 17px;mask-image:linear-gradient(90deg,transparent,#000)}
 .hero-copy{max-width:70%;align-self:center}.hero-kicker{font-size:8px;letter-spacing:2.4px;color:#e7c99e}
 .hero-copy h2{font-size:clamp(17px,4.8vw,22px);line-height:1.15;margin:8px 0 0;color:#fff5e8;letter-spacing:.1px}
-.hero-cube{position:absolute;right:35px;top:50%;width:54px;height:54px;transform:translateY(-50%);transform-style:preserve-3d;animation:quietCube 7s ease-in-out infinite}
-.cube-face{position:absolute;inset:0;border:1px solid #efd6ae;background:linear-gradient(145deg,#f3d8ae30,#f8e7cf08);backdrop-filter:blur(5px);box-shadow:inset 0 0 16px #f4d7b322,0 8px 22px #0b071044}
-.cube-front{display:grid;place-items:center;color:#f1d5a7;font:700 25px Georgia,serif;transform:translateZ(13px);border-radius:7px}
-.cube-side{transform:rotateY(90deg) translateZ(41px);width:28px;left:13px;opacity:.45}
-.cube-top{transform:rotateX(90deg) translateZ(41px);height:28px;top:13px;opacity:.38}
-.cube-glint{position:absolute;width:75px;height:1px;right:-10px;top:50%;background:linear-gradient(90deg,transparent,#fff0d0,transparent);transform:rotate(-38deg) translateZ(18px);opacity:.8}
-@keyframes quietCube{0%,100%{transform:translateY(-50%) rotateX(-12deg) rotateY(-20deg)}50%{transform:translateY(calc(-50% - 5px)) rotateX(8deg) rotateY(12deg)}}
+.hero-orbit{position:absolute;right:17px;top:50%;width:104px;height:82px;transform:translateY(-50%);perspective:220px;animation:orbitFloat 6s ease-in-out infinite}
+.orbit-ring{position:absolute;left:50%;top:50%;width:76px;height:76px;border:1.4px solid #e9c995;border-radius:50%;box-shadow:0 0 10px #e9c99526,inset 0 0 8px #e9c99512}
+.orbit-ring-one{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-28deg)}
+.orbit-ring-two{width:65px;height:65px;border-color:#fff0d0a8;transform:translate(-50%,-50%) rotateY(67deg) rotateZ(24deg)}
+.orbit-core{position:absolute;left:50%;top:50%;width:25px;height:25px;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 32% 26%,#fff8e8 0%,#f0d6a6 18%,#bd8c50 48%,#563647 78%);box-shadow:0 0 14px #f0d6a655,0 7px 16px #09050a66,inset -4px -5px 9px #43263788}
+.orbit-spark{position:absolute;left:calc(50% + 31px);top:calc(50% - 24px);width:7px;height:7px;border-radius:50%;background:#fff0c8;box-shadow:0 0 10px 3px #e9c99588}
+@keyframes orbitFloat{0%,100%{transform:translateY(-50%) rotate(-3deg)}50%{transform:translateY(calc(-50% - 4px)) rotate(3deg)}}
 .sticky-notes{margin:0 0 22px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#fff8df,#f5e8bf);border:1px solid #e7d39b;box-shadow:0 8px 22px #71572b12;color:#51432a}
 .sticky-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.sticky-eyebrow{font-size:8px;letter-spacing:2px;font-weight:800;color:#a17a38}.sticky-head h3{font:700 18px Georgia,serif;margin:3px 0 0;color:#51432a}.sticky-pin{color:#b58a42;font-size:19px}
 #sticky-note-input{width:100%;min-height:62px;resize:vertical;border:1px solid #e5d5a9;border-radius:10px;background:#fffdf4;color:#51432a;padding:11px;font:13px inherit;outline:none}
@@ -1425,7 +1425,7 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 <!-- ========== ዳሽቦርድ ========== -->
 
 <div id="tab-dashboard" class="tab active">
-  <div class="luxury-hero"><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT</span><h2>Stay sharp. Stay ahead.</h2></div><div class="hero-cube" aria-hidden="true"><span class="cube-face cube-front">B</span><span class="cube-face cube-side"></span><span class="cube-face cube-top"></span><i class="cube-glint"></i></div></div>
+  <div class="luxury-hero"><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT</span><h2>Stay sharp. Stay ahead.</h2></div><div class="hero-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-core"></span><span class="orbit-spark"></span></div></div>
   
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">

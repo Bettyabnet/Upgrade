@@ -3091,6 +3091,7 @@ initBilingualLanguage();
  const order=["dashboard","materials","add","payment","records","members","reports","history","settings"];
  const main=document.querySelector("main"); if(!main||main.dataset.swipeReady)return;
  main.dataset.swipeReady="1";
+ main.style.position="relative";
  let g=null;
  const blocked="nav,button,a,input,textarea,select,[contenteditable='true'],.modal-overlay,.modal-content";
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -3100,7 +3101,7 @@ initBilingualLanguage();
    el.classList.remove("swipe-current","swipe-next");
    el.style.removeProperty("transform");el.style.removeProperty("transition");
    el.style.removeProperty("z-index");el.style.removeProperty("position");
-   el.style.removeProperty("inset");el.style.removeProperty("width");
+   el.style.removeProperty("inset");el.style.removeProperty("width");el.style.removeProperty("display");
   });
   g=null;
  }
@@ -3118,7 +3119,7 @@ initBilingualLanguage();
    const forward=dx<0,ni=g.index+(forward?1:-1);
    if(ni<0||ni>=order.length){g=null;return;}
    g.forward=forward;g.next=document.getElementById("tab-"+order[ni]);if(!g.next){g=null;return;}
-   g.next.classList.add("swipe-next");
+   g.next.classList.add("swipe-next");g.next.style.display="block";
    g.next.style.position="absolute";g.next.style.inset="0 auto auto 0";g.next.style.width="100%";
    g.next.style.zIndex="1";
    g.current.classList.add("swipe-current");g.current.style.zIndex="2";

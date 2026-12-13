@@ -872,6 +872,82 @@ body[data-management-theme] .empty{color:var(--text2)!important}
 body[data-management-theme] .nav-btn.active{background:var(--bg3)!important;color:var(--text)!important;border-bottom-color:var(--gold)!important}
 body[data-management-theme] #toast{background:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important}
 
+
+/* FINAL THEME COVERAGE: all app sections and nested feature panels */
+body[data-management-theme] main,
+body[data-management-theme] .tab,
+body[data-management-theme] .tab.active{background:transparent!important;color:var(--text)!important}
+body[data-management-theme] .form-card,
+body[data-management-theme] .material-row,
+body[data-management-theme] .summary-card,
+body[data-management-theme] .member-bal-card,
+body[data-management-theme] .txn-card,
+body[data-management-theme] .pay-card,
+body[data-management-theme] .backup-panel,
+body[data-management-theme] .advanced-panel,
+body[data-management-theme] .chart-panel,
+body[data-management-theme] .theme-panel,
+body[data-management-theme] .data-stat,
+body[data-management-theme] .info-box,
+body[data-management-theme] .calc-box,
+body[data-management-theme] .balance-box,
+body[data-management-theme] .advanced-stat,
+body[data-management-theme] .member-detail-card,
+body[data-management-theme] .modal,
+body[data-management-theme] .modal-content,
+body[data-management-theme] .incoming-item,
+body[data-management-theme] .incoming-section{
+ background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+body[data-management-theme] .data-stat,
+body[data-management-theme] .info-box,
+body[data-management-theme] .advanced-stat,
+body[data-management-theme] .progress-bar,
+body[data-management-theme] .filter-input,
+body[data-management-theme] .clear-btn,
+body[data-management-theme] .sub-tab,
+body[data-management-theme] .chip,
+body[data-management-theme] .material-status{background:var(--bg2)!important;color:var(--text2)!important;border-color:var(--border2)!important}
+body[data-management-theme] .calc-box,
+body[data-management-theme] .balance-box{background:var(--bg3)!important;color:var(--text)!important}
+body[data-management-theme] .incoming-section{background:var(--bg2)!important}
+body[data-management-theme] .btn-primary,
+body[data-management-theme] .btn-backup,
+body[data-management-theme] .btn-backup-export,
+body[data-management-theme] .btn-backup-import,
+body[data-management-theme] .sub-tab.active,
+body[data-management-theme] .chip.selected,
+body[data-management-theme] .advanced-actions button:not(.secondary):not(.danger),
+body[data-management-theme] .advanced-button,
+body[data-management-theme] .btn-edit,
+body[data-management-theme] .btn-edit-incoming,
+body[data-management-theme] .btn-install{background:var(--goldDim)!important;color:#fff!important;border-color:var(--gold)!important}
+body[data-management-theme] .btn-success,
+body[data-management-theme] .btn-save,
+body[data-management-theme] .btn-confirm{background:var(--green)!important;color:#fff!important}
+body[data-management-theme] .btn-delete,
+body[data-management-theme] .btn-remove-incoming,
+body[data-management-theme] .modal-btn-cancel{filter:saturate(.7)}
+body[data-management-theme] .advanced-actions .secondary,
+body[data-management-theme] .sub-tab:not(.active){background:var(--bg2)!important;color:var(--text2)!important}
+body[data-management-theme] .advanced-table th{background:var(--bg3)!important;color:var(--text)!important}
+body[data-management-theme] .advanced-table td{background:var(--card)!important;color:var(--text)!important}
+body[data-management-theme] .pay-badge,
+body[data-management-theme] .txn-tag{background:var(--bg3)!important;color:var(--text)!important}
+body[data-management-theme] .header-date{background:var(--bg3)!important;color:var(--text)!important;border-color:var(--border2)!important}
+body[data-management-theme] .logo-wrap{background:linear-gradient(135deg,var(--bg2),var(--goldDim))!important}
+body[data-management-theme] .section-title:after{background:var(--border2)!important}
+body[data-management-theme] .tab *{border-color:var(--border)}
+body[data-management-theme] .tab .avatar,
+body[data-management-theme] .tab .progress-fill,
+body[data-management-theme] .tab .mchart-bar,
+body[data-management-theme] .tab .save-dot{border-color:transparent}
+body[data-management-theme] .tab .avatar{color:#fff!important}
+body[data-management-theme] .tab .progress-fill{background:var(--gold)!important}
+body[data-management-theme] .tab .mchart-bar.dist{background:linear-gradient(180deg,var(--gold2),var(--goldDim))!important}
+body[data-management-theme] .tab .mchart-bar.pay{background:linear-gradient(180deg,#a8c9ad,var(--green))!important}
+main{touch-action:pan-y}
+
 </style>
 
 </head>
@@ -2180,12 +2256,28 @@ function deletePay(id) {
 
 // ============ RENDER FUNCTIONS ============
 function applyManagementTheme(name){
- const allowed=["classic","roseGold","midnight","cocoa","ocean","emerald"];
- const saved=(()=>{try{return localStorage.getItem("boss_management_theme")}catch(e){return null}})();
- const requested=name||saved||"classic";
- const theme=allowed.includes(requested)?requested:"classic";
+ const palettes={
+  classic:{bg:"#001A4D",bg2:"#003D82",bg3:"#1E3A8A",card:"#0F2847",border:"#3B82F640",border2:"#60A5FA70",text:"#F0F9FF",text2:"#BFDBFE",text3:"#93C5FD",gold:"#60A5FA",gold2:"#93C5FD",gold3:"#BFDBFE",goldDim:"#3B82F6",green:"#22C55E",blue:"#60A5FA"},
+  roseGold:{bg:"#f8f0ee",bg2:"#f1dfe1",bg3:"#ead0d5",card:"#fffaf7",border:"#ead9d7",border2:"#d9b9bd",text:"#452c35",text2:"#704d59",text3:"#927a80",gold:"#a85f70",gold2:"#c58b8d",gold3:"#f0d6d4",goldDim:"#824454",green:"#6d8b78",blue:"#a85f70"},
+  midnight:{bg:"#211d2b",bg2:"#30283a",bg3:"#463650",card:"#30283a",border:"#51435d",border2:"#665572",text:"#f8f0f5",text2:"#e5d5e8",text3:"#c0afc7",gold:"#b58ac7",gold2:"#d1b1d8",gold3:"#eadcf0",goldDim:"#9367a8",green:"#8bb7a0",blue:"#b58ac7"},
+  cocoa:{bg:"#f2e9df",bg2:"#ead9ca",bg3:"#ddc6b2",card:"#fffaf3",border:"#e4d3c4",border2:"#d3bba7",text:"#402b22",text2:"#6d5143",text3:"#8c7568",gold:"#bd8051",gold2:"#d7a77b",gold3:"#f0ddc8",goldDim:"#81513c",green:"#6d8460",blue:"#81513c"},
+  ocean:{bg:"#eaf1f3",bg2:"#dcebef",bg3:"#c9dfe5",card:"#fbffff",border:"#d4e1e5",border2:"#bfd3db",text:"#203945",text2:"#47636e",text3:"#718892",gold:"#c5a36c",gold2:"#dfc18b",gold3:"#f2e7d0",goldDim:"#397b91",green:"#5f8b7b",blue:"#397b91"},
+  emerald:{bg:"#eaf1e9",bg2:"#dce9d9",bg3:"#c8dcc4",card:"#fbfff9",border:"#d4e2d0",border2:"#bdd0b7",text:"#253c2a",text2:"#4f6852",text3:"#768a78",gold:"#b69b5d",gold2:"#d4bd82",gold3:"#efe4c4",goldDim:"#4e7857",green:"#568b65",blue:"#4e7857"}
+ };
+ const requested=name||localStorage.getItem("boss_management_theme")||"classic";
+ const theme=Object.prototype.hasOwnProperty.call(palettes,requested)?requested:"classic";
+ const p=palettes[theme];
  document.body.dataset.managementTheme=theme;
  document.documentElement.dataset.managementTheme=theme;
+ Object.keys(p).forEach(k=>document.body.style.setProperty("--"+k,p[k]));
+ document.body.style.setProperty("--ui-bg",p.bg);
+ document.body.style.setProperty("--ui-surface",p.card);
+ document.body.style.setProperty("--ui-ink",p.text);
+ document.body.style.setProperty("--ui-muted",p.text3);
+ document.body.style.setProperty("--ui-line",p.border);
+ document.body.style.setProperty("--ui-primary",p.goldDim);
+ document.body.style.setProperty("--ui-primary-soft",p.bg3);
+ document.body.style.setProperty("--ui-green",p.green);
  const picker=document.getElementById("management-theme");
  if(picker&&picker.value!==theme)picker.value=theme;
  try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
@@ -2801,6 +2893,38 @@ restoreEntryDates();
 applyManagementTheme(localStorage.getItem("boss_management_theme")||"classic");
 initBilingualLanguage();
 document.getElementById("management-theme").addEventListener("change",e=>applyManagementTheme(e.target.value));
+
+/* Mobile swipe navigation: horizontal swipe changes the active app section. */
+(function initSectionSwipe(){
+ const order=["dashboard","materials","add","payment","records","members","reports","history","manual"];
+ const main=document.querySelector("main");
+ if(!main||main.dataset.swipeReady)return;
+ main.dataset.swipeReady="1";
+ let startX=0,startY=0,startAt=0;
+ const ignored="input,textarea,select,button,a,[contenteditable='true'],.modal,.modal-content";
+ main.addEventListener("touchstart",e=>{
+  if(e.touches.length!==1||e.target.closest(ignored))return;
+  const scroller=e.target.closest(".advanced-table-wrap,.nav-scroll,.horizontal-scroll");
+  if(scroller&&scroller.scrollWidth>scroller.clientWidth)return;
+  startX=e.touches[0].clientX;startY=e.touches[0].clientY;startAt=Date.now();
+ },{passive:true});
+ main.addEventListener("touchend",e=>{
+  if(!startAt||!e.changedTouches.length)return;
+  const dx=e.changedTouches[0].clientX-startX,dy=e.changedTouches[0].clientY-startY;
+  const elapsed=Date.now()-startAt;startAt=0;
+  if(Math.abs(dx)<65||Math.abs(dx)<Math.abs(dy)*1.25||elapsed>900)return;
+  const active=document.querySelector(".nav-btn.active");
+  const buttons=[...document.querySelectorAll("nav .nav-btn")];
+  const current=buttons.indexOf(active);
+  if(current<0)return;
+  const next=Math.max(0,Math.min(buttons.length-1,current+(dx<0?1:-1)));
+  if(next===current)return;
+  const id=order[next];
+  if(!id||!document.getElementById("tab-"+id))return;
+  showTab(id,buttons[next]);
+ },{passive:true});
+})();
+
 setHeaderDate();
 renderDashboard();
 renderMaterials();

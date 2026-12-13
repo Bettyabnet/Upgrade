@@ -2275,6 +2275,8 @@ function applyManagementTheme(name){
  const p=palettes[theme];
  document.body.dataset.managementTheme=theme;
  document.documentElement.dataset.managementTheme=theme;
+ const themeMeta=document.querySelector('meta[name="theme-color"]');
+ if(themeMeta)themeMeta.setAttribute("content",p.bg);
  Object.keys(p).forEach(k=>{
    document.documentElement.style.setProperty("--"+k,p[k]);
    document.body.style.setProperty("--"+k,p[k]);

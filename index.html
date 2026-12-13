@@ -1073,7 +1073,7 @@ main .tab.slide-in-right::after{background:linear-gradient(270deg,rgba(0,0,0,.18
 
 
 /* Finger-tracked book leaf: live 3D fold with a moving page-edge shadow. */
-main.book-dragging{overflow:visible}
+main.book-dragging{position:relative;overflow:visible}
 main .tab.book-leaf-drag{
   display:block!important;position:relative;z-index:2;
   transform-style:preserve-3d;-webkit-transform-style:preserve-3d;
@@ -3112,6 +3112,8 @@ initBilingualLanguage();
  function finish(commit){
   if(!gesture)return;
   const g=gesture;
+  if(g.settling)return;
+  g.settling=true;
   if(commit){
    g.current.classList.add("book-leaf-settle");
    const finalAngle=g.forward?-88:88;
@@ -3191,7 +3193,7 @@ initBilingualLanguage();
  main.addEventListener("pointermove",move,{passive:false});
  main.addEventListener("pointerup",end,{passive:true});
  main.addEventListener("pointercancel",()=>{if(gesture?.dragging)finish(false);else gesture=null},{passive:true});
- main.addEventListener("lostpointercapture",e=>{if(gesture&&e.pointerId===gesture.pointerId){if(gesture.dragging)finish(false);else gesture=null}},{passive:true});
+ main.addEventListener("lostpointercapture",e=>{if(gesture&&!gesture.settling&&e.pointerId===gesture.pointerId){if(gesture.dragging)finish(false);else gesture=null}},{passive:true});
 })();
 setHeaderDate();
 renderDashboard();

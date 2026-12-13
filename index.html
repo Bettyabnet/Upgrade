@@ -691,6 +691,23 @@ body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .mchart-month{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;min-width:0;gap:7px}.mchart-bars{height:112px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--ui-line,var(--border2));background:repeating-linear-gradient(to top,transparent 0 27px,color-mix(in srgb,var(--ui-line,var(--border2)) 65%,transparent) 28px,transparent 29px)}
 .mchart-bar{width:min(13px,34%);min-height:3px;border-radius:5px 5px 1px 1px;transform-origin:bottom;animation:bossBarRise .8s cubic-bezier(.2,.8,.2,1) both;box-shadow:0 2px 6px #00000012}.mchart-bar.dist{background:linear-gradient(180deg,color-mix(in srgb,var(--blue) 65%,white),var(--blue))}.mchart-bar.pay{background:linear-gradient(180deg,color-mix(in srgb,var(--green) 55%,white),var(--green))}
 .mchart-month small{font-size:10px;color:var(--ui-muted,var(--text3));white-space:nowrap}.mchart-empty{grid-column:1/-1;align-self:center;text-align:center;color:var(--ui-muted,var(--text3));font-size:12px;padding:20px 0}
+.member-chart-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--ui-line,var(--border2))}
+.member-chart-heading{font-size:14px;font-weight:850;color:var(--ui-ink,var(--text));letter-spacing:.1px}
+.member-chart-subtitle{margin:3px 0 13px;font-size:11px;color:var(--ui-muted,var(--text3))}
+.management-member-charts{display:grid;grid-template-columns:1fr;gap:12px}
+.member-month-card{min-width:0;padding:12px;border:1px solid var(--ui-line,var(--border2));border-radius:14px;background:color-mix(in srgb,var(--ui-surface,var(--card)) 88%,var(--ui-bg,var(--bg)))}
+.member-month-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.member-month-name{font-size:13px;font-weight:850;color:var(--ui-ink,var(--text));overflow-wrap:anywhere}
+.member-month-totals{font-size:9px;color:var(--ui-muted,var(--text3));text-align:right;line-height:1.5;white-space:nowrap}
+.member-month-chart{height:92px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;align-items:end;border-bottom:1px solid var(--ui-line,var(--border2));padding:0 2px 0}
+.member-month-col{height:100%;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.member-month-bars{height:68px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:3px;background:repeating-linear-gradient(to top,transparent 0 21px,color-mix(in srgb,var(--ui-line,var(--border2)) 55%,transparent) 22px,transparent 23px)}
+.member-month-bar{width:min(10px,35%);min-height:2px;border-radius:4px 4px 1px 1px}
+.member-month-bar.dist{background:linear-gradient(180deg,var(--gold2),var(--goldDim))}
+.member-month-bar.pay{background:linear-gradient(180deg,#a8c9ad,var(--green))}
+.member-month-label{font-size:9px;color:var(--ui-muted,var(--text3));white-space:nowrap}
+.member-month-empty{font-size:11px;color:var(--ui-muted,var(--text3));padding:12px 2px 2px}
+
 @keyframes bossBarRise{from{transform:scaleY(.08);opacity:.35}to{transform:scaleY(1);opacity:1}}
 body[data-management-theme="roseGold"]{--bg:#f8f0ee;--bg2:#f1dfe1;--bg3:#ead0d5;--card:#fffaf7;--border:#ead9d7;--border2:#d9b9bd;--text:#452c35;--text2:#704d59;--text3:#927a80;--gold:#a85f70;--gold2:#c58b8d;--gold3:#f0d6d4;--goldDim:#824454;--blue:#a85f70;--green:#6d8b78;--ui-bg:#f8f0ee;--ui-surface:#fffaf7;--ui-ink:#452c35;--ui-muted:#927a80;--ui-line:#ead9d7;--ui-primary:#a85f70;--ui-primary-soft:#f1dfe1}
 body[data-management-theme="midnight"]{--bg:#211d2b;--bg2:#30283a;--bg3:#463650;--card:#30283a;--border:#51435d;--border2:#665572;--text:#f8f0f5;--text2:#e5d5e8;--text3:#c0afc7;--gold:#b58ac7;--gold2:#d1b1d8;--gold3:#eadcf0;--goldDim:#9367a8;--blue:#b58ac7;--green:#8bb7a0;--ui-bg:#211d2b;--ui-surface:#30283a;--ui-ink:#f8f0f5;--ui-muted:#c0afc7;--ui-line:#51435d;--ui-primary:#b58ac7;--ui-primary-soft:#463650}
@@ -1579,7 +1596,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
   </div>
 
-  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">የ6 ወር የንግድ እንቅስቃሴ</div><p>ስርጭቶችን እና ክፍያዎችን ያወዳድሩ</p></div><span class="chart-mark">✦</span></div><div class="chart-legend"><span><i class="legend-dist"></i> ስርጭት</span><span><i class="legend-pay"></i> ክፍያ</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div></div>
+  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">የ6 ወር የንግድ እንቅስቃሴ</div><p>ስርጭቶችን እና ክፍያዎችን ያወዳድሩ</p></div><span class="chart-mark">✦</span></div><div class="chart-legend"><span><i class="legend-dist"></i> ስርጭት</span><span><i class="legend-pay"></i> ክፍያ</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div><div class="member-chart-section"><div class="member-chart-heading">የአባላት የ6 ወር እንቅስቃሴ</div><p class="member-chart-subtitle">Monthly distributions and payments for each member</p><div id="management-member-charts" class="management-member-charts"></div></div></div>
   <section class="sticky-notes" aria-label="Sticky notes">
     <div class="sticky-head"><div><span class="sticky-eyebrow">QUICK NOTES</span><h3>My sticky notes</h3></div><span class="sticky-pin">✦</span></div>
     <textarea id="sticky-note-input" rows="2" maxlength="500" placeholder="Write a reminder or something to do..."></textarea>
@@ -2747,15 +2764,37 @@ function applyManagementTheme(name){
  try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
 }
 function renderManagementChart(){
- const el=document.getElementById("management-chart");if(!el)return;
+ const el=document.getElementById("management-chart");
+ const memberEl=document.getElementById("management-member-charts");
+ if(!el)return;
  const now=new Date(),months=[];
  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:new Intl.DateTimeFormat("en-US",{month:"short"}).format(d)})}
  const sums=months.map(m=>({...m,dist:0,pay:0}));
  distributions.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.dist+=Number(x.totalAmount)||0});
  payments.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.pay+=Number(x.amount)||0});
  const max=Math.max(1,...sums.flatMap(x=>[x.dist,x.pay]));
- if(!sums.some(x=>x.dist||x.pay)){el.innerHTML='<div class="mchart-empty">የ6 ወር እንቅስቃሴዎ ስርጭትና ክፍያ ሲመዘግቡ እዚህ ይታያል።</div>';return}
- el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
+ if(!sums.some(x=>x.dist||x.pay)){
+  el.innerHTML='<div class="mchart-empty">የ6 ወር እንቅስቃሴዎ ስርጭትና ክፍያ ሲመዘግቡ እዚህ ይታያል።</div>';
+ }else{
+  el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
+ }
+ if(memberEl){
+  const members=[...new Set([...(Array.isArray(MEMBERS)?MEMBERS:[]),...distributions.map(x=>x.member),...payments.map(x=>x.member)].filter(Boolean))];
+  if(!members.length){
+   memberEl.innerHTML='<div class="member-month-empty">Member activity will appear here when you add member records.</div>';
+  }else{
+   memberEl.innerHTML=members.map(member=>{
+    const rows=months.map(m=>{
+     const dist=distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key).reduce((sum,x)=>sum+(Number(x.totalAmount)||0),0);
+     const pay=payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+     return {...m,dist,pay};
+    });
+    const memberMax=Math.max(1,...rows.flatMap(x=>[x.dist,x.pay]));
+    const totalDist=rows.reduce((sum,x)=>sum+x.dist,0),totalPay=rows.reduce((sum,x)=>sum+x.pay,0);
+    return '<section class="member-month-card"><div class="member-month-head"><div class="member-month-name">'+escapeHTML(member)+'</div><div class="member-month-totals">Distribution: '+fmtFull(totalDist)+'<br>Payments: '+fmtFull(totalPay)+'</div></div><div class="member-month-chart">'+rows.map(m=>'<div class="member-month-col"><div class="member-month-bars"><div class="member-month-bar dist" style="height:'+Math.max(m.dist?2:0,m.dist/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Distribution: '+fmtFull(m.dist)+'"></div><div class="member-month-bar pay" style="height:'+Math.max(m.pay?2:0,m.pay/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Payment: '+fmtFull(m.pay)+'"></div></div><small class="member-month-label">'+m.label+'</small></div>').join("")+'</div></section>';
+   }).join("");
+  }
+ }
 }
 
 const dashboardNumberFrames = new WeakMap();

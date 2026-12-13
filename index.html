@@ -1203,6 +1203,31 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
   #tab-dashboard.dashboard-motion .management-chart .mchart-month small{animation:none!important;filter:none!important}
 }
 
+
+/* Minimal champagne-glass 3D mark */
+.luxury-hero{min-height:112px;padding:20px 18px;background:linear-gradient(115deg,#24151f 0%,#50303d 58%,#805b50 100%)}
+.luxury-hero:before{opacity:.12;background:radial-gradient(circle at 78% 50%,#e9c995 0 1px,transparent 2px);background-size:17px 17px;mask-image:linear-gradient(90deg,transparent,#000)}
+.hero-copy{max-width:70%;align-self:center}.hero-kicker{font-size:8px;letter-spacing:2.4px;color:#e7c99e}
+.hero-copy h2{font-size:clamp(17px,4.8vw,22px);line-height:1.15;margin:8px 0 0;color:#fff5e8;letter-spacing:.1px}
+.hero-cube{position:absolute;right:35px;top:50%;width:54px;height:54px;transform:translateY(-50%);transform-style:preserve-3d;animation:quietCube 7s ease-in-out infinite}
+.cube-face{position:absolute;inset:0;border:1px solid #efd6ae;background:linear-gradient(145deg,#f3d8ae30,#f8e7cf08);backdrop-filter:blur(5px);box-shadow:inset 0 0 16px #f4d7b322,0 8px 22px #0b071044}
+.cube-front{display:grid;place-items:center;color:#f1d5a7;font:700 25px Georgia,serif;transform:translateZ(13px);border-radius:7px}
+.cube-side{transform:rotateY(90deg) translateZ(41px);width:28px;left:13px;opacity:.45}
+.cube-top{transform:rotateX(90deg) translateZ(41px);height:28px;top:13px;opacity:.38}
+.cube-glint{position:absolute;width:75px;height:1px;right:-10px;top:50%;background:linear-gradient(90deg,transparent,#fff0d0,transparent);transform:rotate(-38deg) translateZ(18px);opacity:.8}
+@keyframes quietCube{0%,100%{transform:translateY(-50%) rotateX(-12deg) rotateY(-20deg)}50%{transform:translateY(calc(-50% - 5px)) rotateX(8deg) rotateY(12deg)}}
+.sticky-notes{margin:0 0 22px;padding:16px;border-radius:17px;background:linear-gradient(145deg,#fff8df,#f5e8bf);border:1px solid #e7d39b;box-shadow:0 8px 22px #71572b12;color:#51432a}
+.sticky-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px}.sticky-eyebrow{font-size:8px;letter-spacing:2px;font-weight:800;color:#a17a38}.sticky-head h3{font:700 18px Georgia,serif;margin:3px 0 0;color:#51432a}.sticky-pin{color:#b58a42;font-size:19px}
+#sticky-note-input{width:100%;min-height:62px;resize:vertical;border:1px solid #e5d5a9;border-radius:10px;background:#fffdf4;color:#51432a;padding:11px;font:13px inherit;outline:none}
+#sticky-note-input:focus{border-color:#bd9652;box-shadow:0 0 0 3px #bd96521c}
+.sticky-add{margin-top:8px;border:0;border-radius:9px;padding:9px 13px;background:#6a4b3c;color:#fff8ea;font-weight:700;font-size:12px}
+.sticky-note-list{display:grid;gap:7px;margin-top:11px}
+.sticky-note-item{display:flex;align-items:flex-start;gap:8px;padding:9px 10px;background:#fffdf5;border:1px solid #eadcb9;border-radius:9px;font-size:12px;color:#51432a}
+.sticky-note-item input{margin-top:2px;accent-color:#8a6942}.sticky-note-item.done .sticky-note-text{text-decoration:line-through;opacity:.55}
+.sticky-note-text{flex:1;white-space:pre-wrap;overflow-wrap:anywhere}.sticky-note-delete{border:0;background:transparent;color:#9b7660;font-size:16px;padding:0 3px}
+@media(prefers-reduced-motion:reduce){.hero-cube{animation:none}}
+@media(max-width:380px){.hero-cube{right:22px;width:46px;height:46px}.cube-side{transform:rotateY(90deg) translateZ(35px)}.cube-top{transform:rotateX(90deg) translateZ(35px)}}
+
 </style>
 
 </head>
@@ -1400,7 +1425,7 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 <!-- ========== ዳሽቦርድ ========== -->
 
 <div id="tab-dashboard" class="tab active">
-  <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>በእርጋታ ይቆጣጠሩ፤ በእርግጠኝነት ያሳድጉ።</h2><p>ስርጭት፣ ክፍያ እና የአባላት ሂሳብ — ሁሉም በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
+  <div class="luxury-hero"><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT</span><h2>Stay sharp. Stay ahead.</h2></div><div class="hero-cube" aria-hidden="true"><span class="cube-face cube-front">B</span><span class="cube-face cube-side"></span><span class="cube-face cube-top"></span><i class="cube-glint"></i></div></div>
   
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">
@@ -1427,6 +1452,12 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
   </div>
 
   <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">የ6 ወር የንግድ እንቅስቃሴ</div><p>ስርጭቶችን እና ክፍያዎችን ያወዳድሩ</p></div><span class="chart-mark">✦</span></div><div class="chart-legend"><span><i class="legend-dist"></i> ስርጭት</span><span><i class="legend-pay"></i> ክፍያ</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div></div>
+  <section class="sticky-notes" aria-label="Sticky notes">
+    <div class="sticky-head"><div><span class="sticky-eyebrow">QUICK NOTES</span><h3>My sticky notes</h3></div><span class="sticky-pin">✦</span></div>
+    <textarea id="sticky-note-input" rows="2" maxlength="500" placeholder="Write a reminder or something to do..."></textarea>
+    <button class="sticky-add" onclick="addStickyNote()">＋ Add note</button>
+    <div id="sticky-note-list" class="sticky-note-list"></div>
+  </section>
   <div class="section-title">ማህደር</div>
   <div class="backup-panel">
     <div class="data-stats">
@@ -1444,8 +1475,10 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
       </div>
     </div>
     <div class="backup-btns">
-      <button class="btn-backup btn-backup-export" onclick="exportBackup()">📄 Download PDF Backup</button>
-      <p class="advanced-muted" style="grid-column:1/-1;margin:0">PDF backup includes separate distribution and payment tables, totals, fabrics and saved records. It is a readable snapshot, not a restore file.</p>
+      <button class="btn-backup btn-backup-export" onclick="exportBackup()">📄 Export PDF</button>
+      <button class="btn-backup btn-backup-import" onclick="document.getElementById('pdf-backup-input').click()">📥 Import PDF</button>
+      <input id="pdf-backup-input" type="file" accept="application/pdf,.pdf" hidden onchange="importPdfBackup(this)">
+      <p class="advanced-muted" style="grid-column:1/-1;margin:0">Import a PDF backup exported from this app to restore your records.</p>
       <button class="btn-backup btn-backup-clear" onclick="clearAllData()">🗑️ ሰርዝ</button>
     </div>
   </div>
@@ -2099,44 +2132,51 @@ function exportBackup() {
   <h2>Incoming fabric records (${incoming.length})</h2>${table(["Date","Fabric","Quantity","Unit","Cost"],incRows,"No incoming records","")}
   <h2>Stock movements (${stockMoves.length})</h2>${table(["Date","Fabric","Movement","Quantity","Unit cost","Notes"],stockRows,"No stock movements","")}
   <h2>Change history (latest 500 of ${auditHistory.length})</h2>${table(["Date","Action","Details"],auditRows,"No history records","")}
-  <p class="note">This PDF is a printable record snapshot for reading and archiving. It cannot be imported to restore app data. Keep the app data on this device and save a new PDF backup regularly.</p>
+  <p class="note">This PDF contains a private restore record for this app. Use Import PDF to restore it.</p>
+  <div style="font-size:1px;line-height:1px;color:#ffffff;overflow-wrap:anywhere">BOSS_RESTORE_V1:${btoa(unescape(encodeURIComponent(JSON.stringify({distributions,payments,materials,incoming,stockMoves,auditHistory,exportDate:stamp.toISOString()}))))}</div>
   <script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
   w.document.close();
   showToast("PDF backup is ready — choose Save as PDF in the print dialog.");
 }
 
-function importBackup(input) {
-  const file = input.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = function(e) {
-    try {
-      const data = JSON.parse(e.target.result);
-      if (!Array.isArray(data.distributions) || !Array.isArray(data.payments)) throw new Error("Invalid format");
-      exportBackup(); // preserve a pre-restore copy on the device
-      if (!confirm(`${data.distributions.length} ስርጭቶች፣ ${data.payments.length} ክፍያዎች እና ${(data.materials || []).length} ጨርቆች ይጫናሉ። ይቀጥሉ?`)) return;
-      distributions = data.distributions;
-      payments      = data.payments;
-      materials     = data.materials || JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
-      incoming      = data.incoming || [];
-      stockMoves = Array.isArray(data.stockMoves)?data.stockMoves:[];
-      auditHistory = Array.isArray(data.auditHistory)?data.auditHistory:[];
-      auditEvent("Backup restored","Imported backup from "+(data.exportDate||"unknown date"));
-      saveAdvancedData();
-      save();
-      saveMaterials();
-      renderDashboard();
-      renderMaterials();
-      
-      renderReports();
-      renderAudit();
-      showToast("✅ Backup ተጭኗል");
-    } catch(err) {
-      showToast("❌ ፋይሉ ትክክል አይደለም");
+let pdfJsLoaderPromise=null;
+function loadPdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(pdfJsLoaderPromise)return pdfJsLoaderPromise;
+  pdfJsLoaderPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");
+    script.src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    script.onload=()=>{if(!window.pdfjsLib){reject(new Error("PDF reader did not load"));return;}window.pdfjsLib.GlobalWorkerOptions.workerSrc="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";resolve(window.pdfjsLib);};
+    script.onerror=()=>reject(new Error("Could not load the PDF reader. Check your internet connection."));
+    document.head.appendChild(script);
+  });
+  return pdfJsLoaderPromise;
+}
+async function importPdfBackup(input){
+  const file=input.files&&input.files[0];if(!file)return;
+  try{
+    if(file.type!=="application/pdf"&&!/\.pdf$/i.test(file.name))throw new Error("Please choose a PDF backup.");
+    showToast("Reading PDF backup…");
+    const pdfjs=await loadPdfJs(),buffer=await file.arrayBuffer();
+    const pdf=await pdfjs.getDocument({data:new Uint8Array(buffer)}).promise;
+    let extracted="";
+    for(let pageNo=1;pageNo<=pdf.numPages;pageNo++){
+      const page=await pdf.getPage(pageNo),content=await page.getTextContent();
+      extracted+=content.items.map(item=>item.str||"").join("")+"\n";
     }
-    input.value = "";
-  };
-  reader.readAsText(file);
+    const match=extracted.match(/BOSS_RESTORE_V1:([A-Za-z0-9+/=]+)/);
+    if(!match)throw new Error("This PDF has no restore data. Please import a fresh PDF exported from this app.");
+    const data=JSON.parse(decodeURIComponent(escape(atob(match[1]))));
+    if(!Array.isArray(data.distributions)||!Array.isArray(data.payments)||!Array.isArray(data.materials))throw new Error("The PDF backup data is incomplete.");
+    const summary=data.distributions.length+" distributions, "+data.payments.length+" payments and "+data.materials.length+" fabrics";
+    if(!confirm("Restore "+summary+"?\n\nYour current app records will be replaced. Export a backup first if you need to keep them."))return;
+    distributions=data.distributions;payments=data.payments;materials=data.materials;incoming=Array.isArray(data.incoming)?data.incoming:[];
+    stockMoves=Array.isArray(data.stockMoves)?data.stockMoves:[];auditHistory=Array.isArray(data.auditHistory)?data.auditHistory:[];
+    save();saveMaterials();saveAdvancedData();auditEvent("PDF backup restored","Imported "+file.name);
+    renderDashboard();renderMaterials();renderReports();renderAudit();
+    showToast("PDF backup restored successfully ✓");
+  }catch(err){console.error(err);showToast(err.message||"Could not import this PDF backup.");}
+  finally{input.value="";}
 }
 
 function clearAllData() {
@@ -2631,6 +2671,22 @@ function triggerDashboardEntrance(){
   root.querySelectorAll('.management-chart .mchart-month small').forEach((el,i)=>el.style.setProperty('--month-index',i));
   void root.offsetWidth;root.classList.add('dashboard-motion');
 }
+
+const STICKY_NOTES_KEY="boss_management_sticky_notes_v1";
+function readStickyNotes(){try{const x=JSON.parse(localStorage.getItem(STICKY_NOTES_KEY)||"[]");return Array.isArray(x)?x:[]}catch(e){return[]}}
+function saveStickyNotes(rows){try{localStorage.setItem(STICKY_NOTES_KEY,JSON.stringify(rows));}catch(e){showToast("Could not save notes on this device.");}}
+function renderStickyNotes(){
+  const list=document.getElementById("sticky-note-list");if(!list)return;
+  const rows=readStickyNotes();
+  list.innerHTML=rows.map((n,i)=>'<div class="sticky-note-item '+(n.done?'done':'')+'"><input type="checkbox" '+(n.done?'checked':'')+' aria-label="Mark note complete" onchange="toggleStickyNote('+i+',this.checked)"><span class="sticky-note-text">'+escapeHTML(n.text)+'</span><button class="sticky-note-delete" aria-label="Delete note" onclick="deleteStickyNote('+i+')">×</button></div>').join("");
+}
+function addStickyNote(){
+  const field=document.getElementById("sticky-note-input"),value=field?.value.trim();if(!value){showToast("Write a note first.");return;}
+  const rows=readStickyNotes();rows.unshift({text:value,done:false,createdAt:Date.now()});saveStickyNotes(rows);field.value="";renderStickyNotes();
+}
+function toggleStickyNote(index,done){const rows=readStickyNotes();if(!rows[index])return;rows[index].done=!!done;saveStickyNotes(rows);renderStickyNotes();}
+function deleteStickyNote(index){const rows=readStickyNotes();rows.splice(index,1);saveStickyNotes(rows);renderStickyNotes();}
+
 function renderDashboard() {
   const totalDist   = distributions.reduce((s,d)=>s+d.totalAmount,0);
   const totalPaid   = payments.reduce((s,p)=>s+p.amount,0);
@@ -2641,6 +2697,7 @@ function renderDashboard() {
   animateDashboardNumber(document.getElementById("d-count"),distributions.length,false);
   updateDataStats();
   renderManagementChart();
+  renderStickyNotes();
 
   const grid = document.getElementById("d-member-grid");
   grid.innerHTML = MEMBERS.map(name => {

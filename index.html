@@ -1020,6 +1020,19 @@ html[data-management-theme] .section-title,
 html[data-management-theme] .form-card-title,
 html[data-management-theme] .chart-heading{color:var(--text)!important}
 
+
+/* Final theme enforcement: no legacy Classic Blue surfaces. */
+html[data-management-theme="roseGold"],body[data-management-theme="roseGold"]{--bg:#f8f0ee!important;--bg2:#f1dfe1!important;--bg3:#ead0d5!important;--card:#fffaf7!important;--border:#ead9d7!important;--border2:#d9b9bd!important;--text:#452c35!important;--text2:#704d59!important;--text3:#927a80!important;--gold:#a85f70!important;--gold2:#c58b8d!important;--gold3:#f0d6d4!important;--goldDim:#824454!important;--green:#6d8b78!important;--blue:#a85f70!important}
+html[data-management-theme="midnight"],body[data-management-theme="midnight"]{--bg:#211d2b!important;--bg2:#30283a!important;--bg3:#463650!important;--card:#30283a!important;--border:#51435d!important;--border2:#665572!important;--text:#f8f0f5!important;--text2:#e5d5e8!important;--text3:#c0afc7!important;--gold:#b58ac7!important;--gold2:#d1b1d8!important;--gold3:#eadcf0!important;--goldDim:#9367a8!important;--green:#8bb7a0!important;--blue:#b58ac7!important}
+html[data-management-theme="cocoa"],body[data-management-theme="cocoa"]{--bg:#f2e9df!important;--bg2:#ead9ca!important;--bg3:#ddc6b2!important;--card:#fffaf3!important;--border:#e4d3c4!important;--border2:#d3bba7!important;--text:#402b22!important;--text2:#6d5143!important;--text3:#8c7568!important;--gold:#bd8051!important;--gold2:#d7a77b!important;--gold3:#f0ddc8!important;--goldDim:#81513c!important;--green:#6d8460!important;--blue:#81513c!important}
+html[data-management-theme="ocean"],body[data-management-theme="ocean"]{--bg:#eaf1f3!important;--bg2:#dcebef!important;--bg3:#c9dfe5!important;--card:#fbffff!important;--border:#d4e1e5!important;--border2:#bfd3db!important;--text:#203945!important;--text2:#47636e!important;--text3:#718892!important;--gold:#c5a36c!important;--gold2:#dfc18b!important;--gold3:#f2e7d0!important;--goldDim:#397b91!important;--green:#5f8b7b!important;--blue:#397b91!important}
+html[data-management-theme="emerald"],body[data-management-theme="emerald"]{--bg:#eaf1e9!important;--bg2:#dce9d9!important;--bg3:#c8dcc4!important;--card:#fbfff9!important;--border:#d4e2d0!important;--border2:#bdd0b7!important;--text:#253c2a!important;--text2:#4f6852!important;--text3:#768a78!important;--gold:#b69b5d!important;--gold2:#d4bd82!important;--gold3:#efe4c4!important;--goldDim:#4e7857!important;--green:#568b65!important;--blue:#4e7857!important}
+html[data-management-theme] body{background:var(--bg)!important;background-image:none!important;color:var(--text)!important}
+html[data-management-theme] header,html[data-management-theme] nav{background:var(--bg2)!important}
+html[data-management-theme] .nav-btn.active{background:var(--bg3)!important;color:var(--text)!important;border-color:var(--gold)!important}
+html[data-management-theme] .summary-card,html[data-management-theme] .form-card,html[data-management-theme] .chart-panel,html[data-management-theme] .theme-panel,html[data-management-theme] .backup-panel,html[data-management-theme] .advanced-panel,html[data-management-theme] .member-bal-card,html[data-management-theme] .txn-card,html[data-management-theme] .pay-card,html[data-management-theme] .material-row,html[data-management-theme] .report-card,html[data-management-theme] .audit-card,html[data-management-theme] .modal-content{background:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important}
+html[data-management-theme] input,html[data-management-theme] select,html[data-management-theme] textarea{background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border2)!important}
+
 </style>
 
 </head>
@@ -1218,7 +1231,7 @@ html[data-management-theme] .chart-heading{color:var(--text)!important}
 
 <div id="tab-dashboard" class="tab active">
   <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>ንግድዎን በውብ መንገድ ያስተዳድሩ</h2><p>እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
-  <div class="theme-panel"><div><strong>Choose your app style</strong><small>Saved on this device</small></div><select id="management-theme" aria-label="Choose app theme"><option value="classic">Classic Blue</option><option value="roseGold">Rose Gold Atelier</option><option value="midnight">Midnight Orchid</option><option value="cocoa">Cocoa & Copper</option><option value="ocean">Ocean Pearl</option><option value="emerald">Emerald Velvet</option></select></div>
+  <div class="theme-panel"><div><strong>Choose your app style</strong><small>Saved on this device</small></div><select id="management-theme" aria-label="Choose app theme"><option value="roseGold">Rose Gold Atelier</option><option value="midnight">Midnight Orchid</option><option value="cocoa">Cocoa & Copper</option><option value="ocean">Ocean Pearl</option><option value="emerald">Emerald Velvet</option></select></div>
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">
     <div class="summary-card" style="border-top: 3px solid #F0B429;">
@@ -2329,7 +2342,6 @@ function deletePay(id) {
 // ============ RENDER FUNCTIONS ============
 function applyManagementTheme(name){
  const palettes={
-  classic:{bg:"#001A4D",bg2:"#003D82",bg3:"#1E3A8A",card:"#0F2847",border:"#3B82F640",border2:"#60A5FA70",text:"#F0F9FF",text2:"#BFDBFE",text3:"#93C5FD",gold:"#60A5FA",gold2:"#93C5FD",gold3:"#BFDBFE",goldDim:"#3B82F6",green:"#22C55E",blue:"#60A5FA"},
   roseGold:{bg:"#f8f0ee",bg2:"#f1dfe1",bg3:"#ead0d5",card:"#fffaf7",border:"#ead9d7",border2:"#d9b9bd",text:"#452c35",text2:"#704d59",text3:"#927a80",gold:"#a85f70",gold2:"#c58b8d",gold3:"#f0d6d4",goldDim:"#824454",green:"#6d8b78",blue:"#a85f70"},
   midnight:{bg:"#211d2b",bg2:"#30283a",bg3:"#463650",card:"#30283a",border:"#51435d",border2:"#665572",text:"#f8f0f5",text2:"#e5d5e8",text3:"#c0afc7",gold:"#b58ac7",gold2:"#d1b1d8",gold3:"#eadcf0",goldDim:"#9367a8",green:"#8bb7a0",blue:"#b58ac7"},
   cocoa:{bg:"#f2e9df",bg2:"#ead9ca",bg3:"#ddc6b2",card:"#fffaf3",border:"#e4d3c4",border2:"#d3bba7",text:"#402b22",text2:"#6d5143",text3:"#8c7568",gold:"#bd8051",gold2:"#d7a77b",gold3:"#f0ddc8",goldDim:"#81513c",green:"#6d8460",blue:"#81513c"},
@@ -2977,7 +2989,7 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
 // ============ INIT ============
 loadData();
 restoreEntryDates();
-applyManagementTheme(localStorage.getItem("boss_management_theme")||"classic");
+applyManagementTheme(localStorage.getItem("boss_management_theme")||"roseGold");
 initBilingualLanguage();
 document.getElementById("management-theme").addEventListener("change",e=>applyManagementTheme(e.target.value));
 

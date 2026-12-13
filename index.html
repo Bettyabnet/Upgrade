@@ -1326,6 +1326,36 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   .tab .member-detail-card .member-balance-metrics>div{padding:10px 6px!important}
 }
 
+
+/* iPhone form-field containment and compact controls */
+.tab .form-grid-2,.modal .form-grid-2{align-items:start!important;row-gap:14px}
+.tab .form-grid-2>.form-group,.modal .form-grid-2>.form-group{min-width:0;margin-bottom:0}
+.tab .form-group label{display:block;min-height:18px;line-height:1.35}
+.tab input[type="date"],.tab input[type="month"],.modal input[type="date"]{
+  -webkit-appearance:none;appearance:none;display:block;box-sizing:border-box;
+  width:100%!important;min-width:0!important;max-width:100%!important;
+  height:56px;min-height:56px;margin:0;padding:0 12px;
+  text-align:left;line-height:56px;overflow:hidden;
+}
+.tab input[type="date"]::-webkit-date-and-time-value,
+.tab input[type="month"]::-webkit-date-and-time-value,
+.modal input[type="date"]::-webkit-date-and-time-value{text-align:left;min-width:0;margin:0;line-height:56px}
+.tab input[type="date"]::-webkit-datetime-edit,
+.tab input[type="month"]::-webkit-datetime-edit{padding:0;min-width:0}
+.tab select,.modal select{height:56px;min-height:56px;min-width:0!important;max-width:100%!important;width:100%!important}
+.tab .filter-row input[type="date"]{height:50px;min-height:50px;line-height:50px;padding:0 8px;font-size:14px}
+.tab .filter-row select{height:50px;min-height:50px}
+.report-period-actions{display:flex;justify-content:flex-end;margin-top:12px}
+.report-period-actions .btn-sm{min-width:96px;min-height:44px}
+.form-card,.advanced-panel{overflow-x:clip}
+
+/* Member PDF action */
+.member-pdf-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:end}
+.member-pdf-row .form-group{min-width:0;margin-bottom:0}
+.member-pdf-download{min-height:56px;margin-bottom:0;padding:11px 14px;border:1px solid #93C5FD;border-radius:13px;background:linear-gradient(135deg,#2563EB,#1E3A8A);color:#fff;font:800 16px 'Noto Sans Ethiopic',sans-serif;letter-spacing:.2px;box-shadow:0 5px 14px rgba(37,99,235,.28);cursor:pointer;transition:transform .15s,box-shadow .15s}
+.member-pdf-download:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 7px rgba(37,99,235,.22)}
+.report-period-actions button{min-width:96px;min-height:44px;padding:9px 13px;font-size:14px;border-radius:10px}
+@media(max-width:360px){.member-pdf-row{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.member-pdf-download{font-size:14px;padding:9px 8px}}
 </style>
 
 </head>
@@ -3262,14 +3292,6 @@ function exportReportPDF(){
     }
   
 
-/* Compact, polished member PDF action and report date controls */
-.member-pdf-row{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:end}
-.member-pdf-row .form-group{min-width:0;margin-bottom:0}
-.member-pdf-download{min-height:52px;margin-bottom:0;padding:11px 14px;border:1px solid #93C5FD;border-radius:13px;background:linear-gradient(135deg,#2563EB,#1E3A8A);color:#fff;font:800 16px 'Noto Sans Ethiopic',sans-serif;letter-spacing:.2px;box-shadow:0 5px 14px rgba(37,99,235,.28);cursor:pointer;transition:transform .15s,box-shadow .15s}
-.member-pdf-download:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 7px rgba(37,99,235,.22)}
-.report-period-actions button{min-width:76px;min-height:42px;padding:8px 13px;font-size:14px;border-radius:10px}
-.report-period-grid input[type=date]{min-width:0;width:100%;padding:11px 8px;font-size:14px}
-@media(max-width:360px){.member-pdf-row{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.member-pdf-download{font-size:14px;padding:9px 8px}}
 </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${monthlySummary}${sections}
   <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
   w.document.close();

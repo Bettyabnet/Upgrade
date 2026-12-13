@@ -1165,8 +1165,10 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 #tab-dashboard.dashboard-motion .backup-panel{animation:dashFadeUp .7s cubic-bezier(.18,.75,.22,1) .56s both}
 #tab-dashboard.dashboard-motion .member-bal-card{animation:dashCardIn .62s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.62s + var(--dash-index,0)*.055s)}
 #tab-dashboard.dashboard-motion .recent-row{animation:dashFadeUp .55s ease both;animation-delay:calc(.78s + var(--dash-index,0)*.055s)}
-#tab-dashboard .card-value,#tab-dashboard .data-stat-val,#tab-dashboard .bal-val{font-variant-numeric:tabular-nums;transition:text-shadow .35s ease}
+#tab-dashboard .card-value,#tab-dashboard .data-stat-val,#tab-dashboard .bal-val{font-variant-numeric:tabular-nums;transition:text-shadow .35s ease,filter .35s ease;will-change:contents}
 #tab-dashboard.dashboard-motion .card-value{text-shadow:0 0 20px color-mix(in srgb,var(--gold) 25%,transparent)}
+#tab-dashboard .card-value.number-finish{animation:numberFinish .72s cubic-bezier(.2,.8,.2,1) both}
+@keyframes numberFinish{0%{filter:brightness(1);transform:translateY(0) scale(1)}38%{filter:brightness(1.22);transform:translateY(-2px) scale(1.035);text-shadow:0 0 22px color-mix(in srgb,var(--gold) 42%,transparent)}100%{filter:brightness(1);transform:translateY(0) scale(1)}}
 #tab-dashboard .summary-card{transition:transform .28s ease,box-shadow .28s ease}
 @media(hover:hover){#tab-dashboard .summary-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}}
 @keyframes dashHeroIn{from{opacity:0;transform:translateY(20px) scale(.982);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
@@ -2567,16 +2569,33 @@ function renderManagementChart(){
  el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
 }
 
+const dashboardNumberFrames = new WeakMap();
 function animateDashboardNumber(el,target,isMoney=false){
   if(!el)return;
   const end=Number(target)||0;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const format=v=>isMoney?fmt(v):Math.round(v).toLocaleString('en-US');
+  const previous=dashboardNumberFrames.get(el);
+  if(previous)cancelAnimationFrame(previous);
+  el.classList.remove('number-finish');
   if(reduced){el.textContent=format(end);return;}
-  const start=performance.now(),duration=1050;
+  const start=performance.now(),duration=1450;
   el.textContent=format(0);
-  const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,4);el.textContent=format(end*eased);if(p<1)requestAnimationFrame(tick);else el.textContent=format(end);};
-  requestAnimationFrame(tick);
+  const tick=now=>{
+    const progress=Math.min(1,(now-start)/duration);
+    // Quintic ease-out: quick response at first, then a soft, luxurious settle.
+    const eased=1-Math.pow(1-progress,5);
+    el.textContent=format(end*eased);
+    if(progress<1){
+      dashboardNumberFrames.set(el,requestAnimationFrame(tick));
+    }else{
+      el.textContent=format(end);
+      dashboardNumberFrames.delete(el);
+      void el.offsetWidth;
+      el.classList.add('number-finish');
+    }
+  };
+  dashboardNumberFrames.set(el,requestAnimationFrame(tick));
 }
 function triggerDashboardEntrance(){
   const root=document.getElementById('tab-dashboard');if(!root)return;

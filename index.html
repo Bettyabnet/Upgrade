@@ -658,7 +658,7 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
 body{font-family:"DM Sans","Noto Sans Ethiopic","Segoe UI",sans-serif;background-image:radial-gradient(ellipse at 8% 8%,color-mix(in srgb,var(--gold) 8%,transparent),transparent 34%),radial-gradient(ellipse at 92% 30%,color-mix(in srgb,var(--blue) 9%,transparent),transparent 30%)}
 body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;background-image:repeating-linear-gradient(45deg,transparent 0 17px,color-mix(in srgb,var(--gold) 16%,transparent) 18px,transparent 19px 36px),repeating-linear-gradient(-45deg,transparent 0 17px,color-mix(in srgb,var(--blue) 12%,transparent) 18px,transparent 19px 36px);mask-image:linear-gradient(to bottom,black,transparent 75%)}
 .header-title,.section-title,.form-card-title{font-family:"Playfair Display","Noto Sans Ethiopic",Georgia,serif}
-.logo-wrap{background:linear-gradient(135deg,#38202d,#754354,#b98570);box-shadow:0 7px 22px #0003,inset 0 1px #ffffff44}
+.logo-wrap{background:#06143b;border:1px solid #168bff;box-shadow:0 7px 22px #003c9c66,inset 0 1px #ffffff33}.app-header-icon{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
 .luxury-hero{position:relative;overflow:hidden;min-height:178px;margin:0 0 18px;padding:23px 20px;border-radius:23px;color:#fff9f2;background:linear-gradient(118deg,#38202d 0%,#754354 48%,#b98570 100%);box-shadow:0 14px 32px #5733442b;isolation:isolate}
 .luxury-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.24;background:repeating-linear-gradient(135deg,transparent 0 12px,#fff 13px,transparent 14px 25px),repeating-linear-gradient(45deg,transparent 0 20px,#e7c9aa 21px,transparent 22px 40px);mask-image:linear-gradient(90deg,black,transparent 80%)}
 .hero-copy{position:relative;z-index:2;max-width:78%}.hero-kicker{font-size:9px;letter-spacing:2px;font-weight:800;color:#f0d6b5}.hero-copy h2{font:700 clamp(20px,5vw,28px)/1.2 "Playfair Display","Noto Sans Ethiopic",Georgia,serif;margin:10px 0 7px;max-width:350px}.hero-copy p{font-size:12px;color:#f6e9e0;margin:0;letter-spacing:.2px}
@@ -822,7 +822,7 @@ body[data-management-theme="midnight"] .form-card,body[data-management-theme="mi
 
 <header>
   <div class="header-left">
-    <div class="logo-wrap"><img src="./icon.svg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">🧵</div>
+    <div class="logo-wrap"><img src="./icon.svg" alt="Boss Management" class="app-header-icon"></div>
     <div>
       <div class="header-title">የጨርቅ አስተዳደር</div>
       <div class="header-sub">የስርጭት መዝገብ ስርዓት</div>
@@ -2539,28 +2539,38 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "የክፍያ ዘዴ ይጻፉ...":"Enter payment method...","ለምሳሌ፡ 150":"Example: 150","ለምሳሌ፡ 22.85":"Example: 22.85",
   "ለምሳሌ፡ 260":"Example: 260","ለምሳሌ፡ 800000":"Example: 800000","የሚከፈለው":"Amount to pay",
   "የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity","የአባላት ቀሪ ሂሳብ":"Member Outstanding Balances"
+  ,"ንግድዎን በውብ መንገድ ያስተዳድሩ":"Manage your business beautifully"
+  ,"እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።":"Every distribution, payment and success in one place."
+  ,"አጠቃላይ ሁኔታ":"Overview"
+  ,"የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity"
+  ,"ስርጭቶችን እና ክፍያዎችን ያወዳድሩ":"Compare distributions and payments"
+  ,"ዳሽቦርድ":"Dashboard"
+  ,"የጨርቅ አስተዳደር":"Textile Management"
+  ,"የስርጭት መዝገብ ስርዓት":"Distribution Record System"
+
  };
+
+ const APP_TEXT_ORIGINALS = new WeakMap();
  function applyAppLanguage() {
   const lang = localStorage.getItem(APP_LANGUAGE_KEY) || "am";
   document.documentElement.lang = lang;
-  document.querySelectorAll("body *").forEach(el => {
-   if (el.children.length === 0 && el.dataset.amText === undefined) {
-    const original = (el.textContent || "").trim();
-    if (APP_TRANSLATIONS[original]) el.dataset.amText = original;
-   }
-   if (el.children.length === 0 && el.dataset.amText) {
-    const am = el.dataset.amText;
-    const translated = lang === "en" ? (APP_TRANSLATIONS[am] || am) : am;
-    if (el.textContent !== translated) el.textContent = translated;
-   }
-   ["placeholder","aria-label"].forEach(attr => {
-    if (el.hasAttribute(attr)) {
-     const key = "am" + attr;
-     if (!el.dataset[key]) el.dataset[key] = el.getAttribute(attr);
-     const value = el.dataset[key];
-     if (lang === "en" && APP_TRANSLATIONS[value]) el.setAttribute(attr,APP_TRANSLATIONS[value]);
-     else if (lang === "am") el.setAttribute(attr,value);
-    }
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node;
+  while ((node = walker.nextNode())) {
+   if (!APP_TEXT_ORIGINALS.has(node)) APP_TEXT_ORIGINALS.set(node,node.nodeValue);
+   const original = APP_TEXT_ORIGINALS.get(node);
+   const key = original.trim();
+   if (!key) continue;
+   const translated = lang === "en" ? (APP_TRANSLATIONS[key] || key) : original;
+   if (node.nodeValue !== translated) node.nodeValue = translated;
+  }
+  document.querySelectorAll("input,textarea,select,button,[aria-label]").forEach(el => {
+   ["placeholder","aria-label","title"].forEach(attr => {
+    if (!el.hasAttribute(attr)) return;
+    const dataKey = "original" + attr.charAt(0).toUpperCase() + attr.slice(1);
+    if (!el.dataset[dataKey]) el.dataset[dataKey] = el.getAttribute(attr);
+    const original = el.dataset[dataKey];
+    el.setAttribute(attr,lang === "en" ? (APP_TRANSLATIONS[original] || original) : original);
    });
   });
   const toggle = document.getElementById("language-toggle");

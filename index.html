@@ -691,6 +691,67 @@ body[data-management-theme="midnight"] input,body[data-management-theme="midnigh
 body[data-management-theme="midnight"] .form-card,body[data-management-theme="midnight"] .backup-panel,body[data-management-theme="midnight"] .advanced-panel,body[data-management-theme="midnight"] .chart-panel,body[data-management-theme="midnight"] .theme-panel{background:#30283a;color:var(--text)}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
 
+
+/* Theme system: propagate selected palette to every major app surface */
+body[data-management-theme]{
+ background-color:var(--bg)!important;
+ background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--gold) 13%,transparent),transparent 42%)!important;
+ color:var(--text)!important;
+}
+body[data-management-theme] header{
+ background:linear-gradient(135deg,var(--bg2),var(--bg3))!important;
+ color:var(--text)!important;
+ box-shadow:0 3px 18px color-mix(in srgb,var(--text) 12%,transparent)!important;
+}
+body[data-management-theme] nav{
+ background:var(--card)!important;
+ border-bottom:2px solid var(--gold)!important;
+}
+body[data-management-theme] .nav-btn{color:var(--text2)!important;background:transparent!important}
+body[data-management-theme] .nav-btn.active{color:var(--text)!important;background:var(--bg3)!important;border-bottom-color:var(--gold)!important}
+body[data-management-theme] .summary-card,
+body[data-management-theme] .form-card,
+body[data-management-theme] .backup-panel,
+body[data-management-theme] .member-bal-card,
+body[data-management-theme] .txn-card,
+body[data-management-theme] .pay-card,
+body[data-management-theme] .advanced-panel,
+body[data-management-theme] .material-row,
+body[data-management-theme] .chart-panel,
+body[data-management-theme] .theme-panel,
+body[data-management-theme] .report-card,
+body[data-management-theme] .audit-card{
+ background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+body[data-management-theme] .card-label,
+body[data-management-theme] .section-title,
+body[data-management-theme] .form-card-title,
+body[data-management-theme] .chart-heading,
+body[data-management-theme] .theme-panel strong{color:var(--text)!important}
+body[data-management-theme] p,
+body[data-management-theme] small,
+body[data-management-theme] .muted,
+body[data-management-theme] .theme-panel small{color:var(--text3)}
+body[data-management-theme] input,
+body[data-management-theme] select,
+body[data-management-theme] textarea{
+ background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border2)!important;
+}
+body[data-management-theme] input::placeholder,
+body[data-management-theme] textarea::placeholder{color:var(--text3)!important}
+body[data-management-theme] .btn-primary,
+body[data-management-theme] .btn-backup,
+body[data-management-theme] .sub-tab.active{
+ background:var(--goldDim)!important;color:#fff!important;border-color:var(--gold)!important;
+}
+body[data-management-theme] .theme-panel select{background:var(--bg2)!important;color:var(--text)!important}
+body[data-management-theme] .mchart-month small{color:var(--text3)!important}
+body[data-management-theme="midnight"] .form-card,
+body[data-management-theme="midnight"] .backup-panel,
+body[data-management-theme="midnight"] .advanced-panel,
+body[data-management-theme="midnight"] .chart-panel,
+body[data-management-theme="midnight"] .theme-panel{background:var(--card)!important;color:var(--text)!important}
+
 </style>
 
 </head>
@@ -2000,10 +2061,13 @@ function deletePay(id) {
 // ============ RENDER FUNCTIONS ============
 function applyManagementTheme(name){
  const allowed=["classic","roseGold","midnight","cocoa","ocean","emerald"];
- const theme=allowed.includes(name)?name:"classic";
+ const saved=(()=>{try{return localStorage.getItem("boss_management_theme")}catch(e){return null}})();
+ const requested=name||saved||"classic";
+ const theme=allowed.includes(requested)?requested:"classic";
  document.body.dataset.managementTheme=theme;
+ document.documentElement.dataset.managementTheme=theme;
  const picker=document.getElementById("management-theme");
- if(picker)picker.value=theme;
+ if(picker&&picker.value!==theme)picker.value=theme;
  try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
 }
 function renderManagementChart(){

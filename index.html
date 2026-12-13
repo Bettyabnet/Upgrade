@@ -948,6 +948,12 @@ body[data-management-theme] .tab .mchart-bar.dist{background:linear-gradient(180
 body[data-management-theme] .tab .mchart-bar.pay{background:linear-gradient(180deg,#a8c9ad,var(--green))!important}
 main{touch-action:pan-y}
 
+
+/* Theme variables are shared by the document canvas and every app panel. */
+html[data-management-theme]{background:var(--bg)!important;color:var(--text)!important}
+html[data-management-theme] body{background:var(--bg)!important;background-image:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 44%)!important;color:var(--text)!important}
+html[data-management-theme] main,html[data-management-theme] .tab{background:transparent!important;color:var(--text)!important}
+
 </style>
 
 </head>
@@ -2269,15 +2275,28 @@ function applyManagementTheme(name){
  const p=palettes[theme];
  document.body.dataset.managementTheme=theme;
  document.documentElement.dataset.managementTheme=theme;
- Object.keys(p).forEach(k=>document.body.style.setProperty("--"+k,p[k]));
- document.body.style.setProperty("--ui-bg",p.bg);
- document.body.style.setProperty("--ui-surface",p.card);
- document.body.style.setProperty("--ui-ink",p.text);
- document.body.style.setProperty("--ui-muted",p.text3);
- document.body.style.setProperty("--ui-line",p.border);
- document.body.style.setProperty("--ui-primary",p.goldDim);
- document.body.style.setProperty("--ui-primary-soft",p.bg3);
- document.body.style.setProperty("--ui-green",p.green);
+ Object.keys(p).forEach(k=>{
+   document.documentElement.style.setProperty("--"+k,p[k]);
+   document.body.style.setProperty("--"+k,p[k]);
+  });
+  const shadow=theme==="midnight"?"0 3px 18px rgba(0,0,0,.28)":"0 3px 18px rgba(30,45,65,.10)";
+  ["--shadow","--shadow2"].forEach(k=>{document.documentElement.style.setProperty(k,shadow);document.body.style.setProperty(k,shadow);});
+ document.documentElement.style.setProperty("--ui-bg",p.bg);
+  document.body.style.setProperty("--ui-bg",p.bg);
+ document.documentElement.style.setProperty("--ui-surface",p.card);
+  document.body.style.setProperty("--ui-surface",p.card);
+ document.documentElement.style.setProperty("--ui-ink",p.text);
+  document.body.style.setProperty("--ui-ink",p.text);
+ document.documentElement.style.setProperty("--ui-muted",p.text3);
+  document.body.style.setProperty("--ui-muted",p.text3);
+ document.documentElement.style.setProperty("--ui-line",p.border);
+  document.body.style.setProperty("--ui-line",p.border);
+ document.documentElement.style.setProperty("--ui-primary",p.goldDim);
+  document.body.style.setProperty("--ui-primary",p.goldDim);
+ document.documentElement.style.setProperty("--ui-primary-soft",p.bg3);
+  document.body.style.setProperty("--ui-primary-soft",p.bg3);
+ document.documentElement.style.setProperty("--ui-green",p.green);
+  document.body.style.setProperty("--ui-green",p.green);
  const picker=document.getElementById("management-theme");
  if(picker&&picker.value!==theme)picker.value=theme;
  try{localStorage.setItem("boss_management_theme",theme)}catch(e){}

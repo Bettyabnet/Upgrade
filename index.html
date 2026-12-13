@@ -752,6 +752,126 @@ body[data-management-theme="midnight"] .advanced-panel,
 body[data-management-theme="midnight"] .chart-panel,
 body[data-management-theme="midnight"] .theme-panel{background:var(--card)!important;color:var(--text)!important}
 
+
+/* Complete palette propagation: theme every fixed-colour component, not only outer cards. */
+:root{
+ --ui-bg:var(--bg);--ui-surface:var(--card);--ui-ink:var(--text);--ui-muted:var(--text3);
+ --ui-line:var(--border);--ui-primary:var(--goldDim);--ui-primary-soft:var(--bg3);
+ --ui-green:var(--green);--ui-shadow:var(--shadow);
+}
+body[data-management-theme]{
+ background:var(--bg)!important;background-image:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 42%)!important;
+ color:var(--text)!important;
+}
+body[data-management-theme] header,
+body[data-management-theme] nav,
+body[data-management-theme] .logo-wrap{
+ background:linear-gradient(135deg,var(--bg2),var(--bg3))!important;color:var(--text)!important;
+ border-color:var(--border2)!important;
+}
+body[data-management-theme] .header-title,
+body[data-management-theme] .header-date,
+body[data-management-theme] .save-indicator,
+body[data-management-theme] .nav-btn,
+body[data-management-theme] .nav-label{color:var(--text)!important}
+body[data-management-theme] .header-sub{color:var(--text2)!important}
+body[data-management-theme] .summary-card,
+body[data-management-theme] .form-card,
+body[data-management-theme] .backup-panel,
+body[data-management-theme] .member-bal-card,
+body[data-management-theme] .txn-card,
+body[data-management-theme] .pay-card,
+body[data-management-theme] .advanced-panel,
+body[data-management-theme] .material-row,
+body[data-management-theme] .chart-panel,
+body[data-management-theme] .theme-panel,
+body[data-management-theme] .data-stat,
+body[data-management-theme] .info-box,
+body[data-management-theme] .calc-box,
+body[data-management-theme] .balance-box,
+body[data-management-theme] .advanced-stat,
+body[data-management-theme] .member-detail-card,
+body[data-management-theme] .report-card,
+body[data-management-theme] .audit-card,
+body[data-management-theme] .modal,
+body[data-management-theme] .modal-content{
+ background:var(--card)!important;color:var(--text)!important;border-color:var(--border)!important;
+ box-shadow:var(--shadow)!important;
+}
+body[data-management-theme] .section-title,
+body[data-management-theme] .form-card-title,
+body[data-management-theme] .backup-title,
+body[data-management-theme] .chart-heading,
+body[data-management-theme] .card-value,
+body[data-management-theme] .data-stat-val,
+body[data-management-theme] .info-val,
+body[data-management-theme] .material-name,
+body[data-management-theme] .bal-name,
+body[data-management-theme] .recent-name,
+body[data-management-theme] .calc-row,
+body[data-management-theme] .balance-row,
+body[data-management-theme] .modal-title,
+body[data-management-theme] .advanced-stat strong,
+body[data-management-theme] .advanced-table td{color:var(--text)!important}
+body[data-management-theme] label,
+body[data-management-theme] p,
+body[data-management-theme] small,
+body[data-management-theme] .muted,
+body[data-management-theme] .hint,
+body[data-management-theme] .card-label,
+body[data-management-theme] .data-stat-lbl,
+body[data-management-theme] .info-lbl,
+body[data-management-theme] .material-unit,
+body[data-management-theme] .bal-sub,
+body[data-management-theme] .bal-label,
+body[data-management-theme] .recent-date,
+body[data-management-theme] .advanced-muted,
+body[data-management-theme] .advanced-stat small,
+body[data-management-theme] .advanced-table th{color:var(--text2)!important}
+body[data-management-theme] input,
+body[data-management-theme] select,
+body[data-management-theme] textarea,
+body[data-management-theme] .form-input,
+body[data-management-theme] .filter-input{
+ background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border2)!important;
+}
+body[data-management-theme] input::placeholder,
+body[data-management-theme] textarea::placeholder{color:var(--text3)!important}
+body[data-management-theme] .chip,
+body[data-management-theme] .sub-tab,
+body[data-management-theme] .advanced-actions .secondary{
+ background:var(--bg2)!important;color:var(--text2)!important;border-color:var(--border2)!important;
+}
+body[data-management-theme] .chip.selected,
+body[data-management-theme] .sub-tab.active,
+body[data-management-theme] .btn-primary,
+body[data-management-theme] .btn-backup,
+body[data-management-theme] .advanced-actions button,
+body[data-management-theme] .advanced-button,
+body[data-management-theme] .btn-edit-incoming{
+ background:var(--goldDim)!important;color:#fff!important;border-color:var(--gold)!important;
+}
+body[data-management-theme] .btn-success,
+body[data-management-theme] .btn-save,
+body[data-management-theme] .btn-confirm{background:var(--green)!important;color:#fff!important}
+body[data-management-theme] .txn-tag,
+body[data-management-theme] .pay-badge{background:var(--bg3)!important;color:var(--text)!important}
+body[data-management-theme] .advanced-table th,
+body[data-management-theme] .advanced-table td,
+body[data-management-theme] .advanced-table tr,
+body[data-management-theme] .advanced-table{border-color:var(--border)!important}
+body[data-management-theme] .advanced-table th{background:var(--bg3)!important}
+body[data-management-theme] .stock-ok{color:var(--green)!important}
+body[data-management-theme] .stock-low{color:var(--gold)!important}
+body[data-management-theme] .calc-total,
+body[data-management-theme] .balance-due{border-color:var(--border2)!important;color:var(--text)!important}
+body[data-management-theme] .material-price,
+body[data-management-theme] .calc-title,
+body[data-management-theme] .balance-title{color:var(--gold)!important}
+body[data-management-theme] .empty{color:var(--text2)!important}
+body[data-management-theme] .nav-btn.active{background:var(--bg3)!important;color:var(--text)!important;border-bottom-color:var(--gold)!important}
+body[data-management-theme] #toast{background:var(--card)!important;color:var(--text)!important;border-color:var(--border2)!important}
+
 </style>
 
 </head>

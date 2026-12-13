@@ -954,6 +954,72 @@ html[data-management-theme]{background:var(--bg)!important;color:var(--text)!imp
 html[data-management-theme] body{background:var(--bg)!important;background-image:radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--gold) 12%,transparent),transparent 44%)!important;color:var(--text)!important}
 html[data-management-theme] main,html[data-management-theme] .tab{background:transparent!important;color:var(--text)!important}
 
+
+/* Hard override of the original fixed blue paint: every major surface follows the chosen palette. */
+html[data-management-theme],html[data-management-theme] body{
+ background:var(--bg)!important;background-image:none!important;color:var(--text)!important;
+}
+html[data-management-theme] header{
+ background:linear-gradient(135deg,var(--bg2),var(--bg),var(--bg2))!important;
+ color:var(--text)!important;box-shadow:0 2px 18px color-mix(in srgb,var(--gold) 18%,transparent)!important;
+}
+html[data-management-theme] .header-title{color:var(--text)!important}
+html[data-management-theme] .header-sub,
+html[data-management-theme] .header-date,
+html[data-management-theme] .save-indicator{color:var(--text2)!important}
+html[data-management-theme] .header-date{background:var(--bg3)!important;border-color:var(--border2)!important}
+html[data-management-theme] .logo-wrap{background:linear-gradient(135deg,var(--bg3),var(--goldDim))!important}
+html[data-management-theme] nav{
+ background:var(--bg2)!important;border-bottom:2px solid var(--border2)!important;
+ box-shadow:0 2px 12px color-mix(in srgb,var(--gold) 12%,transparent)!important;
+}
+html[data-management-theme] .nav-btn{color:var(--text2)!important;background:transparent!important}
+html[data-management-theme] .nav-btn.active{color:var(--text)!important;background:var(--bg3)!important;border-bottom-color:var(--gold)!important}
+html[data-management-theme] .summary-card,
+html[data-management-theme] .form-card,
+html[data-management-theme] .backup-panel,
+html[data-management-theme] .member-bal-card,
+html[data-management-theme] .txn-card,
+html[data-management-theme] .pay-card,
+html[data-management-theme] .advanced-panel,
+html[data-management-theme] .material-row,
+html[data-management-theme] .chart-panel,
+html[data-management-theme] .theme-panel,
+html[data-management-theme] .report-card,
+html[data-management-theme] .audit-card,
+html[data-management-theme] .member-detail-card,
+html[data-management-theme] .modal-content,
+html[data-management-theme] .incoming-item,
+html[data-management-theme] .incoming-section{
+ background:var(--card)!important;color:var(--text)!important;
+ border-color:var(--border2)!important;
+}
+html[data-management-theme] .data-stat,
+html[data-management-theme] .info-box,
+html[data-management-theme] .advanced-stat,
+html[data-management-theme] .calc-box,
+html[data-management-theme] .balance-box,
+html[data-management-theme] .filter-input{
+ background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border)!important;
+}
+html[data-management-theme] input,
+html[data-management-theme] select,
+html[data-management-theme] textarea,
+html[data-management-theme] .form-input{
+ background:var(--bg2)!important;color:var(--text)!important;border-color:var(--border2)!important;
+}
+html[data-management-theme] .btn-primary,
+html[data-management-theme] .btn-backup,
+html[data-management-theme] .btn-edit,
+html[data-management-theme] .btn-edit-incoming,
+html[data-management-theme] .advanced-button,
+html[data-management-theme] .btn-install{
+ background:var(--goldDim)!important;color:#fff!important;border-color:var(--gold)!important;
+}
+html[data-management-theme] .section-title,
+html[data-management-theme] .form-card-title,
+html[data-management-theme] .chart-heading{color:var(--text)!important}
+
 </style>
 
 </head>

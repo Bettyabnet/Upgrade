@@ -1153,6 +1153,21 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 @media (prefers-reduced-motion:reduce){
   main .tab.page-enter-from-right,main .tab.page-enter-from-left{animation-duration:.32s!important}
 }
+/* Refined dashboard entrance choreography */
+#tab-dashboard.dashboard-motion .luxury-hero{animation:dashHeroIn .78s cubic-bezier(.18,.75,.22,1) both}
+#tab-dashboard.dashboard-motion>.section-title{animation:dashFadeUp .55s ease both}
+#tab-dashboard.dashboard-motion>.card-row{animation:dashFadeUp .62s cubic-bezier(.18,.75,.22,1) .18s both}
+#tab-dashboard.dashboard-motion .summary-card{animation:dashCardIn .72s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.22s + var(--dash-index,0)*.085s)}
+#tab-dashboard.dashboard-motion .chart-panel{animation:dashFadeUp .7s cubic-bezier(.18,.75,.22,1) .48s both}
+#tab-dashboard.dashboard-motion .backup-panel{animation:dashFadeUp .7s cubic-bezier(.18,.75,.22,1) .56s both}
+#tab-dashboard.dashboard-motion .member-bal-card{animation:dashCardIn .62s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.62s + var(--dash-index,0)*.055s)}
+#tab-dashboard.dashboard-motion .recent-row{animation:dashFadeUp .55s ease both;animation-delay:calc(.78s + var(--dash-index,0)*.055s)}
+#tab-dashboard .card-value,#tab-dashboard .data-stat-val,#tab-dashboard .bal-val{font-variant-numeric:tabular-nums;transition:text-shadow .35s ease}
+#tab-dashboard.dashboard-motion .card-value{text-shadow:0 0 18px color-mix(in srgb,var(--gold) 22%,transparent)}
+@keyframes dashHeroIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes dashFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dashCardIn{from{opacity:0;transform:translateY(20px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){#tab-dashboard.dashboard-motion *{animation:none!important;transition:none!important}}
 </style>
 
 </head>
@@ -2544,14 +2559,31 @@ function renderManagementChart(){
  el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
 }
 
+function animateDashboardNumber(el,target,isMoney=false){
+  if(!el)return;
+  const end=Number(target)||0;
+  const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const format=v=>isMoney?fmt(v):Math.round(v).toLocaleString('en-US');
+  if(reduced){el.textContent=format(end);return;}
+  const start=performance.now(),duration=1050;
+  el.textContent=format(0);
+  const tick=now=>{const p=Math.min(1,(now-start)/duration),eased=1-Math.pow(1-p,4);el.textContent=format(end*eased);if(p<1)requestAnimationFrame(tick);else el.textContent=format(end);};
+  requestAnimationFrame(tick);
+}
+function triggerDashboardEntrance(){
+  const root=document.getElementById('tab-dashboard');if(!root)return;
+  root.classList.remove('dashboard-motion');
+  root.querySelectorAll('.summary-card,.member-bal-card,.recent-row').forEach((el,i)=>el.style.setProperty('--dash-index',i%8));
+  void root.offsetWidth;root.classList.add('dashboard-motion');
+}
 function renderDashboard() {
   const totalDist   = distributions.reduce((s,d)=>s+d.totalAmount,0);
   const totalPaid   = payments.reduce((s,p)=>s+p.amount,0);
   const outstanding = totalDist - totalPaid;
-  document.getElementById("d-total").textContent       = fmt(totalDist);
-  document.getElementById("d-paid").textContent        = fmt(totalPaid);
-  document.getElementById("d-outstanding").textContent = fmt(outstanding);
-  document.getElementById("d-count").textContent       = distributions.length;
+  animateDashboardNumber(document.getElementById("d-total"),totalDist,true);
+  animateDashboardNumber(document.getElementById("d-paid"),totalPaid,true);
+  animateDashboardNumber(document.getElementById("d-outstanding"),outstanding,true);
+  animateDashboardNumber(document.getElementById("d-count"),distributions.length,false);
   updateDataStats();
   renderManagementChart();
 
@@ -2581,7 +2613,7 @@ function renderDashboard() {
     ...payments.map(p=>({...p,type:"pay"}))
   ].sort((a,b)=>b.id-a.id).slice(0,6);
 
-  if (all.length===0) { recent.innerHTML='<div class="empty">እስካሁን ምንም እንቅስቃሴ የለም።</div>'; return; }
+  if (all.length===0) { recent.innerHTML='<div class="empty">እስካሁን ምንም እንቅስቃሴ የለም።</div>'; triggerDashboardEntrance(); return; }
   recent.innerHTML = all.map(a => a.type==="dist"
     ? `<div class="recent-row">
         <div class="avatar" style="background:${COLORS[a.member]};width:50px;height:50px;font-size:20px">${a.member[0]}</div>
@@ -2606,6 +2638,7 @@ function renderDashboard() {
         </div>
       </div>`
   ).join("");
+  triggerDashboardEntrance();
 }
 
 function renderDistRecords() {

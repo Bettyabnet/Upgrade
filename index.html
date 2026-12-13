@@ -2290,12 +2290,48 @@ function exportReportPDF(){
   if(!w){showToast("Please allow pop-ups to create the PDF report.");return;}
   w.document.open();
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Member-wise report</title><style>
-    @page{size:A4 landscape;margin:14mm}*{box-sizing:border-box}body{font-family:Arial,sans-serif;color:#182230;font-size:10px;margin:0}
-    h1{font-size:22px;margin:0 0 5px}.monthly-summary{break-after:page;page-break-after:always;margin-bottom:18px}.monthly-summary h2{color:#174ea6}h2{font-size:17px;margin:0 0 10px;color:#174ea6}h3{font-size:12px;margin:14px 0 6px}
-    .meta{color:#667085;margin-bottom:18px}.member{break-after:page;page-break-after:always;padding:0 0 12px}.member:last-child{break-after:auto;page-break-after:auto}
-    table{width:100%;border-collapse:collapse;margin-bottom:8px;table-layout:auto}th,td{border:1px solid #d0d5dd;padding:5px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
-    thead th{background:#eef2f7}tfoot th{background:#f3f6fa}.balance{font-size:12px;text-align:right;margin-top:12px;padding:8px;background:#f3f6fa}
-    @media screen{body{padding:18px} .member{margin-bottom:22px}} 
+    @page{size:A4 landscape;margin:12mm}
+    *{box-sizing:border-box}
+    body{font-family:Arial,Helvetica,sans-serif;color:#202938;font-size:10.5px;line-height:1.4;margin:0}
+    h1{font-size:23px;letter-spacing:.2px;margin:0 0 6px;color:#172b4d}
+    h2{font-size:18px;margin:0 0 12px;color:#174ea6;border-bottom:2px solid #dbe7f5;padding:0 0 7px}
+    h3{font-size:12px;margin:15px 0 7px;color:#344054;text-transform:uppercase;letter-spacing:.45px}
+    .meta{color:#596579;margin:0 0 20px;padding:0 0 10px;border-bottom:1px solid #d0d5dd;font-size:10px}
+    .monthly-summary{break-after:page;page-break-after:always;margin-bottom:18px}
+    .member{break-after:page;page-break-after:always;padding:0 0 12px}
+    .member:last-child{break-after:auto;page-break-after:auto}
+    table{width:100%;border-collapse:collapse;margin:0 0 12px;table-layout:auto}
+    th,td{border:1px solid #c8d0dc;padding:6px 7px;text-align:left;vertical-align:top;overflow-wrap:anywhere;word-break:normal}
+    thead{display:table-header-group}
+    tfoot{display:table-row-group}
+    tr{break-inside:avoid;page-break-inside:avoid}
+    thead th{background:#eaf0f8!important;color:#23395d;font-weight:700}
+    tbody tr:nth-child(even){background:#f7f9fc}
+    tfoot th{background:#edf2f8!important;font-weight:700}
+    .member table:first-of-type th:nth-child(1){width:8%}
+    .member table:first-of-type th:nth-child(2){width:15%}
+    .member table:first-of-type th:nth-child(3){width:6%}
+    .member table:first-of-type th:nth-child(4){width:7%}
+    .member table:first-of-type th:nth-child(5){width:8%}
+    .member table:first-of-type th:nth-child(6){width:6%}
+    .member table:first-of-type th:nth-child(7){width:11%}
+    .member table:first-of-type th:nth-child(8){width:11%}
+    .member table:first-of-type th:nth-child(9){width:28%}
+    .balance{font-size:12px;text-align:right;margin:12px 0 0;padding:10px 12px;background:#edf2f8;border:1px solid #c8d5e5;border-radius:4px}
+    .balance strong{font-size:14px;color:#173b70}
+    .monthly-summary table th,.monthly-summary table td{padding:9px 10px}
+    @media screen{
+      body{padding:24px;background:#f2f4f7}
+      body>h1,body>.meta,.member,.monthly-summary{max-width:1200px;margin-left:auto;margin-right:auto}
+      .member,.monthly-summary{background:#fff;padding:22px;margin-bottom:22px;box-shadow:0 1px 4px #00000012;border-radius:6px}
+      table{font-size:10px}
+    }
+    @media print{
+      body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+      h2,h3{break-after:avoid-page;page-break-after:avoid}
+      table{break-inside:auto;page-break-inside:auto}
+      .balance{break-inside:avoid;page-break-inside:avoid}
+    }
   </style></head><body><h1>Member Distribution & Payment Report</h1><div class="meta">Period: ${esc(period)} · Generated: ${esc(new Date().toLocaleString())}</div>${monthlySummary}${sections}
   <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script></body></html>`);
   w.document.close();

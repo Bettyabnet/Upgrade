@@ -1089,6 +1089,18 @@ input:focus, select:focus, .form-input:focus { border-color: var(--ui-primary) !
     <button class="btn-sm btn-edit" onclick="clearReportPeriod()">All dates</button>
   </div>
   <div class="advanced-panel">
+    <div class="form-card-title">Monthly member summary</div>
+    <div class="form-group"><label for="report-month">Choose month</label><input type="month" id="report-month" onchange="renderMonthlySummary()"></div>
+    <div class="advanced-table-wrap" style="margin-top:12px">
+      <table class="advanced-table" style="min-width:620px">
+        <thead><tr><th>Member</th><th>Distribution total (ETB)</th><th>Payments total (ETB)</th><th>Outstanding (ETB)</th></tr></thead>
+        <tbody id="monthly-member-summary"></tbody>
+        <tfoot id="monthly-member-summary-total"></tfoot>
+      </table>
+    </div>
+    <p class="advanced-muted" style="margin-top:8px">Totals include only distributions and payments dated within the selected month. Outstanding = distributions minus payments.</p>
+  </div>
+  <div class="advanced-panel">
     <div class="form-card-title">Sales & collections</div>
     <div class="advanced-grid">
       <div class="advanced-stat"><small>Sales recorded (distributions)</small><strong id="r-sales">ETB 0.00</strong></div>
@@ -2153,6 +2165,28 @@ function renderStock(){
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
 }
 function periodFilter(rows){const from=document.getElementById("report-from")?.value||"",to=document.getElementById("report-to")?.value||"";return rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));}
+function renderMonthlySummary(){
+  const monthEl=document.getElementById("report-month");
+  const body=document.getElementById("monthly-member-summary");
+  const foot=document.getElementById("monthly-member-summary-total");
+  if(!monthEl||!body||!foot)return;
+  if(!monthEl.value){
+    const now=new Date();
+    monthEl.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
+  }
+  const month=monthEl.value;
+  const monthDist=distributions.filter(d=>String(d.date||"").slice(0,7)===month);
+  const monthPays=payments.filter(p=>String(p.date||"").slice(0,7)===month);
+  const members=[...new Set([...MEMBERS,...monthDist.map(d=>d.member),...monthPays.map(p=>p.member)])];
+  let grandDist=0,grandPaid=0;
+  body.innerHTML=members.map(member=>{
+    const dist=monthDist.filter(d=>d.member===member).reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
+    const paid=monthPays.filter(p=>p.member===member).reduce((sum,p)=>sum+Number(p.amount||0),0);
+    grandDist+=dist;grandPaid+=paid;
+    return "<tr><td>"+escapeHTML(member)+"</td><td>"+fmtFull(dist)+"</td><td>"+fmtFull(paid)+"</td><td>"+fmtFull(dist-paid)+"</td></tr>";
+  }).join("");
+  foot.innerHTML="<tr><th>All members</th><th>"+fmtFull(grandDist)+"</th><th>"+fmtFull(grandPaid)+"</th><th>"+fmtFull(grandDist-grandPaid)+"</th></tr>";
+}
 function renderReports(){
   const ds=periodFilter(distributions),ps=periodFilter(payments);
   const sales=ds.reduce((a,d)=>a+Number(d.totalAmount||0),0),paid=ps.reduce((a,p)=>a+Number(p.amount||0),0);
@@ -2171,6 +2205,7 @@ function renderReports(){
   materials.forEach(m=>{const us=[...new Set(stockMoves.filter(x=>String(x.materialId)===String(m.id)).map(x=>x.unit))];us.forEach(u=>{const st=getStockFor(m.id,u);if(st.tracked){units++;value+=Math.max(0,st.qty)*st.avgCost;}});});
   document.getElementById("r-stock-items").textContent=units+" product/unit balances";
   document.getElementById("r-stock-value").textContent=fmtFull(value);
+  renderMonthlySummary();
 }
 function clearReportPeriod(){document.getElementById("report-from").value="";document.getElementById("report-to").value="";renderReports();}
 function exportReportCSV(){

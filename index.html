@@ -2544,7 +2544,8 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
    }
    if (el.children.length === 0 && el.dataset.amText) {
     const am = el.dataset.amText;
-    el.textContent = lang === "en" ? (APP_TRANSLATIONS[am] || am) : am;
+    const translated = lang === "en" ? (APP_TRANSLATIONS[am] || am) : am;
+    if (el.textContent !== translated) el.textContent = translated;
    }
    ["placeholder","aria-label"].forEach(attr => {
     if (el.hasAttribute(attr)) {

@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="ጨርቅ">
-<meta name="theme-color" content="#1C1200">
+<meta name="theme-color" content="#00102F">
+<link rel="icon" type="image/svg+xml" href="./icon.svg">
+<link rel="apple-touch-icon" href="./icon.svg">
 <link rel="manifest" href="./manifest.json">
 <title>ጨርቅ አስተዳደር</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;900&display=swap" rel="stylesheet">
@@ -68,9 +70,9 @@ padding-top: env(safe-area-inset-top);
 .header-left { display: flex; align-items: center; gap: 14px; }
 .logo-wrap {
 width: 64px; height: 64px; border-radius: 16px;
-background: linear-gradient(135deg, #001F3F 0%, #003D82 50%, #004DA6 100%);
+background: linear-gradient(135deg, #00102F 0%, #003B91 55%, #00BCEB 100%);
 display: flex; align-items: center; justify-content: center;
-font-size: 36px; box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+font-size: 0; box-shadow: 0 6px 20px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
 position: relative; overflow: hidden;
 }
 .header-title { font-size: 26px; font-weight: 900; color: white; letter-spacing: 0.3px; }
@@ -820,7 +822,7 @@ body[data-management-theme="midnight"] .form-card,body[data-management-theme="mi
 
 <header>
   <div class="header-left">
-    <div class="logo-wrap">🧵</div>
+    <div class="logo-wrap"><img src="./icon.svg" alt="" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;">🧵</div>
     <div>
       <div class="header-title">የጨርቅ አስተዳደር</div>
       <div class="header-sub">የስርጭት መዝገብ ስርዓት</div>

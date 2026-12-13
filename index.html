@@ -1153,20 +1153,28 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 @media (prefers-reduced-motion:reduce){
   main .tab.page-enter-from-right,main .tab.page-enter-from-left{animation-duration:.32s!important}
 }
-/* Refined dashboard entrance choreography */
-#tab-dashboard.dashboard-motion .luxury-hero{animation:dashHeroIn .78s cubic-bezier(.18,.75,.22,1) both}
+/* Elegant dashboard entrance choreography */
+#tab-dashboard.dashboard-motion .luxury-hero{animation:dashHeroIn .82s cubic-bezier(.18,.78,.22,1) both}
+#tab-dashboard.dashboard-motion .hero-copy{animation:dashCopyIn .72s cubic-bezier(.2,.8,.2,1) .16s both}
 #tab-dashboard.dashboard-motion>.section-title{animation:dashFadeUp .55s ease both}
-#tab-dashboard.dashboard-motion>.card-row{animation:dashFadeUp .62s cubic-bezier(.18,.75,.22,1) .18s both}
-#tab-dashboard.dashboard-motion .summary-card{animation:dashCardIn .72s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.22s + var(--dash-index,0)*.085s)}
+#tab-dashboard.dashboard-motion>.card-row{animation:dashFadeUp .62s cubic-bezier(.18,.75,.22,1) .16s both}
+#tab-dashboard.dashboard-motion .summary-card{animation:dashCardIn .72s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.22s + var(--dash-index,0)*.095s)}
+#tab-dashboard.dashboard-motion .summary-card:after{content:"";position:absolute;inset:-70% -45%;pointer-events:none;background:linear-gradient(110deg,transparent 42%,#ffffff18 50%,transparent 58%);transform:translateX(-70%) rotate(8deg);animation:dashSheen 1.05s ease .55s both}
 #tab-dashboard.dashboard-motion .chart-panel{animation:dashFadeUp .7s cubic-bezier(.18,.75,.22,1) .48s both}
+#tab-dashboard.dashboard-motion .management-chart .mchart-bar{transform:scaleY(0);transform-origin:bottom;animation:dashBarRise .8s cubic-bezier(.2,.75,.25,1) both;animation-delay:calc(.55s + var(--dash-index,0)*.07s)}
 #tab-dashboard.dashboard-motion .backup-panel{animation:dashFadeUp .7s cubic-bezier(.18,.75,.22,1) .56s both}
 #tab-dashboard.dashboard-motion .member-bal-card{animation:dashCardIn .62s cubic-bezier(.18,.75,.22,1) both;animation-delay:calc(.62s + var(--dash-index,0)*.055s)}
 #tab-dashboard.dashboard-motion .recent-row{animation:dashFadeUp .55s ease both;animation-delay:calc(.78s + var(--dash-index,0)*.055s)}
 #tab-dashboard .card-value,#tab-dashboard .data-stat-val,#tab-dashboard .bal-val{font-variant-numeric:tabular-nums;transition:text-shadow .35s ease}
-#tab-dashboard.dashboard-motion .card-value{text-shadow:0 0 18px color-mix(in srgb,var(--gold) 22%,transparent)}
-@keyframes dashHeroIn{from{opacity:0;transform:translateY(18px) scale(.985);filter:blur(4px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
-@keyframes dashFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
-@keyframes dashCardIn{from{opacity:0;transform:translateY(20px) scale(.975)}to{opacity:1;transform:translateY(0) scale(1)}}
+#tab-dashboard.dashboard-motion .card-value{text-shadow:0 0 20px color-mix(in srgb,var(--gold) 25%,transparent)}
+#tab-dashboard .summary-card{transition:transform .28s ease,box-shadow .28s ease}
+@media(hover:hover){#tab-dashboard .summary-card:hover{transform:translateY(-3px);box-shadow:var(--shadow2)}}
+@keyframes dashHeroIn{from{opacity:0;transform:translateY(20px) scale(.982);filter:blur(5px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes dashCopyIn{from{opacity:0;transform:translateX(-9px)}to{opacity:1;transform:translateX(0)}}
+@keyframes dashFadeUp{from{opacity:0;transform:translateY(15px)}to{opacity:1;transform:translateY(0)}}
+@keyframes dashCardIn{from{opacity:0;transform:translateY(22px) scale(.972)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes dashSheen{to{transform:translateX(70%) rotate(8deg)}}
+@keyframes dashBarRise{to{transform:scaleY(1)}}
 @media(prefers-reduced-motion:reduce){#tab-dashboard.dashboard-motion *{animation:none!important;transition:none!important}}
 </style>
 
@@ -1365,7 +1373,7 @@ main .tab.page-enter-from-left{animation:swipeInFromLeft .32s cubic-bezier(.22,.
 <!-- ========== ዳሽቦርድ ========== -->
 
 <div id="tab-dashboard" class="tab active">
-  <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>ንግድዎን በውብ መንገድ ያስተዳድሩ</h2><p>እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
+  <div class="luxury-hero"><div class="hero-art" aria-hidden="true"><span>✧</span><span>✦</span><span>✧</span><i></i></div><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT · TEXTILE BUSINESS</span><h2>በእርጋታ ይቆጣጠሩ፤ በእርግጠኝነት ያሳድጉ።</h2><p>ስርጭት፣ ክፍያ እና የአባላት ሂሳብ — ሁሉም በአንድ ቦታ።</p></div><div class="hero-thread" aria-hidden="true">〰</div></div>
   
   <div class="section-title">አጠቃላይ ሁኔታ</div>
   <div class="card-row">
@@ -3099,8 +3107,8 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "የክፍያ ዘዴ ይጻፉ...":"Enter payment method...","ለምሳሌ፡ 150":"Example: 150","ለምሳሌ፡ 22.85":"Example: 22.85",
   "ለምሳሌ፡ 260":"Example: 260","ለምሳሌ፡ 800000":"Example: 800000","የሚከፈለው":"Amount to pay",
   "የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity","የአባላት ቀሪ ሂሳብ":"Member Outstanding Balances"
-  ,"ንግድዎን በውብ መንገድ ያስተዳድሩ":"Manage your business beautifully"
-  ,"እያንዳንዱ ስርጭት፣ ክፍያ እና ስኬት በአንድ ቦታ።":"Every distribution, payment and success in one place."
+  ,"በእርጋታ ይቆጣጠሩ፤ በእርግጠኝነት ያሳድጉ።":"Stay in control. Grow with confidence."
+  ,"ስርጭት፣ ክፍያ እና የአባላት ሂሳብ — ሁሉም በአንድ ቦታ።":"Distributions, payments, and member balances — beautifully organized in one place."
   ,"አጠቃላይ ሁኔታ":"Overview"
   ,"የ6 ወር የንግድ እንቅስቃሴ":"6-Month Business Activity"
   ,"ስርጭቶችን እና ክፍያዎችን ያወዳድሩ":"Compare distributions and payments"

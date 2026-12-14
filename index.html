@@ -1815,7 +1815,11 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group"><label>From</label><input type="date" id="report-from" onchange="renderReports()"></div>
       <div class="form-group"><label>To</label><input type="date" id="report-to" onchange="renderReports()"></div>
     </div>
-    <div class="report-period-actions"><button type="button" class="btn-sm btn-edit" onclick="clearReportPeriod()">Clear</button></div>
+    <div class="report-period-actions">
+      <button type="button" class="btn-sm btn-edit" onclick="exportReportPDF()">↓ Download PDF</button>
+      <button type="button" class="btn-sm btn-save" onclick="exportReportCSV()">↓ Download CSV</button>
+      <button type="button" class="btn-sm btn-edit" onclick="clearReportPeriod()">Clear</button>
+    </div>
   </div>
   <div class="advanced-panel">
     <div class="form-card-title">Monthly member summary</div>
@@ -3569,4 +3573,3 @@ if ("serviceWorker" in navigator) {
 </script>
 </body>
 </html>
-

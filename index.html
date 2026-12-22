@@ -1945,7 +1945,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   </div>
   <div class="form-card">
     <div class="form-card-title">🕐 1:00 PM Agent Balance Check</div>
-    <p class="advanced-muted">Ask each agent how much cash they handed over today and how much they still owe. The cash received today must also be entered as a payment in the Payments section. This check does not record a payment by itself.</p>
+    <p class="advanced-muted">Enter the cash received from each agent. The remaining balance is calculated automatically. Record that cash once in the Payments section too; if it is already recorded there, the calculation avoids subtracting today's payment twice.</p>
     <div id="ec-confirmation-list"></div>
     <button class="btn-primary" type="button" onclick="saveEmployeeConfirmations()">Save all confirmations</button>
   </div>
@@ -3678,18 +3678,39 @@ function renderEmployeeCenter(){
  const conf=ecRead(EC_CONFIRM_KEY,{})[day]||{};
  document.getElementById("ec-confirmation-list").innerHTML=MEMBERS.map((name,i)=>{
   const bal=getMemberBalance(name),row=conf[name]||{};
-  return '<div class="employee-confirm-row"><strong>'+ecEsc(name)+' · App balance: '+ecMoney(bal.outstanding)+'</strong><div><label>Cash received from agent today (ETB)</label><input type="number" min="0" step="0.01" id="ec-col-'+i+'" value="'+(row.collected??"")+'" placeholder="0.00"></div><div><label>Agent says remaining balance (ETB)</label><input type="number" step="0.01" id="ec-bal-'+i+'" value="'+(row.balance??"")+'" placeholder="0.00"></div><div class="employee-diff" id="ec-diff-'+i+'">'+(row.balance!==undefined?"Agent vs app difference: "+ecMoney(Number(row.balance)-bal.outstanding):"Not confirmed yet")+'</div></div>';
+  const todayPaid=payments.filter(p=>p.member===name&&p.date===day).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const beforeTodayCash=bal.outstanding+todayPaid;
+  const remaining=beforeTodayCash-Number(row.collected||0);
+  return '<div class="employee-confirm-row"><strong>'+ecEsc(name)+' · Balance before today\'s collection: '+ecMoney(beforeTodayCash)+'</strong><div><label>Cash received from agent today (ETB)</label><input type="number" min="0" step="0.01" id="ec-col-'+i+'" value="'+(row.collected??"")+'" placeholder="0.00" oninput="updateEmployeeBalancePreview('+i+')"></div><div class="employee-diff" id="ec-remaining-'+i+'"><strong>Calculated balance after today\'s cash: '+ecMoney(remaining)+'</strong></div><div class="employee-diff" id="ec-diff-'+i+'">'+(row.collected!==undefined?"Cash confirmation saved.":"Enter today's cash received to calculate the remaining balance.")+'</div></div>';
  }).join("");
  const loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===day);
  document.getElementById("ec-load-history").innerHTML=loads.length?loads.map(x=>'<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' → '+ecEsc(x.agent)+'</strong><br>'+ecEsc(x.item)+' · '+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+' · company price '+ecMoney(x.price)+' / unit<br><small>'+ecEsc(x.ref||"No reference")+'</small></div>').join(""):'<p class="advanced-muted">No supplier loading notices recorded for this date.</p>';
  renderSupplierLedger();
 }
 function toggleEmployeeTask(index,checked){const date=document.getElementById("ec-date").value,all=ecRead(EC_TASK_KEY,{}),done=all[date]||[];all[date]=checked?[...new Set([...done,index])]:done.filter(x=>x!==index);ecWrite(EC_TASK_KEY,all);renderEmployeeCenter()}
+function updateEmployeeBalancePreview(index){
+ const name=MEMBERS[index],date=document.getElementById("ec-date").value||getToday();
+ const collected=Number(document.getElementById("ec-col-"+index)?.value||0);
+ const current=getMemberBalance(name);
+ const paidToday=payments.filter(p=>p.member===name&&p.date===date).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const beforeTodayCash=current.outstanding+paidToday;
+ const remaining=beforeTodayCash-collected;
+ const out=document.getElementById("ec-remaining-"+index);
+ if(out)out.innerHTML='<strong>Calculated balance after today\'s cash: '+ecMoney(remaining)+'</strong>';
+}
 function saveEmployeeConfirmations(){
  const date=document.getElementById("ec-date").value,all=ecRead(EC_CONFIRM_KEY,{}),entry={};
- MEMBERS.forEach((name,i)=>{const c=document.getElementById("ec-col-"+i)?.value,b=document.getElementById("ec-bal-"+i)?.value;if(c!==""||b!=="")entry[name]={collected:c===""?null:Number(c),balance:b===""?undefined:Number(b),confirmedAt:new Date().toISOString()}});
- entry._count=MEMBERS.filter(n=>entry[n]&&entry[n].balance!==undefined).length+" / 5";
- all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent confirmations saved on this device.");
+ MEMBERS.forEach((name,i)=>{
+  const c=document.getElementById("ec-col-"+i)?.value;
+  if(c!==""){
+   const current=getMemberBalance(name);
+   const paidToday=payments.filter(p=>p.member===name&&p.date===date).reduce((sum,p)=>sum+Number(p.amount||0),0);
+   const balance=current.outstanding+paidToday-Number(c);
+   entry[name]={collected:Number(c),balance,confirmedAt:new Date().toISOString()};
+  }
+ });
+ entry._count=MEMBERS.filter(n=>entry[n]&&entry[n].collected!==undefined).length+" / 5";
+ all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent cash and balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent cash and calculated balances saved on this device.");
 }
 function addEmployeeLoading(){
  const supplier=document.getElementById("ec-supplier").value,agent=document.getElementById("ec-load-agent").value,item=document.getElementById("ec-load-item").value.trim(),qty=Number(document.getElementById("ec-load-qty").value),unit=document.getElementById("ec-load-unit").value,price=Number(document.getElementById("ec-load-price").value),ref=document.getElementById("ec-load-ref").value.trim();

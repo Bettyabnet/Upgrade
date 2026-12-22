@@ -1373,6 +1373,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .member-pdf-download:active{transform:translateY(1px) scale(.98);box-shadow:0 2px 7px rgba(37,99,235,.22)}
 .report-period-actions button{min-width:96px;min-height:44px;padding:9px 13px;font-size:14px;border-radius:10px}
 @media(max-width:360px){.member-pdf-row{grid-template-columns:minmax(0,1fr) 96px;gap:8px}.member-pdf-download{font-size:14px;padding:9px 8px}}
+
+/* Employee Control Center */
+.employee-banner{display:flex;flex-direction:column;gap:7px;padding:17px;border:1px solid var(--border2);border-left:4px solid var(--gold);border-radius:14px;background:var(--card);margin:12px 0 16px;color:var(--text)}
+.employee-banner span,.employee-sync-status span{font-size:14px;color:var(--text2);line-height:1.6}
+.employee-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.employee-stat{background:var(--card);border:1px solid var(--border2);border-radius:13px;padding:14px}
+.employee-stat small{display:block;color:var(--text3);font-size:12px;font-weight:700}
+.employee-stat strong{display:block;color:var(--text);font-size:20px;margin-top:6px;overflow-wrap:anywhere}
+#tab-employee details{border-top:1px solid var(--border);padding:13px 0;color:var(--text)}
+#tab-employee summary{font-weight:800;cursor:pointer}
+#tab-employee details ul{padding:10px 0 0 20px;color:var(--text2);line-height:1.65;font-size:14px}
+.employee-task-list{display:grid;gap:10px}
+.employee-task{display:flex;gap:10px;align-items:flex-start;padding:11px;border:1px solid var(--border);border-radius:10px;color:var(--text);font-size:14px}
+.employee-task input{width:20px;height:20px;flex:0 0 20px;margin:0;accent-color:var(--green)}
+.employee-confirm-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--border)}
+.employee-confirm-row strong{grid-column:1/-1;color:var(--text)}
+.employee-confirm-row label{font-size:11px}
+.employee-confirm-row input{padding:11px;font-size:15px}
+.employee-diff{grid-column:1/-1;font-size:12px;color:var(--text2)}
+.employee-load-row{padding:10px;border:1px solid var(--border);border-radius:10px;margin-top:8px;font-size:13px;color:var(--text2)}
+.employee-sync-status{display:flex;flex-direction:column;gap:7px;padding:14px;border:1px solid #d6a34a;border-radius:12px;background:var(--card);color:var(--text)}
+.employee-sync-status strong{color:#b7791f}
+#tab-employee .divider{height:1px;background:var(--border);margin:15px 0}
+@media(max-width:370px){.employee-confirm-row{grid-template-columns:1fr}.employee-confirm-row strong,.employee-diff{grid-column:1}}
+
 </style>
 
 </head>
@@ -1402,7 +1427,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group">
       <label>አባል</label>
       <select id="edit-dist-member" class="form-input">
-        <option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
       </select>
     </div>
     <div class="form-group">
@@ -1450,7 +1475,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group">
       <label>አባል</label>
       <select id="edit-pay-member" class="form-input">
-        <option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
       </select>
     </div>
     <div class="form-group">
@@ -1540,7 +1565,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <button class="nav-btn" onclick="showTab('reports',this)"><span>📈</span><span class="nav-label">Reports</span></button>
   <button class="nav-btn" onclick="showTab('history',this)"><span>🕘</span><span class="nav-label">History</span></button>
 
-<button class="nav-btn" onclick="showTab('settings',this)"><span>⚙️</span><span class="nav-label">Settings</span></button></nav>
+<button class="nav-btn" onclick="showTab('settings',this)"><span>⚙️</span><span class="nav-label">Settings</span></button><button class="nav-btn" onclick="showTab('employee',this)"><span>🧭</span><span class="nav-label">Employee</span></button></nav>
 
 <main>
 
@@ -1649,7 +1674,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group">
         <label>አባል *</label>
         <select id="f-member">
-          <option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+          <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
         </select>
       </div>
     </div>
@@ -1721,7 +1746,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group">
         <label>አባል *</label>
         <select id="p-member" onchange="updatePayBalance()">
-          <option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+          <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
         </select>
       </div>
     </div>
@@ -1730,9 +1755,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <label>ኩባንያ *</label>
   <div class="chip-row" id="company-chips-pay">
     <div class="chip selected" onclick="selectCompany('Freestyle',this)">Freestyle</div>
-    <div class="chip" onclick="selectCompany('Hanlin',this)">Hanlin</div>
+    <div class="chip" onclick="selectCompany('Orient',this)">Orient</div>
     <div class="chip" onclick="selectCompany('Hibo',this)">Hibo</div>
-    <div class="chip" onclick="selectCompany('New',this)">New</div>
+    <div class="chip" onclick="selectCompany('Hanlin',this)">Hanlin</div>
   </div>
 </div>
 
@@ -1784,7 +1809,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="sub-dist">
     <div class="filter-row">
       <select class="filter-input" id="rd-member" onchange="renderDistRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
       </select>
       <input type="date" class="filter-input" id="rd-date" onchange="renderDistRecords()">
       <button class="clear-btn" onclick="clearDistFilter()">አጽዳ</button>
@@ -1796,7 +1821,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="sub-pays" style="display:none">
     <div class="filter-row">
       <select class="filter-input" id="rp-member" onchange="renderPayRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulager</option><option>Gecho</option><option>Ashay</option><option>Marta</option>
+        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
       </select>
       <input type="date" class="filter-input" id="rp-date" onchange="renderPayRecords()">
       <button class="clear-btn" onclick="clearPayFilter()">አጽዳ</button>
@@ -1894,12 +1919,69 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="m-list"></div>
 </div>
 
+
+<div id="tab-employee" class="tab">
+  <div class="section-title">🧭 Employee Control Center</div>
+  <div class="employee-banner"><strong>Daily operating rule</strong><span>Record every delivery and payment. Confirm all five agent balances by 1:00 PM. Send the owner the closing report every evening.</span></div>
+  <div class="employee-grid">
+    <div class="employee-stat"><small>Today's deliveries</small><strong id="ec-deliveries">0</strong></div>
+    <div class="employee-stat"><small>Today's collections</small><strong id="ec-collections">ETB 0.00</strong></div>
+    <div class="employee-stat"><small>Agents confirmed</small><strong id="ec-confirmed">0 / 5</strong></div>
+    <div class="employee-stat"><small>Open tasks</small><strong id="ec-open-tasks">8</strong></div>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">📘 Employee operating manual</div>
+    <details open><summary>Morning duties</summary><ul><li>Receive loading information from Freestyle, Orient, Hibo and Hanlin.</li><li>Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.</li><li>Record the agent delivery in Boss Management and ensure the agent records shop activity in Fabric Shop Tracker.</li><li>Keep the supplier loading information/receipt as evidence.</li></ul></details>
+    <details><summary>1:00 PM balance confirmation</summary><ul><li>Contact Betty, Ashenafi, Hulu, Gech and Marta individually by 1:00 PM.</li><li>Ask each agent for money collected today, payments sent to the business and their current outstanding balance.</li><li>Compare the agent's reported balance with this application's balance.</li><li>Record any difference and report it to the owner. Never alter a balance merely to make it match.</li></ul></details>
+    <details><summary>Supplier payments and price changes</summary><ul><li>Prepare the amounts due to each supplier and the proposed transfer plan.</li><li>Do not transfer money without the owner's approval.</li><li>Supplier prices are checked when a company announces a change, not as a daily task.</li><li>Obtain owner approval for the revised agent delivery price before informing all five agents.</li></ul></details>
+    <details><summary>Evening and weekly duties</summary><ul><li>Check that all deliveries and payments for the day are recorded.</li><li>Send each agent their own closing balance statement and send the owner the daily report.</li><li>At week-end, prepare a separate statement for each agent and a separate summary for each supplier.</li><li>Back up application data regularly. Do not delete or change historical records without owner approval.</li></ul></details>
+    <p class="advanced-muted">Pricing rule: supplier cost 240 ETB/m, agreed agent delivery price 250 ETB/m, agent retail price 260 ETB/m in the example. Actual prices can change when the supplier changes its price; use the owner's approved price for each delivery. The app does not calculate or pay agent profit separately.</p>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">☑️ Today's employee checklist</div>
+    <div class="form-group"><label for="ec-date">Work date</label><input type="date" id="ec-date" onchange="renderEmployeeCenter()"></div>
+    <div id="ec-task-list" class="employee-task-list"></div>
+    <p class="advanced-muted">Checklist progress is saved on this device for each date.</p>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">🕐 1:00 PM agent balance confirmation</div>
+    <p class="advanced-muted">Enter the figures the agent confirms. The app compares the reported balance with the account balance calculated from recorded deliveries and payments.</p>
+    <div id="ec-confirmation-list"></div>
+    <button class="btn-primary" type="button" onclick="saveEmployeeConfirmations()">Save all confirmations</button>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">🚚 Supplier loading register</div>
+    <p class="advanced-muted">Record the supplier's morning loading notice for traceability. Also record the agent delivery separately in the Distribution section at the agreed agent price.</p>
+    <div class="form-group"><label>Supplier</label><select id="ec-supplier"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
+    <div class="form-group"><label>Receiving agent</label><select id="ec-load-agent"><option>Betty</option><option>Ashenafi</option><option>Hulu</option><option>Gech</option><option>Marta</option></select></div>
+    <div class="form-group"><label>Textile / item</label><input id="ec-load-item" type="text" placeholder="Textile name"></div>
+    <div class="form-grid-2"><div class="form-group"><label>Quantity</label><input id="ec-load-qty" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="form-group"><label>Unit</label><select id="ec-load-unit"><option>metres</option><option>kg</option><option>Other</option></select></div></div>
+    <div class="form-grid-2"><div class="form-group"><label>Company price / unit (ETB)</label><input id="ec-load-price" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="form-group"><label>Loading / notice reference</label><input id="ec-load-ref" type="text" placeholder="Receipt or reference"></div></div>
+    <button class="btn-primary" type="button" onclick="addEmployeeLoading()">Save supplier loading notice</button>
+    <div id="ec-load-history" style="margin-top:14px"></div>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">📄 Daily and weekly report maker</div>
+    <div class="form-group"><label for="ec-report-date">Daily report date</label><input type="date" id="ec-report-date"></div>
+    <button class="btn-primary" type="button" onclick="printEmployeeDailyReport()">Generate daily report / Save as PDF</button>
+    <div class="divider"></div>
+    <div class="form-grid-2"><div class="form-group"><label for="ec-week-from">Week from</label><input type="date" id="ec-week-from"></div><div class="form-group"><label for="ec-week-to">Week to</label><input type="date" id="ec-week-to"></div></div>
+    <button class="btn-primary" type="button" onclick="printEmployeeWeeklyReport()">Generate weekly report / Save as PDF</button>
+    <p class="advanced-muted">Use the browser print window and choose “Save as PDF”. You can then share the PDF with the owner or the relevant agent.</p>
+  </div>
+  <div class="form-card">
+    <div class="form-card-title">☁️ Owner live access / cloud sync</div>
+    <div class="employee-sync-status" id="ec-cloud-status"><strong>Cloud sync not connected</strong><span>Reports and checklist currently save on this device only. Cross-device owner access requires a Supabase project, secure sign-in and database access rules. Do not enter a Supabase service-role key in this app.</span></div>
+    <p class="advanced-muted">Once the owner supplies the Supabase project URL and public anon/publishable key and the database security rules are installed, this section can be connected so the owner can view submitted reports from another phone.</p>
+  </div>
+</div>
+
 </main>
 
 <script>
 // ============ DATA ============
-const MEMBERS = ["Betty","Hulager","Gecho","Ashay","Marta"];
-const COLORS  = { Betty:"#C2185B", Hulager:"#1565C0", Gecho:"#00796B", Ashay:"#E65100", Marta:"#6A1B9A" };
+const MEMBERS = ["Betty","Ashenafi","Hulu","Gech","Marta"];
+const COLORS  = { Betty:"#C2185B", Ashenafi:"#E65100", Hulu:"#1565C0", Gech:"#00796B", Marta:"#6A1B9A" };
 const STORAGE_KEY_DIST = "tt_dist_am";
 const STORAGE_KEY_PAYS = "tt_pays_am";
 const STORAGE_KEY_MATS = "tt_mats_am";
@@ -1953,6 +2035,10 @@ function loadData() {
 
   distributions = readStoredArray(STORAGE_KEY_DIST, "sales");
   payments = readStoredArray(STORAGE_KEY_PAYS, "payments");
+  const memberAliases = {Hulager:"Hulu",Gecho:"Gech",Ashay:"Ashenafi"};
+  let memberNamesMigrated = false;
+  [distributions,payments].forEach(rows => rows.forEach(row => { if(memberAliases[row.member]) { row.member=memberAliases[row.member]; memberNamesMigrated=true; } }));
+  if(memberNamesMigrated){localStorage.setItem(STORAGE_KEY_DIST,JSON.stringify(distributions));localStorage.setItem(STORAGE_KEY_PAYS,JSON.stringify(payments));}
   materials = readStoredArray(STORAGE_KEY_MATS, "fabric");
   incoming = readStoredArray(STORAGE_KEY_INC, "incoming");
   stockMoves = readStoredArray(STORAGE_KEY_STOCK, "stock");
@@ -2395,7 +2481,7 @@ function dismissBanner() {
 }
 
 // ============ TAB NAVIGATION ============
-const PAGE_ORDER=["dashboard","materials","add","payment","records","members","reports","history","settings"];
+const PAGE_ORDER=["dashboard","materials","add","payment","records","members","reports","history","settings","employee"];
 function showTab(id, btn, slideDirection) {
   const target=document.getElementById("tab-"+id);
   if(!target)return;
@@ -2434,6 +2520,7 @@ function showTab(id, btn, slideDirection) {
   if (id === "payment")   updatePayBalance();
   if (id === "reports") renderReports();
   if (id === "history") renderAudit();
+  if (id === "employee") renderEmployeeCenter();
 }
 
 function showSubTab(id, btn) {
@@ -3553,6 +3640,72 @@ function initPageSwipeNavigation() {
   window.addEventListener("mousemove",e=>{ if(mouseDown) move(e.clientX,e.clientY); });
   window.addEventListener("mouseup",e=>{ if(!mouseDown)return; mouseDown=false; end(e.clientX); });
 }
+
+const EC_TASKS=["Receive and verify supplier loading notices","Record all five agents' morning deliveries","Check agent delivery prices used","Collect all five agents' balances by 1:00 PM","Compare reported balances with app balances","Prepare supplier payment plan for owner approval","Record approved payments and supporting references","Send daily report and five agent balance statements"];
+const EC_TASK_KEY="boss_employee_tasks_v1",EC_CONFIRM_KEY="boss_employee_confirm_v1",EC_LOAD_KEY="boss_employee_loads_v1";
+function ecRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v===null?fallback:v}catch(e){return fallback}}
+function ecWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){showToast("Could not save employee records on this device.");return false}}
+function ecEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function ecMoney(v){return "ETB "+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function ecDayRows(date){return {d:distributions.filter(x=>x.date===date),p:payments.filter(x=>x.date===date)}}
+function renderEmployeeCenter(){
+ const date=document.getElementById("ec-date");if(!date)return;
+ if(!date.value)date.value=getToday();
+ const reportDate=document.getElementById("ec-report-date");if(reportDate&&!reportDate.value)reportDate.value=getToday();
+ const wf=document.getElementById("ec-week-from"),wt=document.getElementById("ec-week-to");
+ if(wf&&!wf.value){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);wf.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
+ if(wt&&!wt.value)wt.value=getToday();
+ const day=date.value,tasks=ecRead(EC_TASK_KEY,{}),done=tasks[day]||[];
+ document.getElementById("ec-task-list").innerHTML=EC_TASKS.map((t,i)=>'<label class="employee-task"><input type="checkbox" '+(done.includes(i)?"checked":"")+' onchange="toggleEmployeeTask('+i+',this.checked)"><span>'+ecEsc(t)+'</span></label>').join("");
+ const dr=ecDayRows(day);
+ document.getElementById("ec-deliveries").textContent=dr.d.length;
+ document.getElementById("ec-collections").textContent=ecMoney(dr.p.reduce((a,x)=>a+Number(x.amount||0),0));
+ document.getElementById("ec-confirmed").textContent=(ecRead(EC_CONFIRM_KEY,{})[day]||{})._count||"0 / 5";
+ document.getElementById("ec-open-tasks").textContent=EC_TASKS.length-done.length;
+ const conf=ecRead(EC_CONFIRM_KEY,{})[day]||{};
+ document.getElementById("ec-confirmation-list").innerHTML=MEMBERS.map((name,i)=>{
+  const bal=getMemberBalance(name),row=conf[name]||{};
+  return '<div class="employee-confirm-row"><strong>'+ecEsc(name)+' · App balance: '+ecMoney(bal.outstanding)+'</strong><div><label>Money collected today (ETB)</label><input type="number" min="0" step="0.01" id="ec-col-'+i+'" value="'+(row.collected??"")+'" placeholder="0.00"></div><div><label>Agent reported balance (ETB)</label><input type="number" step="0.01" id="ec-bal-'+i+'" value="'+(row.balance??"")+'" placeholder="0.00"></div><div class="employee-diff" id="ec-diff-'+i+'">'+(row.balance!==undefined?"Saved reported balance: "+ecMoney(row.balance)+" · Difference: "+ecMoney(Number(row.balance)-bal.outstanding):"Not confirmed yet")+'</div></div>';
+ }).join("");
+ const loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===day);
+ document.getElementById("ec-load-history").innerHTML=loads.length?loads.map(x=>'<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' → '+ecEsc(x.agent)+'</strong><br>'+ecEsc(x.item)+' · '+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+' · company price '+ecMoney(x.price)+' / unit<br><small>'+ecEsc(x.ref||"No reference")+'</small></div>').join(""):'<p class="advanced-muted">No supplier loading notices recorded for this date.</p>';
+}
+function toggleEmployeeTask(index,checked){const date=document.getElementById("ec-date").value,all=ecRead(EC_TASK_KEY,{}),done=all[date]||[];all[date]=checked?[...new Set([...done,index])]:done.filter(x=>x!==index);ecWrite(EC_TASK_KEY,all);renderEmployeeCenter()}
+function saveEmployeeConfirmations(){
+ const date=document.getElementById("ec-date").value,all=ecRead(EC_CONFIRM_KEY,{}),entry={};
+ MEMBERS.forEach((name,i)=>{const c=document.getElementById("ec-col-"+i)?.value,b=document.getElementById("ec-bal-"+i)?.value;if(c!==""||b!=="")entry[name]={collected:c===""?null:Number(c),balance:b===""?undefined:Number(b),confirmedAt:new Date().toISOString()}});
+ entry._count=MEMBERS.filter(n=>entry[n]&&entry[n].balance!==undefined).length+" / 5";
+ all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent confirmations saved on this device.");
+}
+function addEmployeeLoading(){
+ const supplier=document.getElementById("ec-supplier").value,agent=document.getElementById("ec-load-agent").value,item=document.getElementById("ec-load-item").value.trim(),qty=Number(document.getElementById("ec-load-qty").value),unit=document.getElementById("ec-load-unit").value,price=Number(document.getElementById("ec-load-price").value),ref=document.getElementById("ec-load-ref").value.trim();
+ if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){showToast("Enter textile name, positive quantity and valid company price.");return}
+ const rows=ecRead(EC_LOAD_KEY,[]);rows.unshift({id:Date.now(),date:document.getElementById("ec-date").value||getToday(),supplier,agent,item,qty,unit,price,ref});if(!ecWrite(EC_LOAD_KEY,rows))return;
+ ["ec-load-item","ec-load-qty","ec-load-price","ec-load-ref"].forEach(id=>document.getElementById(id).value="");auditEvent("Supplier loading notice recorded",supplier+" → "+agent+" · "+item+" · "+qty+" "+unit);renderEmployeeCenter();showToast("Supplier loading notice saved.");
+}
+function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}</style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
+function ecAgentTable(dateFrom,dateTo){
+ return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=ds.reduce((a,x)=>a+Number(x.totalAmount||0),0),paid=ps.reduce((a,x)=>a+Number(x.amount||0),0);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");
+}
+function printEmployeeDailyReport(){
+ const date=document.getElementById("ec-report-date").value||getToday(),dr=ecDayRows(date),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===date),conf=ecRead(EC_CONFIRM_KEY,{})[date]||{};
+ const deliveryRows=dr.d.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.totalQty||0).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecMoney(x.totalAmount)+'</td></tr>').join("");
+ const paymentRows=dr.p.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.company)+'</td><td>'+ecEsc(x.method)+'</td><td>'+ecMoney(x.amount)+'</td><td>'+ecEsc(x.notes||"")+'</td></tr>').join("");
+ const balanceRows=MEMBERS.map(n=>{const b=getMemberBalance(n),c=conf[n]||{};return '<tr><td>'+ecEsc(n)+'</td><td>'+ecMoney(b.outstanding)+'</td><td>'+(c.balance===undefined?"Not confirmed":ecMoney(c.balance))+'</td><td>'+(c.balance===undefined?"—":ecMoney(Number(c.balance)-b.outstanding))+'</td><td>'+(c.collected===null||c.collected===undefined?"—":ecMoney(c.collected))+'</td></tr>'}).join("");
+ const loadRows=loads.map(x=>'<tr><td>'+ecEsc(x.supplier)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+x.qty+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecEsc(x.ref||"")+'</td></tr>').join("");
+ const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(dr.p.filter(p=>p.company===c).reduce((a,p)=>a+Number(p.amount||0),0))+'</td></tr>').join("");
+ const body='<p><b>Report date:</b> '+date+'</p><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Payments allocated by supplier (from recorded payments)</h2><table><tr><th>Supplier</th><th>Amount recorded</th></tr>'+supplierPaid+'</table><p class="muted">This report totals existing application records. Supplier outstanding balances cannot be calculated until supplier invoices/opening balances and supplier payments are separately recorded. Agent balance is deliveries minus recorded agent payments.</p>';
+ ecReportHtml("Daily Textile Business Report",body);
+}
+function printEmployeeWeeklyReport(){
+ const from=document.getElementById("ec-week-from").value,to=document.getElementById("ec-week-to").value;
+ if(!from||!to||from>to){showToast("Choose a valid weekly date range.");return}
+ const d=distributions.filter(x=>x.date>=from&&x.date<=to),p=payments.filter(x=>x.date>=from&&x.date<=to),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date>=from&&x.date<=to);
+ const loadRows=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+loads.filter(x=>x.supplier===c).length+'</td><td>'+loads.filter(x=>x.supplier===c).reduce((a,x)=>a+Number(x.qty||0),0).toLocaleString("en-US")+'</td></tr>').join("");
+ const body='<p><b>Period:</b> '+from+' to '+to+'</p><h2>Individual agent account summary</h2><table><tr><th>Agent</th><th>Deliveries total</th><th>Payments total</th><th>Current outstanding</th><th>Delivery/payment count</th></tr>'+ecAgentTable(from,to)+'</table><h2>Supplier loading activity</h2><table><tr><th>Supplier</th><th>Loading notices</th><th>Recorded quantity (mixed units)</th></tr>'+loadRows+'</table><h2>Weekly totals</h2><table><tr><th>Deliveries</th><td>'+ecMoney(d.reduce((a,x)=>a+Number(x.totalAmount||0),0))+'</td></tr><tr><th>Payments</th><td>'+ecMoney(p.reduce((a,x)=>a+Number(x.amount||0),0))+'</td></tr><tr><th>Agent outstanding balances (all-time)</th><td>'+ecMoney(MEMBERS.reduce((a,n)=>a+getMemberBalance(n).outstanding,0))+'</td></tr></table><p class="muted">Weekly movement totals use the selected period. Outstanding balances shown are current all-time balances as of report generation. Quantities in different units are not combined into a meaningful single stock quantity. No agent profit distribution is calculated.</p>';
+ ecReportHtml("Weekly Textile Business Report",body);
+}
+
 initPageSwipeNavigation();
 setHeaderDate();
 renderDashboard();

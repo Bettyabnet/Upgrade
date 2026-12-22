@@ -1960,6 +1960,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <button class="btn-primary" type="button" onclick="addEmployeeLoading()">Save supplier loading notice</button>
     <div id="ec-load-history" style="margin-top:14px"></div>
   </div>
+
+  <div class="form-card">
+    <div class="form-card-title">🏦 Supplier balances and approved transfers</div>
+    <p class="advanced-muted">Enter opening balances once. Loading costs are calculated from the supplier loading register. Record a transfer only after owner approval.</p>
+    <div id="ec-supplier-balances"></div>
+    <button class="btn-sm btn-edit" type="button" onclick="saveSupplierOpeningBalances()">Save opening balances</button>
+    <div class="divider"></div>
+    <div class="form-group"><label>Supplier paid</label><select id="ec-pay-supplier"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
+    <div class="form-grid-2"><div class="form-group"><label>Approved amount (ETB)</label><input id="ec-sup-pay-amount" type="number" min="0.01" step="0.01" placeholder="0.00"></div><div class="form-group"><label>Transfer reference</label><input id="ec-sup-pay-ref" type="text" placeholder="Bank reference"></div></div>
+    <label class="employee-task"><input type="checkbox" id="ec-owner-approved"><span>Owner approval received for this transfer</span></label>
+    <button class="btn-primary" type="button" onclick="recordSupplierPayment()">Record approved supplier payment</button>
+    <div id="ec-supplier-payment-history" style="margin-top:12px"></div>
+  </div>
   <div class="form-card">
     <div class="form-card-title">📄 Daily and weekly report maker</div>
     <div class="form-group"><label for="ec-report-date">Daily report date</label><input type="date" id="ec-report-date"></div>
@@ -3642,7 +3655,7 @@ function initPageSwipeNavigation() {
 }
 
 const EC_TASKS=["Receive and verify supplier loading notices","Record all five agents' morning deliveries","Check agent delivery prices used","Collect all five agents' balances by 1:00 PM","Compare reported balances with app balances","Prepare supplier payment plan for owner approval","Record approved payments and supporting references","Send daily report and five agent balance statements"];
-const EC_TASK_KEY="boss_employee_tasks_v1",EC_CONFIRM_KEY="boss_employee_confirm_v1",EC_LOAD_KEY="boss_employee_loads_v1";
+const EC_TASK_KEY="boss_employee_tasks_v1",EC_CONFIRM_KEY="boss_employee_confirm_v1",EC_LOAD_KEY="boss_employee_loads_v1",EC_SUP_OPEN_KEY="boss_supplier_opening_v1",EC_SUP_PAY_KEY="boss_supplier_payments_v1";
 function ecRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v===null?fallback:v}catch(e){return fallback}}
 function ecWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){showToast("Could not save employee records on this device.");return false}}
 function ecEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
@@ -3669,6 +3682,7 @@ function renderEmployeeCenter(){
  }).join("");
  const loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===day);
  document.getElementById("ec-load-history").innerHTML=loads.length?loads.map(x=>'<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' → '+ecEsc(x.agent)+'</strong><br>'+ecEsc(x.item)+' · '+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+' · company price '+ecMoney(x.price)+' / unit<br><small>'+ecEsc(x.ref||"No reference")+'</small></div>').join(""):'<p class="advanced-muted">No supplier loading notices recorded for this date.</p>';
+ renderSupplierLedger();
 }
 function toggleEmployeeTask(index,checked){const date=document.getElementById("ec-date").value,all=ecRead(EC_TASK_KEY,{}),done=all[date]||[];all[date]=checked?[...new Set([...done,index])]:done.filter(x=>x!==index);ecWrite(EC_TASK_KEY,all);renderEmployeeCenter()}
 function saveEmployeeConfirmations(){
@@ -3683,6 +3697,38 @@ function addEmployeeLoading(){
  const rows=ecRead(EC_LOAD_KEY,[]);rows.unshift({id:Date.now(),date:document.getElementById("ec-date").value||getToday(),supplier,agent,item,qty,unit,price,ref});if(!ecWrite(EC_LOAD_KEY,rows))return;
  ["ec-load-item","ec-load-qty","ec-load-price","ec-load-ref"].forEach(id=>document.getElementById(id).value="");auditEvent("Supplier loading notice recorded",supplier+" → "+agent+" · "+item+" · "+qty+" "+unit);renderEmployeeCenter();showToast("Supplier loading notice saved.");
 }
+
+const EC_SUPPLIERS=["Freestyle","Orient","Hibo","Hanlin"];
+function supplierLedgerRows(){
+ const opening=ecRead(EC_SUP_OPEN_KEY,{}),loads=ecRead(EC_LOAD_KEY,[]),pays=ecRead(EC_SUP_PAY_KEY,[]);
+ return EC_SUPPLIERS.map(function(name){
+  const start=Number(opening[name]||0);
+  const loaded=loads.filter(function(x){return x.supplier===name}).reduce(function(a,x){return a+Number(x.qty||0)*Number(x.price||0)},0);
+  const paid=pays.filter(function(x){return x.supplier===name}).reduce(function(a,x){return a+Number(x.amount||0)},0);
+  return {name:name,opening:start,loaded:loaded,paid:paid,balance:start+loaded-paid};
+ });
+}
+function renderSupplierLedger(){
+ const opening=ecRead(EC_SUP_OPEN_KEY,{}),pays=ecRead(EC_SUP_PAY_KEY,[]);
+ const box=document.getElementById("ec-supplier-balances");if(!box)return;
+ box.innerHTML='<table class="advanced-table"><thead><tr><th>Supplier</th><th>Opening balance</th><th>Loading cost</th><th>Paid</th><th>Outstanding</th></tr></thead><tbody>'+supplierLedgerRows().map(function(x){return '<tr><td>'+x.name+'</td><td><input aria-label="'+x.name+' opening balance" type="number" min="0" step="0.01" id="ec-open-'+x.name+'" value="'+Number(opening[x.name]||0)+'" style="min-width:110px;padding:8px"></td><td>'+ecMoney(x.loaded)+'</td><td>'+ecMoney(x.paid)+'</td><td><strong>'+ecMoney(x.balance)+'</strong></td></tr>'}).join("")+'</tbody></table>';
+ const hist=document.getElementById("ec-supplier-payment-history");
+ if(hist)hist.innerHTML=pays.slice(0,10).map(function(x){return '<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' · '+ecMoney(x.amount)+'</strong><br>'+ecEsc(x.date)+' · '+ecEsc(x.reference||"No reference")+' · Owner approval recorded</div>'}).join("")||'<p class="advanced-muted">No supplier transfers recorded yet.</p>';
+}
+function saveSupplierOpeningBalances(){
+ const opening=ecRead(EC_SUP_OPEN_KEY,{});EC_SUPPLIERS.forEach(function(n){const el=document.getElementById("ec-open-"+n);if(el&&el.value!=="")opening[n]=Number(el.value)});
+ if(ecWrite(EC_SUP_OPEN_KEY,opening)){auditEvent("Supplier opening balances updated","Opening balances saved");renderSupplierLedger();showToast("Supplier opening balances saved.");}
+}
+function recordSupplierPayment(){
+ const supplier=document.getElementById("ec-pay-supplier").value,amount=Number(document.getElementById("ec-sup-pay-amount").value),reference=document.getElementById("ec-sup-pay-ref").value.trim(),approved=document.getElementById("ec-owner-approved").checked;
+ if(!approved){showToast("Owner approval is required before recording a supplier transfer.");return}
+ if(!Number.isFinite(amount)||amount<=0){showToast("Enter a valid supplier payment amount.");return}
+ const rows=ecRead(EC_SUP_PAY_KEY,[]);rows.unshift({id:Date.now(),date:document.getElementById("ec-date").value||getToday(),supplier:supplier,amount:amount,reference:reference,approvedByOwner:true});
+ if(!ecWrite(EC_SUP_PAY_KEY,rows))return;
+ document.getElementById("ec-sup-pay-amount").value="";document.getElementById("ec-sup-pay-ref").value="";document.getElementById("ec-owner-approved").checked=false;
+ auditEvent("Approved supplier transfer recorded",supplier+" · "+ecMoney(amount)+" · "+reference);renderSupplierLedger();showToast("Supplier payment recorded.");
+}
+
 function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}</style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
 function ecAgentTable(dateFrom,dateTo){
  return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=ds.reduce((a,x)=>a+Number(x.totalAmount||0),0),paid=ps.reduce((a,x)=>a+Number(x.amount||0),0);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");

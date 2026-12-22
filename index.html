@@ -1974,17 +1974,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div id="ec-supplier-payment-history" style="margin-top:12px"></div>
   </div>
   <div class="form-card">
-    <div class="form-card-title">📄 Daily and weekly report maker</div>
+    <div class="form-card-title">📄 PDF daily and weekly report maker</div>
     <div class="form-group"><label for="ec-report-date">Daily report date</label><input type="date" id="ec-report-date"></div>
-    <button class="btn-primary" type="button" onclick="printEmployeeDailyReport()">Generate daily report / Save as PDF</button>
+    <button class="btn-primary" type="button" onclick="printEmployeeDailyReport()">Create Daily PDF</button>
     <div class="divider"></div>
     <div class="form-grid-2"><div class="form-group"><label for="ec-week-from">Week from</label><input type="date" id="ec-week-from"></div><div class="form-group"><label for="ec-week-to">Week to</label><input type="date" id="ec-week-to"></div></div>
-    <button class="btn-primary" type="button" onclick="printEmployeeWeeklyReport()">Generate weekly report / Save as PDF</button>
-    <p class="advanced-muted">Use the browser print window and choose “Save as PDF”. You can then share the PDF with the owner or the relevant agent.</p>
+    <button class="btn-primary" type="button" onclick="printEmployeeWeeklyReport()">Create Weekly PDF</button>
+    <p class="advanced-muted">Daily reports are delivered as PDF files only. Choose “Save as PDF” in the print window, then send the PDF to the owner. Weekly agent statements can also be saved as PDFs.</p>
   </div>
   <div class="form-card">
     <div class="form-card-title">☁️ Owner live access / cloud sync</div>
-    <div class="employee-sync-status" id="ec-cloud-status"><strong>Cloud sync not connected</strong><span>Reports and checklist currently save on this device only. Cross-device owner access requires a Supabase project, secure sign-in and database access rules. Do not enter a Supabase service-role key in this app.</span></div>
+    <div class="employee-sync-status" id="ec-cloud-status"><strong>Cloud sync not connected</strong><span>Daily reporting is PDF-only. Employee records remain on this device until secure Supabase sync is connected. Do not enter a Supabase service-role key in this app.</span></div>
     <p class="advanced-muted">Once the owner supplies the Supabase project URL and public anon/publishable key and the database security rules are installed, this section can be connected so the owner can view submitted reports from another phone.</p>
   </div>
 </div>

@@ -466,6 +466,16 @@ background: none; border: none; color: #93C5FD;
 font-size: 22px; cursor: pointer; padding: 0 4px;
 }
 
+/* Launch-day usability */
+.form-card{padding:18px;border-radius:18px}.form-card-title{font-size:18px;line-height:1.4;margin-bottom:16px}.form-group{margin-bottom:14px}
+label{text-transform:none;letter-spacing:0;font-size:14px;line-height:1.4;color:var(--text2)}
+input,select,.form-input{min-height:50px;padding:13px 14px;font-size:16px;border-radius:12px}
+input:focus,select:focus,.form-input:focus{background:var(--card);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 18%,transparent)}
+.btn-primary,.btn-success{min-height:52px;font-size:17px}.form-grid-2{gap:12px}.advanced-muted{line-height:1.55}
+.store-return-card{border:2px solid #16a34a;background:linear-gradient(145deg,var(--card),color-mix(in srgb,#16a34a 7%,var(--card)))}
+.store-return-summary{margin-top:12px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,#16a34a 12%,var(--card));color:var(--text);font-weight:700;line-height:1.5}
+.store-return-row{padding:13px 14px;margin-top:9px;border:1px solid var(--border2);border-radius:12px;background:var(--bg2);line-height:1.5}.store-return-row strong{display:block;margin-bottom:4px}
+@media(max-width:380px){.form-grid-2{grid-template-columns:1fr}.form-card{padding:15px}.btn-primary{padding:15px;font-size:16px}}
 /* INCOMING MATERIALS */
 .incoming-section {
 background: linear-gradient(135deg, #dbeafe, #e0e7ff);
@@ -1961,6 +1971,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div id="ec-load-history" style="margin-top:14px"></div>
   </div>
 
+  <div class="form-card store-return-card">
+    <div class="form-card-title">↩️ Store Return Register — Store Manager</div>
+    <p class="advanced-muted">When an agent brings material back, the store manager records the exact quantity physically received. This record does not automatically change the agent's money balance.</p>
+    <div class="form-group"><label for="sr-date">Date received</label><input type="date" id="sr-date"></div>
+    <div class="form-grid-2"><div class="form-group"><label for="sr-agent">Returned by agent</label><select id="sr-agent"><option>Betty</option><option>Ashenafi</option><option>Hulu</option><option>Gech</option><option>Marta</option></select></div><div class="form-group"><label for="sr-manager">Received by (store manager)</label><input id="sr-manager" type="text" placeholder="Manager's name"></div></div>
+    <div class="form-group"><label for="sr-item">Material / item</label><input id="sr-item" type="text" placeholder="Enter textile name"></div>
+    <div class="form-grid-2"><div class="form-group"><label for="sr-qty">Quantity actually received</label><input id="sr-qty" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="e.g. 12.5"></div><div class="form-group"><label for="sr-unit">Unit</label><select id="sr-unit"><option>metres</option><option>kg</option><option>Other</option></select></div></div>
+    <div class="form-grid-2"><div class="form-group"><label for="sr-condition">Material condition</label><select id="sr-condition"><option>Good</option><option>Damaged</option><option>Needs inspection</option></select></div><div class="form-group"><label for="sr-ref">Receipt / reference (optional)</label><input id="sr-ref" type="text" placeholder="Return reference"></div></div>
+    <div class="form-group"><label for="sr-notes">Notes (optional)</label><input id="sr-notes" type="text" placeholder="Damage or other details"></div>
+    <button class="btn-primary" type="button" onclick="addStoreReturn()">✓ Confirm material received at store</button>
+    <div class="store-return-summary" id="sr-today-summary" aria-live="polite"></div><div id="sr-history" style="margin-top:14px"></div>
+  </div>
   <div class="form-card">
     <div class="form-card-title">🏦 Supplier balances and approved transfers</div>
     <p class="advanced-muted">Enter opening balances once. Loading costs are calculated from the supplier loading register. Record a transfer only after owner approval.</p>
@@ -3685,6 +3707,20 @@ function ecWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));
 function ecEsc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function ecMoney(v){return "ETB "+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}
 function ecDayRows(date){return {d:distributions.filter(x=>x.date===date),p:payments.filter(x=>x.date===date)}}
+function storeReturnRows(){return ecRead(STORE_RETURN_KEY,[]);}
+function addStoreReturn(){
+ const date=document.getElementById("sr-date").value||getToday(),agent=document.getElementById("sr-agent").value,manager=document.getElementById("sr-manager").value.trim(),item=document.getElementById("sr-item").value.trim(),qty=Number(document.getElementById("sr-qty").value),unit=document.getElementById("sr-unit").value,condition=document.getElementById("sr-condition").value,reference=document.getElementById("sr-ref").value.trim(),notes=document.getElementById("sr-notes").value.trim();
+ if(!manager||!item||!Number.isFinite(qty)||qty<=0){showToast("Enter manager name, material and a quantity greater than zero.");return;}
+ const rows=storeReturnRows();rows.unshift({id:Date.now(),date,agent,manager,item,qty,unit,condition,reference,notes,receivedAt:new Date().toISOString()});
+ if(!ecWrite(STORE_RETURN_KEY,rows))return;
+ ["sr-item","sr-qty","sr-ref","sr-notes"].forEach(id=>document.getElementById(id).value="");
+ auditEvent("Material returned to store",agent+" → "+item+" · "+qty+" "+unit+" · received by "+manager);renderStoreReturns();showToast("Store return recorded successfully.");
+}
+function renderStoreReturns(){
+ const date=document.getElementById("ec-date")?.value||getToday(),rows=storeReturnRows(),today=rows.filter(x=>x.date===date),summary=document.getElementById("sr-today-summary"),history=document.getElementById("sr-history");
+ if(summary)summary.textContent="Returns on "+date+": "+today.length+" record(s). Quantities in different units are kept separate.";
+ if(history)history.innerHTML=rows.slice(0,12).map(x=>'<div class="store-return-row"><strong>'+ecEsc(x.item)+' · '+Number(x.qty).toLocaleString("en-US",{maximumFractionDigits:2})+' '+ecEsc(x.unit)+'</strong><span>'+ecEsc(x.date)+' · Returned by '+ecEsc(x.agent)+' · Received by '+ecEsc(x.manager)+'</span><br><span>Condition: '+ecEsc(x.condition)+(x.reference?' · Ref: '+ecEsc(x.reference):'')+'</span>'+(x.notes?'<br><span>'+ecEsc(x.notes)+'</span>':'')+'</div>').join("")||'<p class="advanced-muted">No store returns recorded yet.</p>';
+}
 function renderEmployeeCenter(){
  const date=document.getElementById("ec-date");if(!date)return;
  if(!date.value)date.value=getToday();
@@ -3692,6 +3728,7 @@ function renderEmployeeCenter(){
  const wf=document.getElementById("ec-week-from"),wt=document.getElementById("ec-week-to");
  if(wf&&!wf.value){const d=new Date();const day=(d.getDay()+6)%7;d.setDate(d.getDate()-day);wf.value=[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");}
  if(wt&&!wt.value)wt.value=getToday();
+ if(document.getElementById("sr-date")&&!document.getElementById("sr-date").value)document.getElementById("sr-date").value=getToday();
  const day=date.value,tasks=ecRead(EC_TASK_KEY,{}),done=tasks[day]||[];
  document.getElementById("ec-task-list").innerHTML=EC_TASKS.map((t,i)=>'<label class="employee-task"><input type="checkbox" '+(done.includes(i)?"checked":"")+' onchange="toggleEmployeeTask('+i+',this.checked)"><span>'+ecEsc(t)+'</span></label>').join("");
  const dr=ecDayRows(day);
@@ -3710,6 +3747,7 @@ function renderEmployeeCenter(){
  const loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===day);
  document.getElementById("ec-load-history").innerHTML=loads.length?loads.map(x=>'<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' → '+ecEsc(x.agent)+'</strong><br>'+ecEsc(x.item)+' · '+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+' · company price '+ecMoney(x.price)+' / unit<br><small>'+ecEsc(x.ref||"No reference")+'</small></div>').join(""):'<p class="advanced-muted">No supplier loading notices recorded for this date.</p>';
  renderSupplierLedger();
+ renderStoreReturns();
 }
 function toggleEmployeeTask(index,checked){const date=document.getElementById("ec-date").value,all=ecRead(EC_TASK_KEY,{}),done=all[date]||[];all[date]=checked?[...new Set([...done,index])]:done.filter(x=>x!==index);ecWrite(EC_TASK_KEY,all);renderEmployeeCenter()}
 function updateEmployeeBalancePreview(index){
@@ -3743,6 +3781,7 @@ function addEmployeeLoading(){
  ["ec-load-item","ec-load-qty","ec-load-price","ec-load-ref"].forEach(id=>document.getElementById(id).value="");auditEvent("Supplier loading notice recorded",supplier+" → "+agent+" · "+item+" · "+qty+" "+unit);renderEmployeeCenter();showToast("Supplier loading notice saved.");
 }
 
+const STORE_RETURN_KEY="boss_store_returns_v1";
 const EC_SUPPLIERS=["Freestyle","Orient","Hibo","Hanlin"];
 function supplierLedgerRows(){
  const opening=ecRead(EC_SUP_OPEN_KEY,{}),loads=ecRead(EC_LOAD_KEY,[]),pays=ecRead(EC_SUP_PAY_KEY,[]);
@@ -3786,7 +3825,8 @@ function printEmployeeDailyReport(){
  const loadRows=loads.map(x=>'<tr><td>'+ecEsc(x.supplier)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+x.qty+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecEsc(x.ref||"")+'</td></tr>').join("");
  const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(dr.p.filter(p=>p.company===c).reduce((a,p)=>a+Number(p.amount||0),0))+'</td></tr>').join("");
  const supplierRows=supplierLedgerRows().map(function(x){const todayLoads=loads.filter(l=>l.supplier===x.name).reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0),todayPaid=ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date===date).reduce((a,p)=>a+Number(p.amount||0),0);return '<tr><td>'+x.name+'</td><td>'+ecMoney(x.opening)+'</td><td>'+ecMoney(todayLoads)+'</td><td>'+ecMoney(todayPaid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
- const body='<p><b>Report date:</b> '+date+'</p><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Supplier account balances</h2><table><tr><th>Supplier</th><th>Opening balance</th><th>Today loading cost</th><th>Paid today</th><th>Current outstanding</th></tr>'+supplierRows+'</table><h2>Supplier allocations in agent payment records</h2><table><tr><th>Supplier</th><th>Agent payments tagged to supplier</th></tr>'+supplierPaid+'</table><p class="muted">Supplier balance = opening balance + all registered loading costs − registered supplier transfers. Confirm opening balances and enter every supplier loading notice and approved transfer. Agent balance is deliveries minus recorded agent payments.</p>';
+ const returnRows=storeReturnRows().filter(x=>x.date===date).map(x=>'<tr><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecEsc(x.manager)+'</td><td>'+ecEsc(x.condition)+'</td><td>'+ecEsc(x.reference||"")+'</td></tr>').join("");
+ const body='<p><b>Report date:</b> '+date+'</p><h2>Materials returned to store</h2><table><tr><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th><th>Reference</th></tr>'+(returnRows||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Supplier account balances</h2><table><tr><th>Supplier</th><th>Opening balance</th><th>Today loading cost</th><th>Paid today</th><th>Current outstanding</th></tr>'+supplierRows+'</table><h2>Supplier allocations in agent payment records</h2><table><tr><th>Supplier</th><th>Agent payments tagged to supplier</th></tr>'+supplierPaid+'</table><p class="muted">Supplier balance = opening balance + all registered loading costs − registered supplier transfers. Confirm opening balances and enter every supplier loading notice and approved transfer. Agent balance is deliveries minus recorded agent payments.</p>';
  ecReportHtml("Daily Textile Business Report",body);
 }
 function printEmployeeWeeklyReport(){
@@ -3794,7 +3834,8 @@ function printEmployeeWeeklyReport(){
  if(!from||!to||from>to){showToast("Choose a valid weekly date range.");return}
  const d=distributions.filter(x=>x.date>=from&&x.date<=to),p=payments.filter(x=>x.date>=from&&x.date<=to),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date>=from&&x.date<=to);
  const loadRows=supplierLedgerRows().map(function(x){const ls=loads.filter(l=>l.supplier===x.name),cost=ls.reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0),paid=ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date>=from&&p.date<=to).reduce((a,p)=>a+Number(p.amount||0),0);return '<tr><td>'+x.name+'</td><td>'+ls.length+'</td><td>'+ecMoney(cost)+'</td><td>'+ecMoney(paid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
- const body='<p><b>Period:</b> '+from+' to '+to+'</p><h2>Individual agent account summary</h2><table><tr><th>Agent</th><th>Deliveries total</th><th>Payments total</th><th>Current outstanding</th><th>Delivery/payment count</th></tr>'+ecAgentTable(from,to)+'</table><h2>Supplier account statements</h2><table><tr><th>Supplier</th><th>Loading notices</th><th>Loading cost in period</th><th>Paid in period</th><th>Current outstanding</th></tr>'+loadRows+'</table><h2>Weekly totals</h2><table><tr><th>Deliveries</th><td>'+ecMoney(d.reduce((a,x)=>a+Number(x.totalAmount||0),0))+'</td></tr><tr><th>Payments</th><td>'+ecMoney(p.reduce((a,x)=>a+Number(x.amount||0),0))+'</td></tr><tr><th>Agent outstanding balances (all-time)</th><td>'+ecMoney(MEMBERS.reduce((a,n)=>a+getMemberBalance(n).outstanding,0))+'</td></tr></table><p class="muted">Weekly movement totals use the selected period. Outstanding balances shown are current all-time balances as of report generation. Quantities in different units are not combined into a meaningful single stock quantity. No agent profit distribution is calculated.</p>';
+ const weeklyReturns=storeReturnRows().filter(x=>x.date>=from&&x.date<=to).map(x=>'<tr><td>'+ecEsc(x.date)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecEsc(x.manager)+'</td><td>'+ecEsc(x.condition)+'</td></tr>').join("");
+ const body='<p><b>Period:</b> '+from+' to '+to+'</p><h2>Materials returned to store</h2><table><tr><th>Date</th><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th></tr>'+(weeklyReturns||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Individual agent account summary</h2><table><tr><th>Agent</th><th>Deliveries total</th><th>Payments total</th><th>Current outstanding</th><th>Delivery/payment count</th></tr>'+ecAgentTable(from,to)+'</table><h2>Supplier account statements</h2><table><tr><th>Supplier</th><th>Loading notices</th><th>Loading cost in period</th><th>Paid in period</th><th>Current outstanding</th></tr>'+loadRows+'</table><h2>Weekly totals</h2><table><tr><th>Deliveries</th><td>'+ecMoney(d.reduce((a,x)=>a+Number(x.totalAmount||0),0))+'</td></tr><tr><th>Payments</th><td>'+ecMoney(p.reduce((a,x)=>a+Number(x.amount||0),0))+'</td></tr><tr><th>Agent outstanding balances (all-time)</th><td>'+ecMoney(MEMBERS.reduce((a,n)=>a+getMemberBalance(n).outstanding,0))+'</td></tr></table><p class="muted">Weekly movement totals use the selected period. Outstanding balances shown are current all-time balances as of report generation. Quantities in different units are not combined into a meaningful single stock quantity. No agent profit distribution is calculated.</p>';
  ecReportHtml("Weekly Textile Business Report",body);
 }
 

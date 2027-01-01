@@ -3725,7 +3725,7 @@ function initPageSwipeNavigation() {
   window.addEventListener("mouseup",e=>{ if(!mouseDown)return; mouseDown=false; end(e.clientX); });
 }
 
-const EC_TASKS=["Receive and verify supplier loading notices","Record all five agents' morning deliveries","Check agent delivery prices used","Collect all five agents' balances by 1:00 PM","Compare reported balances with app balances","Prepare supplier payment plan for owner approval","Record approved payments and supporting references","Send daily report and five agent balance statements"];
+const EC_TASKS=["Receive and verify supplier loading notices","Record all five agents' morning deliveries","Check agent delivery prices used","Collect all five agents' balances by 1:00 PM","Compare reported balances with app balances","Record and verify materials returned to the store","Prepare supplier payment plan for owner approval","Record approved payments and supporting references","Send daily report and five agent balance statements"];
 const EC_TASK_KEY="boss_employee_tasks_v1",EC_CONFIRM_KEY="boss_employee_confirm_v1",EC_LOAD_KEY="boss_employee_loads_v1",EC_SUP_OPEN_KEY="boss_supplier_opening_v1",EC_SUP_PAY_KEY="boss_supplier_payments_v1";
 function ecRead(key,fallback){try{const v=JSON.parse(localStorage.getItem(key)||"null");return v===null?fallback:v}catch(e){return fallback}}
 function ecWrite(key,value){try{localStorage.setItem(key,JSON.stringify(value));return true}catch(e){showToast("Could not save employee records on this device.");return false}}

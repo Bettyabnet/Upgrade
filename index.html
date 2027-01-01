@@ -3899,10 +3899,12 @@ function saveEmployeeConfirmations(){
  PAYING_MEMBERS.forEach((name,i)=>{
   const c=document.getElementById("ec-col-"+i)?.value;
   if(c!==""){
+   const collected=Number(c);
+   if(!Number.isFinite(collected)||collected<0){showToast("Cash received must be a valid non-negative ETB amount.");return;}
    const current=getMemberBalance(name);
    const paidToday=sumMoney(payments.filter(p=>p.member===name&&p.date===date),p=>p.amount);
-   const balance=current.outstanding+paidToday-Number(c);
-   entry[name]={collected:Number(c),balance,confirmedAt:new Date().toISOString()};
+   const balance=moneyNumber(current.outstanding+paidToday-collected);
+   entry[name]={collected:moneyNumber(collected),balance,confirmedAt:new Date().toISOString()};
   }
  });
  entry._count=PAYING_MEMBERS.filter(n=>entry[n]&&entry[n].collected!==undefined).length+" / "+PAYING_MEMBERS.length;

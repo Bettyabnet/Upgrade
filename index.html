@@ -2751,7 +2751,7 @@ function addDistribution() {
   let linkedStockMove = null;
   if (source === "Boss Store") {
     const available = getStockFor(materialId, deliveryUnit);
-    if (!available.tracked) { showToast("Boss Store stock is not set up for this material and unit. Record an opening Stock In first."); return; }
+    if (!available.tracked) { showToast("No opening stock found for " + itemName + " (" + deliveryUnit + "). Open Materials → Add Boss’s existing stock and enter its current quantity using the same unit."); return; }
     if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + deliveryUnit); return; }
     linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:deliveryUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
   }
@@ -3270,21 +3270,28 @@ function auditEvent(action, detail) {
   try { localStorage.setItem(STORAGE_KEY_AUDIT,JSON.stringify(auditHistory)); } catch(e) {}
 }
 function canonicalStockUnit(unit){
-  const u=String(unit||"").trim().toLowerCase();
-  if(["ሜትር","meter","meters","metre","metres","m"].includes(u))return "ሜትር";
-  if(["ኪግ","kg","kgs","kilogram","kilograms"].includes(u))return "ኪግ";
+  const u=String(unit||"").trim().toLowerCase().replace(/\s+/g," ");
+  if(["ሜትር","meter","meters","metre","metres","m","meter(s)","metre(s)","metres (m)","meters (m)"].includes(u))return "ሜትር";
+  if(["ኪግ","kg","kgs","kilogram","kilograms","kilogram(s)"].includes(u))return "ኪግ";
   if(["other","ፋርዳ","ፉርዳ","ቀንድ"].includes(u))return "Other";
   return String(unit||"").trim();
 }
 function getStockFor(materialId, unit) {
   const wanted=unit?canonicalStockUnit(unit):"";
-  const moves=stockMoves.filter(m=>String(m.materialId)===String(materialId)&&(!wanted||canonicalStockUnit(m.unit)===wanted)&&(m.type==="in"||m.type==="out")&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0);
+  const material=materials.find(m=>String(m.id)===String(materialId));
+  const materialName=String(material&&material.name||"").trim().toLowerCase().replace(/\s+/g," ");
+  const moves=stockMoves.filter(m=>{
+    const sameId=m.materialId!==undefined&&m.materialId!==null&&String(m.materialId)===String(materialId);
+    const moveName=String(m.item||m.materialName||"").trim().toLowerCase().replace(/\s+/g," ");
+    const sameName=materialName&&moveName===materialName;
+    return (sameId||sameName)&&(!wanted||canonicalStockUnit(m.unit)===wanted)&&(m.type==="in"||m.type==="out")&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0;
+  });
   const qty=moves.reduce((sum,m)=>sum+(m.type==="in"?Number(m.qty):m.type==="out"?-Number(m.qty):0),0);
   const ins=moves.filter(m=>m.type==="in"&&Number(m.unitCost)>0);
   const costQty=ins.reduce((sum,m)=>sum+Number(m.qty),0);
   const costValue=sumMoney(ins,m=>Number(m.qty)*Number(m.unitCost||0));
   const avgCost=costQty?costValue/costQty:0;
-  return {qty,avgCost,tracked:moves.length>0,unit};
+  return {qty,avgCost,tracked:moves.length>0,unit:wanted||unit};
 }
 function populateStockSelect() {
   const el=document.getElementById("stock-material"); if(!el)return;

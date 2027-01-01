@@ -1436,6 +1436,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #tab-employee .divider{height:1px;background:var(--border);margin:15px 0}
 @media(max-width:370px){.employee-confirm-row{grid-template-columns:1fr}.employee-confirm-row strong,.employee-diff{grid-column:1}}
 
+/* Texa — refined agent accounts */
+.members-page-intro{position:relative;padding:5px 2px 18px;margin:4px 0 10px;border-bottom:1px solid var(--border)}
+.members-page-kicker{font:700 10px/1.4 'DM Sans',sans-serif;letter-spacing:1.7px;color:var(--text3);margin-bottom:7px}
+.members-page-intro h2{font:700 23px/1.2 'DM Sans','Noto Sans Ethiopic',sans-serif;letter-spacing:-.45px;color:var(--text);margin:0}
+.members-page-intro p{font-size:13px;line-height:1.55;color:var(--text3);margin:6px 0 0;max-width:290px}
+.members-page-count{position:absolute;right:2px;bottom:19px;border:1px solid var(--border2);border-radius:20px;padding:5px 9px;color:var(--text2);font:600 11px 'DM Sans',sans-serif}
+.members-account-list{display:flex;flex-direction:column;gap:11px}
+.members-account-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 14px;box-shadow:0 2px 9px rgba(0,0,0,.07)}
+.members-account-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.members-account-identity{display:flex;align-items:center;gap:11px;min-width:0}
+.members-account-avatar{width:37px;height:37px;display:grid;place-items:center;flex:0 0 37px;border-radius:11px;background:color-mix(in srgb,var(--agent-color) 15%,var(--card));border:1px solid color-mix(in srgb,var(--agent-color) 35%,transparent);color:var(--agent-color);font:700 15px 'DM Sans',sans-serif}
+.members-account-name-wrap{min-width:0}
+.members-account-name-wrap h3{font:650 15px/1.35 'DM Sans','Noto Sans Ethiopic',sans-serif;color:var(--text);margin:0}
+.members-account-name-wrap span{display:block;color:var(--text3);font-size:11px;margin-top:3px}
+.members-balance{text-align:right;flex:0 0 auto}
+.members-balance span,.members-account-metrics span{display:block;color:var(--text3);font-size:10px;letter-spacing:.15px;margin-bottom:4px}
+.members-balance strong{font:700 16px 'DM Sans',sans-serif;white-space:nowrap}
+.members-account-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 11px;padding:11px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
+.members-account-metrics>div+div{border-left:1px solid var(--border);padding-left:12px}
+.members-account-metrics strong{font:650 13px 'DM Sans',sans-serif;color:var(--text)}
+.members-progress-meta{display:flex;justify-content:space-between;color:var(--text3);font-size:10px;margin-bottom:6px}
+.members-progress-meta span:last-child{font:600 11px 'DM Sans',sans-serif;color:var(--text2)}
+.members-progress-track{height:4px;border-radius:10px;background:var(--bg3);overflow:hidden}
+.members-progress-track>span{display:block;height:100%;border-radius:10px;background:var(--agent-color)}
+.members-activity{margin-top:13px}
+.members-activity-heading{font:600 11px 'DM Sans',sans-serif;color:var(--text2);margin-bottom:5px}
+.members-activity-row{display:grid;grid-template-columns:52px 74px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--border);min-width:0}
+.members-activity-type{font:600 10px 'DM Sans',sans-serif;color:var(--text3)}
+.members-activity-date{font:400 10px 'DM Sans',sans-serif;color:var(--text3)}
+.members-activity-detail{font-size:10px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.members-activity-value{font:650 11px 'DM Sans',sans-serif;white-space:nowrap}
+.members-activity-value.negative,.members-balance .negative{color:var(--red)}
+.members-activity-value.positive,.members-balance .positive{color:var(--green)}
+.members-empty{padding:9px 0 1px;color:var(--text3);font-size:11px}
+@media(max-width:370px){.members-account-card{padding:12px 10px}.members-activity-row{grid-template-columns:47px 64px minmax(0,1fr) auto;gap:5px}.members-balance strong{font-size:14px}}
 </style>
 
 </head>
@@ -3808,41 +3843,7 @@ function recordSupplierPayment(){
  auditEvent("Approved supplier transfer recorded",supplier+" · "+ecMoney(amount)+" · "+reference);renderSupplierLedger();showToast("Supplier payment recorded.");
 }
 
-function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}/* Texa — refined agent accounts */
-.members-page-intro{position:relative;padding:5px 2px 18px;margin:4px 0 10px;border-bottom:1px solid var(--border)}
-.members-page-kicker{font:700 10px/1.4 'DM Sans',sans-serif;letter-spacing:1.7px;color:var(--text3);margin-bottom:7px}
-.members-page-intro h2{font:700 23px/1.2 'DM Sans','Noto Sans Ethiopic',sans-serif;letter-spacing:-.45px;color:var(--text);margin:0}
-.members-page-intro p{font-size:13px;line-height:1.55;color:var(--text3);margin:6px 0 0;max-width:290px}
-.members-page-count{position:absolute;right:2px;bottom:19px;border:1px solid var(--border2);border-radius:20px;padding:5px 9px;color:var(--text2);font:600 11px 'DM Sans',sans-serif}
-.members-account-list{display:flex;flex-direction:column;gap:11px}
-.members-account-card{background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px 14px;box-shadow:0 2px 9px rgba(0,0,0,.07)}
-.members-account-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.members-account-identity{display:flex;align-items:center;gap:11px;min-width:0}
-.members-account-avatar{width:37px;height:37px;display:grid;place-items:center;flex:0 0 37px;border-radius:11px;background:color-mix(in srgb,var(--agent-color) 15%,var(--card));border:1px solid color-mix(in srgb,var(--agent-color) 35%,transparent);color:var(--agent-color);font:700 15px 'DM Sans',sans-serif}
-.members-account-name-wrap{min-width:0}
-.members-account-name-wrap h3{font:650 15px/1.35 'DM Sans','Noto Sans Ethiopic',sans-serif;color:var(--text);margin:0}
-.members-account-name-wrap span{display:block;color:var(--text3);font-size:11px;margin-top:3px}
-.members-balance{text-align:right;flex:0 0 auto}
-.members-balance span,.members-account-metrics span{display:block;color:var(--text3);font-size:10px;letter-spacing:.15px;margin-bottom:4px}
-.members-balance strong{font:700 16px 'DM Sans',sans-serif;white-space:nowrap}
-.members-account-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 11px;padding:11px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)}
-.members-account-metrics>div+div{border-left:1px solid var(--border);padding-left:12px}
-.members-account-metrics strong{font:650 13px 'DM Sans',sans-serif;color:var(--text)}
-.members-progress-meta{display:flex;justify-content:space-between;color:var(--text3);font-size:10px;margin-bottom:6px}
-.members-progress-meta span:last-child{font:600 11px 'DM Sans',sans-serif;color:var(--text2)}
-.members-progress-track{height:4px;border-radius:10px;background:var(--bg3);overflow:hidden}
-.members-progress-track>span{display:block;height:100%;border-radius:10px;background:var(--agent-color)}
-.members-activity{margin-top:13px}
-.members-activity-heading{font:600 11px 'DM Sans',sans-serif;color:var(--text2);margin-bottom:5px}
-.members-activity-row{display:grid;grid-template-columns:52px 74px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 0;border-top:1px solid var(--border);min-width:0}
-.members-activity-type{font:600 10px 'DM Sans',sans-serif;color:var(--text3)}
-.members-activity-date{font:400 10px 'DM Sans',sans-serif;color:var(--text3)}
-.members-activity-detail{font-size:10px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.members-activity-value{font:650 11px 'DM Sans',sans-serif;white-space:nowrap}
-.members-activity-value.negative,.members-balance .negative{color:var(--red)}
-.members-activity-value.positive,.members-balance .positive{color:var(--green)}
-.members-empty{padding:9px 0 1px;color:var(--text3);font-size:11px}
-@media(max-width:370px){.members-account-card{padding:12px 10px}.members-activity-row{grid-template-columns:47px 64px minmax(0,1fr) auto;gap:5px}.members-balance strong{font-size:14px}}
+function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}
 </style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
 function ecAgentTable(dateFrom,dateTo){
  return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=ds.reduce((a,x)=>a+Number(x.totalAmount||0),0),paid=ps.reduce((a,x)=>a+Number(x.amount||0),0);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");

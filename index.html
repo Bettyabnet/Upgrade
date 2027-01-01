@@ -2461,8 +2461,8 @@ function exportBackup() {
   const money = v => "ETB " + Number(v || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   const stamp = new Date();
   const dateLabel = stamp.toLocaleString();
-  const distTotal = distributions.reduce((n,x)=>n+(Number(x.totalAmount)||0),0);
-  const payTotal = payments.reduce((n,x)=>n+(Number(x.amount)||0),0);
+  const distTotal = sumMoney(distributions,x=>x.totalAmount);
+  const payTotal = sumMoney(payments,x=>x.amount);
   const table = (headers, rows, empty, footer) => `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.join(""):`<tr><td colspan="${headers.length}" class="empty">${empty}</td></tr>`}</tbody>${footer?`<tfoot><tr>${footer}</tr></tfoot>`:""}</table>`;
   const distRows = distributions.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.member)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)} ${esc(d.unit)}</td><td>${(d.member==="Boss"?"—":money(d.price))}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes)}</td></tr>`);
   const payRows = payments.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.member)}</td><td>${esc(p.company)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${esc(p.notes)}</td></tr>`);
@@ -3034,8 +3034,8 @@ function renderManagementChart(){
   }else{
    memberEl.innerHTML=members.map(member=>{
     const rows=months.map(m=>{
-     const dist=distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key).reduce((sum,x)=>sum+(Number(x.totalAmount)||0),0);
-     const pay=payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key).reduce((sum,x)=>sum+(Number(x.amount)||0),0);
+     const dist=sumMoney(distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.totalAmount);
+     const pay=sumMoney(payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.amount);
      return {...m,dist,pay};
     });
     const memberMax=Math.max(1,...rows.flatMap(x=>[x.dist,x.pay]));
@@ -3273,7 +3273,7 @@ function getStockFor(materialId, unit) {
   const qty=moves.reduce((sum,m)=>sum+(m.type==="in"?Number(m.qty):m.type==="out"?-Number(m.qty):0),0);
   const ins=moves.filter(m=>m.type==="in"&&Number(m.unitCost)>0);
   const costQty=ins.reduce((sum,m)=>sum+Number(m.qty),0);
-  const costValue=ins.reduce((sum,m)=>sum+Number(m.qty)*Number(m.unitCost||0),0);
+  const costValue=sumMoney(ins,m=>Number(m.qty)*Number(m.unitCost||0));
   const avgCost=costQty?costValue/costQty:0;
   return {qty,avgCost,tracked:moves.length>0,unit};
 }
@@ -3867,13 +3867,13 @@ function renderEmployeeCenter(){
  document.getElementById("ec-task-list").innerHTML=EC_TASKS.map((t,i)=>'<label class="employee-task"><input type="checkbox" '+(done.includes(i)?"checked":"")+' onchange="toggleEmployeeTask('+i+',this.checked)"><span>'+ecEsc(t)+'</span></label>').join("");
  const dr=ecDayRows(day);
  document.getElementById("ec-deliveries").textContent=dr.d.length;
- document.getElementById("ec-collections").textContent=ecMoney(dr.p.reduce((a,x)=>a+Number(x.amount||0),0));
+ document.getElementById("ec-collections").textContent=ecMoney(sumMoney(dr.p,x=>x.amount));
  document.getElementById("ec-confirmed").textContent=(ecRead(EC_CONFIRM_KEY,{})[day]||{})._count||"0 / 5";
  document.getElementById("ec-open-tasks").textContent=EC_TASKS.length-done.length;
  const conf=ecRead(EC_CONFIRM_KEY,{})[day]||{};
  document.getElementById("ec-confirmation-list").innerHTML=PAYING_MEMBERS.map((name,i)=>{
   const bal=getMemberBalance(name),row=conf[name]||{};
-  const todayPaid=payments.filter(p=>p.member===name&&p.date===day).reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const todayPaid=sumMoney(payments.filter(p=>p.member===name&&p.date===day),p=>p.amount);
   const beforeTodayCash=bal.outstanding+todayPaid;
   const remaining=beforeTodayCash-Number(row.collected||0);
   return '<div class="employee-confirm-row"><strong>'+ecEsc(name)+' · Balance before today\'s collection: '+ecMoney(beforeTodayCash)+'</strong><div><label>Cash received from agent today (ETB)</label><input type="number" min="0" step="0.01" id="ec-col-'+i+'" value="'+(row.collected??"")+'" placeholder="0.00" oninput="updateEmployeeBalancePreview('+i+')"></div><div class="employee-diff" id="ec-remaining-'+i+'"><strong>Calculated balance after today\'s cash: '+ecMoney(remaining)+'</strong></div><div class="employee-diff" id="ec-diff-'+i+'">'+(row.collected!==undefined?"Cash confirmation saved.":"Enter today's cash received to calculate the remaining balance.")+'</div></div>';
@@ -3888,7 +3888,7 @@ function updateEmployeeBalancePreview(index){
  const name=MEMBERS[index],date=document.getElementById("ec-date").value||getToday();
  const collected=Number(document.getElementById("ec-col-"+index)?.value||0);
  const current=getMemberBalance(name);
- const paidToday=payments.filter(p=>p.member===name&&p.date===date).reduce((sum,p)=>sum+Number(p.amount||0),0);
+ const paidToday=sumMoney(payments.filter(p=>p.member===name&&p.date===date),p=>p.amount);
  const beforeTodayCash=current.outstanding+paidToday;
  const remaining=beforeTodayCash-collected;
  const out=document.getElementById("ec-remaining-"+index);
@@ -3900,7 +3900,7 @@ function saveEmployeeConfirmations(){
   const c=document.getElementById("ec-col-"+i)?.value;
   if(c!==""){
    const current=getMemberBalance(name);
-   const paidToday=payments.filter(p=>p.member===name&&p.date===date).reduce((sum,p)=>sum+Number(p.amount||0),0);
+   const paidToday=sumMoney(payments.filter(p=>p.member===name&&p.date===date),p=>p.amount);
    const balance=current.outstanding+paidToday-Number(c);
    entry[name]={collected:Number(c),balance,confirmedAt:new Date().toISOString()};
   }
@@ -3909,8 +3909,8 @@ function saveEmployeeConfirmations(){
  all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent cash and balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent cash and calculated balances saved on this device.");
 }
 function addEmployeeLoading(){
- const supplier=document.getElementById("ec-supplier").value,agent=document.getElementById("ec-load-agent").value,item=document.getElementById("ec-load-item").value.trim(),qty=Number(document.getElementById("ec-load-qty").value),unit=document.getElementById("ec-load-unit").value,price=Number(document.getElementById("ec-load-price").value),ref=document.getElementById("ec-load-ref").value.trim();
- if(!item||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){showToast("Enter textile name, positive quantity and valid company price.");return}
+ const supplier=document.getElementById("ec-supplier").value,agent=document.getElementById("ec-load-agent").value,item=document.getElementById("ec-load-item").value.trim(),qty=Number(document.getElementById("ec-load-qty").value),unit=document.getElementById("ec-load-unit").value,priceRaw=document.getElementById("ec-load-price").value.trim(),price=Number(priceRaw),ref=document.getElementById("ec-load-ref").value.trim();
+ if(!item||!Number.isFinite(qty)||qty<=0||priceRaw===""||!Number.isFinite(price)||price<=0){showToast("Enter textile name, positive quantity and a valid company price greater than zero.");return}
  const rows=ecRead(EC_LOAD_KEY,[]);rows.unshift({id:Date.now(),date:document.getElementById("ec-date").value||getToday(),supplier,agent,item,qty,unit,price,ref});if(!ecWrite(EC_LOAD_KEY,rows))return;
  ["ec-load-item","ec-load-qty","ec-load-price","ec-load-ref"].forEach(id=>document.getElementById(id).value="");auditEvent("Supplier loading notice recorded",supplier+" → "+agent+" · "+item+" · "+qty+" "+unit);renderEmployeeCenter();showToast("Supplier loading notice saved.");
 }
@@ -3950,7 +3950,7 @@ function recordSupplierPayment(){
 
 function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}</style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
 function ecAgentTable(dateFrom,dateTo){
- return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=ds.reduce((a,x)=>a+Number(x.totalAmount||0),0),paid=ps.reduce((a,x)=>a+Number(x.amount||0),0);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");
+ return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=sumMoney(ds,x=>x.totalAmount),paid=sumMoney(ps,x=>x.amount);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");
 }
 function printEmployeeDailyReport(){
  const date=document.getElementById("ec-report-date").value||getToday(),dr=ecDayRows(date),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===date),conf=ecRead(EC_CONFIRM_KEY,{})[date]||{};
@@ -3958,8 +3958,8 @@ function printEmployeeDailyReport(){
  const paymentRows=dr.p.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.company)+'</td><td>'+ecEsc(x.method)+'</td><td>'+ecMoney(x.amount)+'</td><td>'+ecEsc(x.notes||"")+'</td></tr>').join("");
  const balanceRows=MEMBERS.map(n=>{const b=getMemberBalance(n),c=conf[n]||{};return '<tr><td>'+ecEsc(n)+'</td><td>'+ecMoney(b.outstanding)+'</td><td>'+(c.balance===undefined?"Not confirmed":ecMoney(c.balance))+'</td><td>'+(c.balance===undefined?"—":ecMoney(Number(c.balance)-b.outstanding))+'</td><td>'+(c.collected===null||c.collected===undefined?"—":ecMoney(c.collected))+'</td></tr>'}).join("");
  const loadRows=loads.map(x=>'<tr><td>'+ecEsc(x.supplier)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+x.qty+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecEsc(x.ref||"")+'</td></tr>').join("");
- const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(dr.p.filter(p=>p.company===c).reduce((a,p)=>a+Number(p.amount||0),0))+'</td></tr>').join("");
- const supplierRows=supplierLedgerRows().map(function(x){const todayLoads=loads.filter(l=>l.supplier===x.name).reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0),todayPaid=ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date===date).reduce((a,p)=>a+Number(p.amount||0),0);return '<tr><td>'+x.name+'</td><td>'+ecMoney(x.opening)+'</td><td>'+ecMoney(todayLoads)+'</td><td>'+ecMoney(todayPaid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
+ const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(sumMoney(dr.p.filter(p=>p.company===c),p=>p.amount))+'</td></tr>').join("");
+ const supplierRows=supplierLedgerRows().map(function(x){const todayLoads=sumMoney(loads.filter(l=>l.supplier===x.name),l=>Number(l.qty||0)*Number(l.price||0)),todayPaid=sumMoney(ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date===date),p=>p.amount);return '<tr><td>'+x.name+'</td><td>'+ecMoney(x.opening)+'</td><td>'+ecMoney(todayLoads)+'</td><td>'+ecMoney(todayPaid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
  const returnRows=storeReturnRows().filter(x=>x.date===date).map(x=>'<tr><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecEsc(x.manager)+'</td><td>'+ecEsc(x.condition)+'</td><td>'+ecEsc(x.reference||"")+'</td></tr>').join("");
  const body='<p><b>Report date:</b> '+date+'</p><h2>Materials returned to store</h2><table><tr><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th><th>Reference</th></tr>'+(returnRows||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Supplier account balances</h2><table><tr><th>Supplier</th><th>Opening balance</th><th>Today loading cost</th><th>Paid today</th><th>Current outstanding</th></tr>'+supplierRows+'</table><h2>Supplier allocations in agent payment records</h2><table><tr><th>Supplier</th><th>Agent payments tagged to supplier</th></tr>'+supplierPaid+'</table><p class="muted">Supplier balance = opening balance + all registered loading costs − registered supplier transfers. Confirm opening balances and enter every supplier loading notice and approved transfer. Agent balance is deliveries minus recorded agent payments.</p>';
  ecReportHtml("Daily Textile Business Report",body);
@@ -3968,9 +3968,9 @@ function printEmployeeWeeklyReport(){
  const from=document.getElementById("ec-week-from").value,to=document.getElementById("ec-week-to").value;
  if(!from||!to||from>to){showToast("Choose a valid weekly date range.");return}
  const d=distributions.filter(x=>x.date>=from&&x.date<=to),p=payments.filter(x=>x.date>=from&&x.date<=to),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date>=from&&x.date<=to);
- const loadRows=supplierLedgerRows().map(function(x){const ls=loads.filter(l=>l.supplier===x.name),cost=ls.reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0),paid=ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date>=from&&p.date<=to).reduce((a,p)=>a+Number(p.amount||0),0);return '<tr><td>'+x.name+'</td><td>'+ls.length+'</td><td>'+ecMoney(cost)+'</td><td>'+ecMoney(paid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
+ const loadRows=supplierLedgerRows().map(function(x){const ls=loads.filter(l=>l.supplier===x.name),cost=sumMoney(ls,l=>Number(l.qty||0)*Number(l.price||0)),paid=sumMoney(ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date>=from&&p.date<=to),p=>p.amount);return '<tr><td>'+x.name+'</td><td>'+ls.length+'</td><td>'+ecMoney(cost)+'</td><td>'+ecMoney(paid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
  const weeklyReturns=storeReturnRows().filter(x=>x.date>=from&&x.date<=to).map(x=>'<tr><td>'+ecEsc(x.date)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecEsc(x.manager)+'</td><td>'+ecEsc(x.condition)+'</td></tr>').join("");
- const body='<p><b>Period:</b> '+from+' to '+to+'</p><h2>Materials returned to store</h2><table><tr><th>Date</th><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th></tr>'+(weeklyReturns||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Individual agent account summary</h2><table><tr><th>Agent</th><th>Deliveries total</th><th>Payments total</th><th>Current outstanding</th><th>Delivery/payment count</th></tr>'+ecAgentTable(from,to)+'</table><h2>Supplier account statements</h2><table><tr><th>Supplier</th><th>Loading notices</th><th>Loading cost in period</th><th>Paid in period</th><th>Current outstanding</th></tr>'+loadRows+'</table><h2>Weekly totals</h2><table><tr><th>Deliveries</th><td>'+ecMoney(d.reduce((a,x)=>a+Number(x.totalAmount||0),0))+'</td></tr><tr><th>Payments</th><td>'+ecMoney(p.reduce((a,x)=>a+Number(x.amount||0),0))+'</td></tr><tr><th>Agent outstanding balances (all-time)</th><td>'+ecMoney(MEMBERS.reduce((a,n)=>a+getMemberBalance(n).outstanding,0))+'</td></tr></table><p class="muted">Weekly movement totals use the selected period. Outstanding balances shown are current all-time balances as of report generation. Quantities in different units are not combined into a meaningful single stock quantity. No agent profit distribution is calculated.</p>';
+ const body='<p><b>Period:</b> '+from+' to '+to+'</p><h2>Materials returned to store</h2><table><tr><th>Date</th><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th></tr>'+(weeklyReturns||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Individual agent account summary</h2><table><tr><th>Agent</th><th>Deliveries total</th><th>Payments total</th><th>Current outstanding</th><th>Delivery/payment count</th></tr>'+ecAgentTable(from,to)+'</table><h2>Supplier account statements</h2><table><tr><th>Supplier</th><th>Loading notices</th><th>Loading cost in period</th><th>Paid in period</th><th>Current outstanding</th></tr>'+loadRows+'</table><h2>Weekly totals</h2><table><tr><th>Deliveries</th><td>'+ecMoney(sumMoney(d,x=>x.totalAmount))+'</td></tr><tr><th>Payments</th><td>'+ecMoney(sumMoney(p,x=>x.amount))+'</td></tr><tr><th>Agent outstanding balances (all-time)</th><td>'+ecMoney(sumMoney(PAYING_MEMBERS,n=>getMemberBalance(n).outstanding))+'</td></tr></table><p class="muted">Weekly movement totals use the selected period. Outstanding balances shown are current all-time balances as of report generation. Quantities in different units are not combined into a meaningful single stock quantity. No agent profit distribution is calculated.</p>';
  ecReportHtml("Weekly Textile Business Report",body);
 }
 

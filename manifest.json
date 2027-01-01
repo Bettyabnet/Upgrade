@@ -1,7 +1,7 @@
 {
-  "name": "የጨርቅ አስተዳደር",
-  "short_name": "ጨርቅ",
-  "description": "የጨርቅ ስርጭት እና ክፍያ አስተዳደር ስርዓት",
+  "name": "Texa",
+  "short_name": "Texa",
+  "description": "Textile distribution and payment management",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -1549,7 +1549,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group">
       <label>አባል</label>
       <select id="edit-pay-member" class="form-input">
-        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
+        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
       </select>
     </div>
     <div class="form-group">
@@ -2066,6 +2066,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <script>
 // ============ DATA ============
 const MEMBERS = ["Betty","Ashenafi","Hulu","Gech","Marta","Boss"];
+const PAYING_MEMBERS = MEMBERS.filter(name => name !== "Boss");
 const COLORS  = { Betty:"#C2185B", Ashenafi:"#E65100", Hulu:"#1565C0", Gech:"#00796B", Marta:"#6A1B9A", Boss:"#8B5E34" };
 const STORAGE_KEY_DIST = "tt_dist_am";
 const STORAGE_KEY_PAYS = "tt_pays_am";
@@ -3188,7 +3189,9 @@ function renderMembers() {
     const pays = payments.filter(p => p.member === name);
     const pct = bal.totalDist > 0 ? Math.min(100, Math.max(0, bal.totalPaid / bal.totalDist * 100)) : 0;
     const recent = [...dists.map(d => ({...d,type:"dist"})), ...pays.map(p => ({...p,type:"pay"}))].sort((a,b) => Number(b.id)-Number(a.id)).slice(0,2);
-    const activity = recent.map(a => a.type === "dist"
+    const activity = recent.map(a => a.type === "dist" && a.member === "Boss"
+      ? '<div class="members-activity-row"><span class="members-activity-type">Owner use</span><span class="members-activity-date">' + escapeHTML(a.date || "") + '</span><span class="members-activity-detail">' + escapeHTML(a.item || "—") + '</span><strong class="members-activity-value">' + Number(a.totalQty||0).toLocaleString("en-US") + " " + escapeHTML(a.unit||"") + '</strong></div>'
+      : a.type === "dist"
       ? '<div class="members-activity-row"><span class="members-activity-type">Delivery</span><span class="members-activity-date">' + escapeHTML(a.date || "") + '</span><span class="members-activity-detail">' + escapeHTML(a.item || "—") + '</span><strong class="members-activity-value negative">-' + fmt(a.totalAmount) + '</strong></div>'
       : '<div class="members-activity-row"><span class="members-activity-type">Payment</span><span class="members-activity-date">' + escapeHTML(a.date || "") + '</span><span class="members-activity-detail">' + escapeHTML((a.company || "") + (a.method ? " · " + a.method : "")) + '</span><strong class="members-activity-value positive">+' + fmt(a.amount) + '</strong></div>'
     ).join("");
@@ -3783,7 +3786,7 @@ function renderEmployeeCenter(){
  document.getElementById("ec-confirmed").textContent=(ecRead(EC_CONFIRM_KEY,{})[day]||{})._count||"0 / 5";
  document.getElementById("ec-open-tasks").textContent=EC_TASKS.length-done.length;
  const conf=ecRead(EC_CONFIRM_KEY,{})[day]||{};
- document.getElementById("ec-confirmation-list").innerHTML=MEMBERS.map((name,i)=>{
+ document.getElementById("ec-confirmation-list").innerHTML=PAYING_MEMBERS.map((name,i)=>{
   const bal=getMemberBalance(name),row=conf[name]||{};
   const todayPaid=payments.filter(p=>p.member===name&&p.date===day).reduce((sum,p)=>sum+Number(p.amount||0),0);
   const beforeTodayCash=bal.outstanding+todayPaid;
@@ -3808,7 +3811,7 @@ function updateEmployeeBalancePreview(index){
 }
 function saveEmployeeConfirmations(){
  const date=document.getElementById("ec-date").value,all=ecRead(EC_CONFIRM_KEY,{}),entry={};
- MEMBERS.forEach((name,i)=>{
+ PAYING_MEMBERS.forEach((name,i)=>{
   const c=document.getElementById("ec-col-"+i)?.value;
   if(c!==""){
    const current=getMemberBalance(name);
@@ -3817,7 +3820,7 @@ function saveEmployeeConfirmations(){
    entry[name]={collected:Number(c),balance,confirmedAt:new Date().toISOString()};
   }
  });
- entry._count=MEMBERS.filter(n=>entry[n]&&entry[n].collected!==undefined).length+" / 5";
+ entry._count=PAYING_MEMBERS.filter(n=>entry[n]&&entry[n].collected!==undefined).length+" / "+PAYING_MEMBERS.length;
  all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent cash and balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent cash and calculated balances saved on this device.");
 }
 function addEmployeeLoading(){
@@ -3865,7 +3868,7 @@ function ecAgentTable(dateFrom,dateTo){
 }
 function printEmployeeDailyReport(){
  const date=document.getElementById("ec-report-date").value||getToday(),dr=ecDayRows(date),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===date),conf=ecRead(EC_CONFIRM_KEY,{})[date]||{};
- const deliveryRows=dr.d.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.totalQty||0).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecMoney(x.totalAmount)+'</td></tr>').join("");
+ const deliveryRows=dr.d.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.totalQty||0).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+(x.member==="Boss"?"Owner use — no price":ecMoney(x.price))+'</td><td>'+(x.member==="Boss"?"No payment":ecMoney(x.totalAmount))+'</td></tr>').join("");
  const paymentRows=dr.p.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.company)+'</td><td>'+ecEsc(x.method)+'</td><td>'+ecMoney(x.amount)+'</td><td>'+ecEsc(x.notes||"")+'</td></tr>').join("");
  const balanceRows=MEMBERS.map(n=>{const b=getMemberBalance(n),c=conf[n]||{};return '<tr><td>'+ecEsc(n)+'</td><td>'+ecMoney(b.outstanding)+'</td><td>'+(c.balance===undefined?"Not confirmed":ecMoney(c.balance))+'</td><td>'+(c.balance===undefined?"—":ecMoney(Number(c.balance)-b.outstanding))+'</td><td>'+(c.collected===null||c.collected===undefined?"—":ecMoney(c.collected))+'</td></tr>'}).join("");
  const loadRows=loads.map(x=>'<tr><td>'+ecEsc(x.supplier)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+x.qty+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecEsc(x.ref||"")+'</td></tr>').join("");

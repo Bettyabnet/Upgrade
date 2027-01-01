@@ -1668,6 +1668,18 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="advanced-muted">Live quantities from stock receipts, deliveries and recorded store returns.</p>
     <div id="boss-stock-kpis" class="employee-grid"></div>
     <div id="boss-stock-table"></div>
+    <div class="form-card-title" style="margin-top:18px">🚚 Receive Isuzu Truck Stock</div>
+    <p class="advanced-muted">Incoming materials are first added to the Boss Store and saved as separate supplier lots.</p>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Supplier *</label><select id="truck-supplier" class="form-input"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
+      <div class="form-group"><label>Material *</label><select id="truck-material" class="form-input"></select></div>
+      <div class="form-group"><label>Quantity *</label><input id="truck-qty" type="number" min="0.01" step="0.01" placeholder="Received quantity"></div>
+      <div class="form-group"><label>Unit *</label><select id="truck-unit" class="form-input"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
+      <div class="form-group"><label>Supplier cost (ETB / unit)</label><input id="truck-cost" type="number" min="0" step="0.01" placeholder="Optional; 0 if unknown"></div>
+      <div class="form-group"><label>Truck / delivery reference</label><input id="truck-ref" type="text" placeholder="Optional Isuzu trip reference"></div>
+      <div class="form-group"><label>Received date</label><input id="truck-date" type="date"></div>
+    </div>
+    <button class="btn-primary" onclick="addTruckReceipt()">＋ Receive into Boss Store</button>
     <div class="form-card-title" style="margin-top:18px">Add Boss's existing stock</div>
     <p class="advanced-muted">Use this for items already in Boss Store but not yet saved in the fabric list. The app will create the item and record its opening quantity.</p>
     <div class="form-grid-2">
@@ -1743,14 +1755,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
     <div class="form-group">
       <label>የጨርቅ ምንጭ / ኩባንያ *</label>
-      <select id="f-source" class="form-input">
-        <option value="Boss Store">Boss Store (የቦስ መደብር)</option>
-        <option value="Freestyle">Freestyle</option>
-        <option value="Orient">Orient</option>
-        <option value="Hibo">Hibo</option>
-        <option value="Hanlin">Hanlin</option>
-      </select>
-      <div class="hint">Boss Store ከተመረጠ የመደብሩ ክምችት በራስ-ሰር ይቀነሳል።</div>
+      <select id="f-source" class="form-input"><option value="Boss Store">Boss Store (Central Warehouse)</option></select>
+      <div class="hint">All distributions are issued from the central warehouse. Supplier origin is tracked automatically by stock lot.</div>
     </div>
   </div>
 
@@ -2748,13 +2754,13 @@ function addDistribution() {
   const itemName = mat.name;
   const totalQty = rolls * perRoll;
   const deliveryUnit=canonicalStockUnit(selectedUnit);
-  let linkedStockMove = null;
-  if (source === "Boss Store") {
-    const available = getStockFor(materialId, deliveryUnit);
-    if (!available.tracked) { showToast("No opening stock found for " + itemName + " (" + deliveryUnit + "). Open Materials → Add Boss’s existing stock and enter its current quantity using the same unit."); return; }
-    if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + deliveryUnit); return; }
-    linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:deliveryUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
-  }
+  const available = getStockFor(materialId, deliveryUnit);
+  if (!available.tracked) { showToast("No Boss Store stock found for " + itemName + " (" + deliveryUnit + "). Record a truck receipt or opening stock first."); return; }
+  if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + deliveryUnit); return; }
+  const allocation=getAvailableStockLots(materialId,deliveryUnit);
+  let leftToAllocate=totalQty; const linkedStockMoves=[];
+  for(const lot of allocation){if(leftToAllocate<=0.000001)break;const take=Math.min(leftToAllocate,lot.remaining);linkedStockMoves.push({id:Date.now()+Math.floor(Math.random()*100000),lotId:lot.lotId,materialId:Number(materialId),item:itemName,type:"out",unit:deliveryUnit,qty:take,unitCost:lot.unitCost,date:document.getElementById("f-date").value||getToday(),supplier:lot.supplier,notes:"Boss Store delivery to "+member});leftToAllocate-=take;}
+  if(leftToAllocate>0.000001){showToast("Could not allocate the full quantity to supplier lots. Check opening stock before distributing.");return;}
   const totalAmount = isBoss ? 0 : moneyNumber(totalQty * price);
   const distributionId=Date.now();
   const record = {
@@ -2767,7 +2773,7 @@ function addDistribution() {
     notes:  document.getElementById("f-notes").value.trim()
   };
   if (!isBoss) record.price = price;
-  if (linkedStockMove) { stockMoves.unshift(linkedStockMove); record.stockMoveId=linkedStockMove.id; saveAdvancedData(); }
+  if (linkedStockMoves.length) { linkedStockMoves.forEach(m=>stockMoves.unshift(m)); record.stockMoveIds=linkedStockMoves.map(m=>m.id); record.supplierLots=linkedStockMoves.map(m=>({supplier:m.supplier,qty:m.qty,unitCost:m.unitCost})); saveAdvancedData(); }
   distributions.unshift(record);
   save();
   auditEvent(isBoss ? "Owner material recorded" : "Distribution added",itemName+" · "+totalQty+" "+selectedUnit+" · Source: "+source+(isBoss ? " · Owner use (no charge)" : " · "+fmtFull(totalAmount)));
@@ -3340,6 +3346,35 @@ function renderStock(){
   const recent=stockMoves.slice(0,15);
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
 }
+
+function addTruckReceipt(){
+ const materialId=document.getElementById("truck-material").value,mat=materials.find(m=>String(m.id)===String(materialId));
+ const supplier=document.getElementById("truck-supplier").value,unit=canonicalStockUnit(document.getElementById("truck-unit").value);
+ const qty=Number(document.getElementById("truck-qty").value),unitCost=Number(document.getElementById("truck-cost").value||0);
+ const date=document.getElementById("truck-date").value||getToday(),truckRef=document.getElementById("truck-ref").value.trim();
+ if(!mat||!supplier||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unitCost)||unitCost<0){showToast("Choose a material and supplier, then enter a valid quantity and cost.");return;}
+ const lotId="LOT-"+Date.now()+"-"+Math.floor(Math.random()*10000);
+ stockMoves.unshift({id:Date.now(),lotId,materialId:Number(materialId),item:mat.name,type:"in",unit,qty,unitCost,date,supplier,truckRef,notes:"Isuzu truck receipt · "+supplier});
+ saveAdvancedData();auditEvent("Truck stock received",mat.name+" · "+qty+" "+unit+" · "+supplier+(truckRef?" · "+truckRef:""));
+ ["truck-qty","truck-cost","truck-ref"].forEach(id=>document.getElementById(id).value="");
+ renderBossStockDashboard();renderStock();showToast("Stock received into Boss Store and saved under "+supplier+".");
+}
+function populateTruckMaterialSelect(){
+ const el=document.getElementById("truck-material");if(!el)return;
+ const old=el.value;el.innerHTML='<option value="">Select material</option>'+materials.map(m=>'<option value="'+String(m.id)+'">'+escapeHTML(m.name)+'</option>').join("");
+ if(old&&materials.some(m=>String(m.id)===old))el.value=old;
+}
+function getAvailableStockLots(materialId,unit){
+ const wanted=canonicalStockUnit(unit),incoming=stockMoves.filter(m=>m.type==="in"&&String(m.materialId)===String(materialId)&&canonicalStockUnit(m.unit)===wanted&&!m.isReversal);
+ const lots=incoming.map(m=>({lotId:m.lotId||("LEGACY-"+m.id),supplier:m.supplier||"Legacy / unknown supplier",unitCost:Number(m.unitCost||0),date:m.date||"",remaining:Number(m.qty||0)}));
+ const byId=Object.fromEntries(lots.map(l=>[l.lotId,l]));
+ const outs=stockMoves.filter(m=>m.type==="out"&&String(m.materialId)===String(materialId)&&canonicalStockUnit(m.unit)===wanted&&!m.isReversal);
+ outs.forEach(o=>{if(o.lotId&&byId[o.lotId])byId[o.lotId].remaining-=Number(o.qty||0);});
+ let legacyOut=outs.filter(o=>!o.lotId).reduce((n,o)=>n+Number(o.qty||0),0);
+ for(const lot of lots){if(lot.lotId.startsWith("LEGACY-")&&legacyOut>0){const used=Math.min(lot.remaining,legacyOut);lot.remaining-=used;legacyOut-=used;}}
+ return lots.filter(l=>l.remaining>0.000001).sort((a,b)=>String(a.date).localeCompare(String(b.date)));
+}
+
 function addBossOpeningStock(){
  const name=document.getElementById("boss-opening-name").value.trim();
  const qty=Number(document.getElementById("boss-opening-qty").value);
@@ -3357,6 +3392,7 @@ function addBossOpeningStock(){
  showToast("Boss Store opening stock saved. You can now deliver this item to an agent.");
 }
 function renderBossStockDashboard(){
+ populateTruckMaterialSelect();
  const kpis=document.getElementById("boss-stock-kpis"),table=document.getElementById("boss-stock-table"),recent=document.getElementById("boss-stock-recent");
  if(!kpis||!table||!recent)return;
  const received=stockMoves.filter(m=>m.type==="in"&&!m.isReturn&&!m.isReversal&&!String(m.notes||"").startsWith("Reversal of deleted distribution"));

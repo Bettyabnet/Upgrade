@@ -1524,7 +1524,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         <input type="number" id="edit-dist-per-roll" class="form-input" step="0.01">
       </div>
     </div>
-    <div class="form-group">
+    <div class="form-group" id="edit-distribution-price-group">
       <label>ዋጋ/ክፍል (ብር)</label>
       <input type="number" id="edit-dist-price" class="form-input" step="0.01">
     </div>
@@ -2123,8 +2123,11 @@ function loadData() {
   payments = readStoredArray(STORAGE_KEY_PAYS, "payments");
   const memberAliases = {Hulager:"Hulu",Gecho:"Gech",Ashay:"Ashenafi"};
   let memberNamesMigrated = false;
+  let bossRecordsMigrated = false;
   [distributions,payments].forEach(rows => rows.forEach(row => { if(memberAliases[row.member]) { row.member=memberAliases[row.member]; memberNamesMigrated=true; } }));
+  distributions.forEach(row => { if(row.member === "Boss") { if(Object.prototype.hasOwnProperty.call(row,"price")) { delete row.price; bossRecordsMigrated=true; } if(Number(row.totalAmount||0)!==0) { row.totalAmount=0; bossRecordsMigrated=true; } } });
   if(memberNamesMigrated){localStorage.setItem(STORAGE_KEY_DIST,JSON.stringify(distributions));localStorage.setItem(STORAGE_KEY_PAYS,JSON.stringify(payments));}
+  if(bossRecordsMigrated) localStorage.setItem(STORAGE_KEY_DIST,JSON.stringify(distributions));
   materials = readStoredArray(STORAGE_KEY_MATS, "fabric");
   incoming = readStoredArray(STORAGE_KEY_INC, "incoming");
   stockMoves = readStoredArray(STORAGE_KEY_STOCK, "stock");
@@ -2769,7 +2772,9 @@ function startEditDist(id) {
   document.getElementById("edit-dist-unit").value = dist.unit || "ሜትር";
   document.getElementById("edit-dist-rolls").value = dist.rolls;
   document.getElementById("edit-dist-per-roll").value = dist.perRoll;
-  document.getElementById("edit-dist-price").value = dist.price;
+  document.getElementById("edit-dist-price").value = dist.member === "Boss" ? "" : (dist.price || "");
+  const editPriceGroup = document.getElementById("edit-distribution-price-group");
+  if (editPriceGroup) editPriceGroup.style.display = dist.member === "Boss" ? "none" : "";
   document.getElementById("edit-dist-notes").value = dist.notes;
   
   document.getElementById("edit-dist-modal").classList.add("active");

@@ -1668,18 +1668,28 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="advanced-muted">Live quantities from stock receipts, deliveries and recorded store returns.</p>
     <div id="boss-stock-kpis" class="employee-grid"></div>
     <div id="boss-stock-table"></div>
-    <div class="form-card-title" style="margin-top:18px">🚚 Receive Isuzu Truck Stock</div>
-    <p class="advanced-muted">Incoming materials are first added to the Boss Store and saved as separate supplier lots.</p>
+    <div class="form-card-title" style="margin-top:18px">🚚 Receive & allocate Isuzu truck load</div>
+    <p class="advanced-muted">Enter the full quantity from one supplier. Record each agent's direct quantity and delivery price. Texa sends the remaining quantity to Boss Store automatically.</p>
     <div class="form-grid-2">
       <div class="form-group"><label>Supplier *</label><select id="truck-supplier" class="form-input"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
       <div class="form-group"><label>Material *</label><select id="truck-material" class="form-input"></select></div>
-      <div class="form-group"><label>Quantity *</label><input id="truck-qty" type="number" min="0.01" step="0.01" placeholder="Received quantity"></div>
+      <div class="form-group"><label>Total quantity from truck *</label><input id="truck-qty" oninput="updateTruckRemainder()" type="number" min="0.01" step="0.01" placeholder="Full received quantity"></div>
       <div class="form-group"><label>Unit *</label><select id="truck-unit" class="form-input"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
-      <div class="form-group"><label>Supplier cost (ETB / unit)</label><input id="truck-cost" type="number" min="0" step="0.01" placeholder="Optional; 0 if unknown"></div>
+      <div class="form-group"><label>Supplier cost (ETB / unit)</label><input id="truck-cost" type="number" min="0" step="0.01" placeholder="0 if unknown"></div>
       <div class="form-group"><label>Truck / delivery reference</label><input id="truck-ref" type="text" placeholder="Optional Isuzu trip reference"></div>
       <div class="form-group"><label>Received date</label><input id="truck-date" type="date"></div>
     </div>
-    <button class="btn-primary" onclick="addTruckReceipt()">＋ Receive into Boss Store</button>
+    <div class="form-card-title" style="margin-top:12px">Direct quantities taken by agents</div>
+    <p class="advanced-muted">Enter 0 for agents who did not take this material. Each agent can have a different delivery price.</p>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Betty · quantity</label><input id="truck-q-Betty" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Betty · price / unit (ETB)</label><input id="truck-p-Betty" type="number" min="0" step="0.01" placeholder="Price"></div>
+      <div class="form-group"><label>Ashenafi · quantity</label><input id="truck-q-Ashenafi" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Ashenafi · price / unit (ETB)</label><input id="truck-p-Ashenafi" type="number" min="0" step="0.01" placeholder="Price"></div>
+      <div class="form-group"><label>Hulu · quantity</label><input id="truck-q-Hulu" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Hulu · price / unit (ETB)</label><input id="truck-p-Hulu" type="number" min="0" step="0.01" placeholder="Price"></div>
+      <div class="form-group"><label>Gech · quantity</label><input id="truck-q-Gech" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Gech · price / unit (ETB)</label><input id="truck-p-Gech" type="number" min="0" step="0.01" placeholder="Price"></div>
+      <div class="form-group"><label>Marta · quantity</label><input id="truck-q-Marta" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Marta · price / unit (ETB)</label><input id="truck-p-Marta" type="number" min="0" step="0.01" placeholder="Price"></div>
+    </div>
+    <div class="balance-box"><div class="balance-row"><span>Quantity going to Boss Store</span><strong id="truck-remainder">Enter total and agent quantities</strong></div></div>
+    <button class="btn-primary" onclick="addTruckReceipt()">＋ Save truck load & allocations</button>
     <div class="form-card-title" style="margin-top:18px">Add Boss's existing stock</div>
     <p class="advanced-muted">Use this for items already in Boss Store but not yet saved in the fabric list. The app will create the item and record its opening quantity.</p>
     <div class="form-grid-2">
@@ -1755,8 +1765,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
     <div class="form-group">
       <label>የጨርቅ ምንጭ / ኩባንያ *</label>
-      <select id="f-source" class="form-input"><option value="Boss Store">Boss Store (Central Warehouse)</option></select>
-      <div class="hint">All distributions are issued from the central warehouse. Supplier origin is tracked automatically by stock lot.</div>
+      <select id="f-source" class="form-input"><option value="Boss Store">Boss Store (Central Warehouse)</option><option value="Freestyle">Freestyle (Direct from company)</option><option value="Orient">Orient (Direct from company)</option><option value="Hibo">Hibo (Direct from company)</option><option value="Hanlin">Hanlin (Direct from company)</option></select>
+      <div class="hint">Choose Boss Store for warehouse stock, or a supplier for material delivered directly from the Isuzu.</div>
     </div>
   </div>
 
@@ -2739,54 +2749,24 @@ function updatePayBalance() {
 
 // ============ ADD RECORDS ============
 function addDistribution() {
-  const materialId = document.getElementById("f-item").value;
-  const rolls   = parseFloat(document.getElementById("f-rolls").value);
-  const perRoll = parseFloat(document.getElementById("f-per-roll").value);
-  const member = document.getElementById("f-member").value;
-  const isBoss = member === "Boss";
-  const price = isBoss ? null : parseFloat(document.getElementById("f-price").value);
-  const source = document.getElementById("f-source").value;
-  
-  if (!materialId||!rolls||!perRoll||(!isBoss && (!price || price <= 0))||!source) { showToast("⚠️ ሁሉንም አስፈላጊ መረጃዎች ይሙሉ"); return; }
-  
-  const mat = materials.find(m => m.id == materialId);
-  if (!mat) { showToast("Select a valid material"); return; }
-  const itemName = mat.name;
-  const totalQty = rolls * perRoll;
-  const deliveryUnit=canonicalStockUnit(selectedUnit);
-  const available = getStockFor(materialId, deliveryUnit);
-  if (!available.tracked) { showToast("No Boss Store stock found for " + itemName + " (" + deliveryUnit + "). Record a truck receipt or opening stock first."); return; }
-  if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + deliveryUnit); return; }
-  const allocation=getAvailableStockLots(materialId,deliveryUnit);
-  let leftToAllocate=totalQty; const linkedStockMoves=[];
-  for(const lot of allocation){if(leftToAllocate<=0.000001)break;const take=Math.min(leftToAllocate,lot.remaining);linkedStockMoves.push({id:Date.now()+Math.floor(Math.random()*100000),lotId:lot.lotId,materialId:Number(materialId),item:itemName,type:"out",unit:deliveryUnit,qty:take,unitCost:lot.unitCost,date:document.getElementById("f-date").value||getToday(),supplier:lot.supplier,notes:"Boss Store delivery to "+member});leftToAllocate-=take;}
-  if(leftToAllocate>0.000001){showToast("Could not allocate the full quantity to supplier lots. Check opening stock before distributing.");return;}
-  const totalAmount = isBoss ? 0 : moneyNumber(totalQty * price);
-  const distributionId=Date.now();
-  const record = {
-    id: distributionId,
-    date:   document.getElementById("f-date").value,
-    member,
-    item: itemName, materialId:Number(materialId), rolls, perRoll, totalQty, totalAmount,
-    unit: deliveryUnit, source,
-    unitCost: 0,
-    notes:  document.getElementById("f-notes").value.trim()
-  };
-  if (!isBoss) record.price = price;
-  if (linkedStockMoves.length) { linkedStockMoves.forEach(m=>stockMoves.unshift(m)); record.stockMoveIds=linkedStockMoves.map(m=>m.id); record.supplierLots=linkedStockMoves.map(m=>({supplier:m.supplier,qty:m.qty,unitCost:m.unitCost})); saveAdvancedData(); }
-  distributions.unshift(record);
-  save();
-  auditEvent(isBoss ? "Owner material recorded" : "Distribution added",itemName+" · "+totalQty+" "+selectedUnit+" · Source: "+source+(isBoss ? " · Owner use (no charge)" : " · "+fmtFull(totalAmount)));
-  document.getElementById("f-item").value     = "";
-  document.getElementById("f-source").value   = "Boss Store";
-  document.getElementById("f-rolls").value    = "";
-  document.getElementById("f-per-roll").value = "";
-  document.getElementById("f-price").value    = "";
-  document.getElementById("f-notes").value    = "";
-  document.getElementById("calc-box").style.display = "none";
-  showToast((source === "Boss Store" ? "✅ Boss Store stock reduced. " : "✅ Source: "+source+". ") + (isBoss ? "Boss owner-use recorded — no price/payment." : "Delivery recorded — "+fmtFull(totalAmount)));
+ const materialId=document.getElementById("f-item").value,rolls=Number(document.getElementById("f-rolls").value),perRoll=Number(document.getElementById("f-per-roll").value),member=document.getElementById("f-member").value,isBoss=member==="Boss",price=isBoss?null:Number(document.getElementById("f-price").value),source=document.getElementById("f-source").value;
+ if(!materialId||!Number.isFinite(rolls)||rolls<=0||!Number.isFinite(perRoll)||perRoll<=0||(!isBoss&&(!Number.isFinite(price)||price<=0))||!source){showToast("Fill in all required fields");return;}
+ const mat=materials.find(m=>String(m.id)===String(materialId));if(!mat){showToast("Select a valid material");return;}
+ const totalQty=rolls*perRoll,unit=canonicalStockUnit(selectedUnit),date=document.getElementById("f-date").value||getToday();let linkedStockMoves=[];
+ if(source==="Boss Store"){
+  const available=getStockFor(materialId,unit);
+  if(!available.tracked||totalQty>available.qty+0.000001){showToast(!available.tracked?"Stock is not set up for this material and unit in Boss Store.":"Not enough Boss Store stock. Available: "+available.qty.toLocaleString("en-US",{maximumFractionDigits:2})+" "+unit);return;}
+  let remaining=totalQty;
+  for(const lot of getAvailableStockLots(materialId,unit)){if(remaining<=0.000001)break;const take=Math.min(remaining,lot.remaining);linkedStockMoves.push({id:Date.now()+Math.floor(Math.random()*100000),lotId:lot.lotId,materialId:Number(materialId),item:mat.name,type:"out",unit,qty:take,unitCost:lot.unitCost,date,supplier:lot.supplier,notes:"Boss Store delivery to "+member});remaining-=take;}
+  if(remaining>0.000001){showToast("Could not match full quantity to Boss Store stock lots.");return;}
+ }
+ const totalAmount=isBoss?0:moneyNumber(totalQty*price),record={id:Date.now(),date,member,item:mat.name,materialId:Number(materialId),rolls,perRoll,totalQty,totalAmount,unit,source,unitCost:0,notes:document.getElementById("f-notes").value.trim()};
+ if(!isBoss)record.price=price;
+ if(linkedStockMoves.length){linkedStockMoves.forEach(m=>stockMoves.unshift(m));record.stockMoveIds=linkedStockMoves.map(m=>m.id);record.supplierLots=linkedStockMoves.map(m=>({supplier:m.supplier,qty:m.qty,unitCost:m.unitCost}));saveAdvancedData();}
+ distributions.unshift(record);save();auditEvent(isBoss?"Owner material recorded":"Distribution added",mat.name+" · "+totalQty+" "+unit+" · Source: "+source);
+ ["f-item","f-rolls","f-per-roll","f-price","f-notes"].forEach(id=>document.getElementById(id).value="");document.getElementById("f-source").value="Boss Store";document.getElementById("calc-box").style.display="none";
+ showToast(source==="Boss Store"?"Boss Store stock reduced and delivery saved.":"Direct supplier-to-agent delivery saved; Boss Store stock unchanged.");
 }
-
 function addPayment() {
   if (document.getElementById("p-member").value === "Boss") { showToast("Boss is an owner account. Payments are not recorded."); return; }
   const amount = moneyNumber(document.getElementById("p-amount").value);
@@ -3347,17 +3327,23 @@ function renderStock(){
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
 }
 
+function updateTruckRemainder(){
+ const total=Number(document.getElementById("truck-qty")?.value||0),agents=["Betty","Ashenafi","Hulu","Gech","Marta"];
+ const allocated=agents.reduce((n,a)=>n+Number(document.getElementById("truck-q-"+a)?.value||0),0),el=document.getElementById("truck-remainder");
+ if(el)el.textContent=total>0?(total-allocated>=-0.000001?Math.max(0,total-allocated).toLocaleString("en-US",{maximumFractionDigits:2}):"Agent quantities exceed truck total"):"Enter total and agent quantities";
+}
 function addTruckReceipt(){
- const materialId=document.getElementById("truck-material").value,mat=materials.find(m=>String(m.id)===String(materialId));
- const supplier=document.getElementById("truck-supplier").value,unit=canonicalStockUnit(document.getElementById("truck-unit").value);
- const qty=Number(document.getElementById("truck-qty").value),unitCost=Number(document.getElementById("truck-cost").value||0);
- const date=document.getElementById("truck-date").value||getToday(),truckRef=document.getElementById("truck-ref").value.trim();
- if(!mat||!supplier||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unitCost)||unitCost<0){showToast("Choose a material and supplier, then enter a valid quantity and cost.");return;}
- const lotId="LOT-"+Date.now()+"-"+Math.floor(Math.random()*10000);
- stockMoves.unshift({id:Date.now(),lotId,materialId:Number(materialId),item:mat.name,type:"in",unit,qty,unitCost,date,supplier,truckRef,notes:"Isuzu truck receipt · "+supplier});
- saveAdvancedData();auditEvent("Truck stock received",mat.name+" · "+qty+" "+unit+" · "+supplier+(truckRef?" · "+truckRef:""));
- ["truck-qty","truck-cost","truck-ref"].forEach(id=>document.getElementById(id).value="");
- renderBossStockDashboard();renderStock();showToast("Stock received into Boss Store and saved under "+supplier+".");
+ const materialId=document.getElementById("truck-material").value,mat=materials.find(m=>String(m.id)===String(materialId)),supplier=document.getElementById("truck-supplier").value,unit=canonicalStockUnit(document.getElementById("truck-unit").value),qty=Number(document.getElementById("truck-qty").value),unitCost=Number(document.getElementById("truck-cost").value||0),date=document.getElementById("truck-date").value||getToday(),truckRef=document.getElementById("truck-ref").value.trim(),agents=["Betty","Ashenafi","Hulu","Gech","Marta"];
+ const allocations=agents.map(member=>({member,qty:Number(document.getElementById("truck-q-"+member).value||0),price:Number(document.getElementById("truck-p-"+member).value||0)})).filter(x=>x.qty>0),allocated=allocations.reduce((n,x)=>n+x.qty,0),remainder=qty-allocated;
+ if(!mat||!supplier||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unitCost)||unitCost<0){showToast("Choose supplier and material, then enter valid truck quantity and supplier cost.");return;}
+ if(remainder < -0.000001){showToast("Agent quantities exceed the truck total.");return;}
+ if(allocations.some(x=>!Number.isFinite(x.price)||x.price<=0)){showToast("Enter a valid delivery price for each agent receiving material.");return;}
+ const batchId="TRUCK-"+Date.now()+"-"+Math.floor(Math.random()*10000);
+ allocations.forEach((a,i)=>distributions.unshift({id:Date.now()+i+1,date,member:a.member,item:mat.name,materialId:Number(materialId),rolls:1,perRoll:a.qty,totalQty:a.qty,totalAmount:moneyNumber(a.qty*a.price),unit,source:supplier,unitCost,price:a.price,truckRef,batchId,notes:"Direct from Isuzu · "+supplier+(truckRef?" · "+truckRef:"")}));
+ if(remainder>0.000001){const lotId="LOT-"+Date.now()+"-"+Math.floor(Math.random()*10000);stockMoves.unshift({id:Date.now()+100,lotId,materialId:Number(materialId),item:mat.name,type:"in",unit,qty:remainder,unitCost,date,supplier,truckRef,batchId,notes:"Isuzu load remainder stored in Boss Store · "+supplier});}
+ save();saveAdvancedData();auditEvent("Isuzu load allocated",mat.name+" · "+qty+" "+unit+" · Agents: "+allocated+" · Boss Store: "+Math.max(0,remainder));
+ ["truck-qty","truck-cost","truck-ref",...agents.flatMap(a=>["truck-q-"+a,"truck-p-"+a])].forEach(id=>document.getElementById(id).value="");
+ renderBossStockDashboard();renderStock();renderDistRecords();showToast("Truck load saved. Direct agent deliveries: "+allocated+" "+unit+"; Boss Store remainder: "+Math.max(0,remainder)+" "+unit+".");
 }
 function populateTruckMaterialSelect(){
  const el=document.getElementById("truck-material");if(!el)return;

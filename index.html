@@ -1761,7 +1761,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="chip-row" id="unit-chips">
         <div class="chip selected" onclick="selectUnit('ሜትር',this)">ሜትር</div>
         <div class="chip" onclick="selectUnit('ኪግ',this)">ኪግ</div>
-        <div class="chip" onclick="selectUnit('ፋርዳ',this)">ፉርዳ</div>
+        <div class="chip" onclick="selectUnit('Other',this)">Other</div>
       </div>
     </div>
 
@@ -2437,19 +2437,19 @@ function selectUnit(val, el) {
 
 function updateUnitLabels() {
   const unitDisplay = selectedUnit;
-  const unitLabel = selectedUnit === "ሜትር" ? "ሜትር" : selectedUnit === "ኪግ" ? "ኪግ" : "ቀንድ";
+  const unitLabel = selectedUnit === "ሜትር" ? "ሜትር" : selectedUnit === "ኪግ" ? "ኪግ" : "Other";
   
   document.getElementById("unit-display").textContent = unitLabel;
   document.getElementById("calc-unit-display").textContent = unitLabel;
   
   const hintText = selectedUnit === "ሜትር" ? "በአንድ ቀጣሪ ያለ ሜትር" : 
                    selectedUnit === "ኪግ" ? "በአንድ ቀጣሪ ያለ ኪግ" : 
-                   "በአንድ ቀጣሪ ያለ ቀንድ";
+                   "Quantity in Other units";
   document.getElementById("hint-per-unit").textContent = hintText;
   
   const labelPerUnit = selectedUnit === "ሜትር" ? "በሮል (m)" : 
                        selectedUnit === "ኪግ" ? "በሮል (ኪግ)" : 
-                       "በሮል (ቀንድ)";
+                       "Per roll (Other)";
   document.getElementById("label-per-unit").textContent = labelPerUnit;
 }
 
@@ -2747,12 +2747,13 @@ function addDistribution() {
   if (!mat) { showToast("Select a valid material"); return; }
   const itemName = mat.name;
   const totalQty = rolls * perRoll;
+  const deliveryUnit=canonicalStockUnit(selectedUnit);
   let linkedStockMove = null;
   if (source === "Boss Store") {
-    const available = getStockFor(materialId, selectedUnit);
+    const available = getStockFor(materialId, deliveryUnit);
     if (!available.tracked) { showToast("Boss Store stock is not set up for this material and unit. Record an opening Stock In first."); return; }
-    if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + selectedUnit); return; }
-    linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:selectedUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
+    if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + deliveryUnit); return; }
+    linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:deliveryUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
   }
   const totalAmount = isBoss ? 0 : moneyNumber(totalQty * price);
   const distributionId=Date.now();
@@ -2761,7 +2762,7 @@ function addDistribution() {
     date:   document.getElementById("f-date").value,
     member,
     item: itemName, materialId:Number(materialId), rolls, perRoll, totalQty, totalAmount,
-    unit: selectedUnit, source,
+    unit: deliveryUnit, source,
     unitCost: 0,
     notes:  document.getElementById("f-notes").value.trim()
   };
@@ -3268,8 +3269,16 @@ function auditEvent(action, detail) {
   if (auditHistory.length>1000) auditHistory=auditHistory.slice(0,1000);
   try { localStorage.setItem(STORAGE_KEY_AUDIT,JSON.stringify(auditHistory)); } catch(e) {}
 }
+function canonicalStockUnit(unit){
+  const u=String(unit||"").trim().toLowerCase();
+  if(["ሜትር","meter","meters","metre","metres","m"].includes(u))return "ሜትር";
+  if(["ኪግ","kg","kgs","kilogram","kilograms"].includes(u))return "ኪግ";
+  if(["other","ፋርዳ","ፉርዳ","ቀንድ"].includes(u))return "Other";
+  return String(unit||"").trim();
+}
 function getStockFor(materialId, unit) {
-  const moves=stockMoves.filter(m=>String(m.materialId)===String(materialId)&&(!unit||m.unit===unit)&&(m.type==="in"||m.type==="out")&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0);
+  const wanted=unit?canonicalStockUnit(unit):"";
+  const moves=stockMoves.filter(m=>String(m.materialId)===String(materialId)&&(!wanted||canonicalStockUnit(m.unit)===wanted)&&(m.type==="in"||m.type==="out")&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0);
   const qty=moves.reduce((sum,m)=>sum+(m.type==="in"?Number(m.qty):m.type==="out"?-Number(m.qty):0),0);
   const ins=moves.filter(m=>m.type==="in"&&Number(m.unitCost)>0);
   const costQty=ins.reduce((sum,m)=>sum+Number(m.qty),0);
@@ -3288,7 +3297,7 @@ function recordStockMovement(){
   const materialId=document.getElementById("stock-material").value;
   const mat=materials.find(m=>String(m.id)===String(materialId));
   const type=document.getElementById("stock-type").value;
-  const unit=document.getElementById("stock-unit").value;
+  const unit=canonicalStockUnit(document.getElementById("stock-unit").value);
   const qty=Number(document.getElementById("stock-qty").value);
   const unitCost=Number(document.getElementById("stock-cost").value||0);
   const date=document.getElementById("stock-date").value||getToday();
@@ -3327,7 +3336,7 @@ function renderStock(){
 function addBossOpeningStock(){
  const name=document.getElementById("boss-opening-name").value.trim();
  const qty=Number(document.getElementById("boss-opening-qty").value);
- const unit=document.getElementById("boss-opening-unit").value;
+ const unit=canonicalStockUnit(document.getElementById("boss-opening-unit").value);
  const priceRaw=document.getElementById("boss-opening-price").value.trim();
  const price=priceRaw===""?0:Number(priceRaw);
  if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){showToast("Enter a material name, a quantity greater than zero, and a valid optional price.");return;}
@@ -3616,7 +3625,7 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "ማህደር":"Backup","ስርጭቶች":"Distributions","ክፍያዎች":"Payments","የአባላት ቀሪ ሂሳብ":"Member Balances",
   "የቅርብ ጊዜ እንቅስቃሴ":"Recent Activity","አዲስ ስርጭት መዝገብ":"Record New Distribution","መሠረታዊ መረጃ":"Basic Information",
   "ቀን *":"Date *","አባል *":"Member *","የጨርቅ ዓይነት *":"Fabric Type *","— ጨርቅ ይምረጡ —":"— Select fabric —",
-  "ክፍል ና መጠን":"Unit & Quantity","ክፍል *":"Unit *","ሜትር":"Meter","ኪግ":"Kg","ፋርዳ":"Furda",
+  "ክፍል ና መጠን":"Unit & Quantity","ክፍል *":"Unit *","ሜትር":"Meter","ኪግ":"Kg","ፋርዳ":"Other","ፉርዳ":"Other","ቀንድ":"Other",
   "የክፍሎች ብዛት *":"Number of rolls *","የተቀበሉት ክፍሎች":"Number of units received","በክፍል *":"Per roll *",
   "ዋጋ / ":"Price / ","(ብር) *":"(ETB) *","🧮 ስሌት":"🧮 Calculation","ጠቅላላ መጠን":"Total Quantity","ጠቅላላ ዋጋ":"Total Price",
   "ማስታወሻ (አስፈላጊ ከሆነ)":"Notes (optional)","ተጨማሪ ማስታወሳ...":"Additional notes...","📦 ስርጭት መዝግብ":"📦 Save Distribution",

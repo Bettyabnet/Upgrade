@@ -2412,6 +2412,7 @@ function exportBackup() {
   const matRows = materials.map(m=>`<tr><td>${esc(m.name)}</td><td>${money(m.price)}</td></tr>`);
   const incRows = incoming.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name||x.item||"")}</td><td>${esc(x.qty||x.quantity||"")}</td><td>${esc(x.unit||"")}</td><td>${money(x.totalCost||x.cost||0)}</td></tr>`);
   const stockRows = stockMoves.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.item)}</td><td>${esc(x.type)}</td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${money(x.unitCost)}</td><td>${esc(x.notes)}</td></tr>`);
+  const storeReturnExportRows = storeReturnRows().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.agent)}</td><td>${esc(x.item)}</td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${esc(x.manager)}</td><td>${esc(x.condition)}</td><td>${esc(x.reference||"")}</td></tr>`);
   const auditRows = auditHistory.slice(0,500).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`);
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Boss Management PDF Backup</title><style>
   @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172033;margin:0}h1{font-size:22px;margin:0 0 5px;color:#142b50}h2{font-size:15px;margin:22px 0 7px;color:#142b50;border-bottom:2px solid #d7b779;padding-bottom:5px}.meta{color:#667085;margin-bottom:14px}.stats{display:flex;gap:12px;margin:12px 0}.stat{border:1px solid #d8dee9;border-radius:7px;padding:9px 13px;min-width:150px}.stat b{display:block;font-size:15px;margin-top:4px}table{width:100%;border-collapse:collapse;margin:6px 0 16px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #d8dee9;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eef2f7;color:#172b4d;font-weight:700}tfoot th{background:#f8f3e8}.empty{color:#667085;text-align:center;padding:12px}.note{font-size:9px;color:#667085;margin-top:20px}@media print{button{display:none}}</style></head><body>
@@ -2422,9 +2423,10 @@ function exportBackup() {
   <h2>Fabric list (${materials.length})</h2>${table(["Fabric","Price"],matRows,"No fabrics saved","")}
   <h2>Incoming fabric records (${incoming.length})</h2>${table(["Date","Fabric","Quantity","Unit","Cost"],incRows,"No incoming records","")}
   <h2>Stock movements (${stockMoves.length})</h2>${table(["Date","Fabric","Movement","Quantity","Unit cost","Notes"],stockRows,"No stock movements","")}
+  <h2>Store returns (${storeReturnExportRows.length})</h2>${table(["Date","Agent","Material","Quantity","Received by","Condition","Reference"],storeReturnExportRows,"No store returns","")}
   <h2>Change history (latest 500 of ${auditHistory.length})</h2>${table(["Date","Action","Details"],auditRows,"No history records","")}
   <p class="note">This PDF contains a private restore record for this app. Use Import PDF to restore it.</p>
-  <div style="font-size:1px;line-height:1px;color:#ffffff;overflow-wrap:anywhere">BOSS_RESTORE_V1:${btoa(unescape(encodeURIComponent(JSON.stringify({distributions,payments,materials,incoming,stockMoves,auditHistory,exportDate:stamp.toISOString()}))))}</div>
+  <div style="font-size:1px;line-height:1px;color:#ffffff;overflow-wrap:anywhere">BOSS_RESTORE_V1:${btoa(unescape(encodeURIComponent(JSON.stringify({distributions,payments,materials,incoming,stockMoves,auditHistory,storeReturns:storeReturnRows(),exportDate:stamp.toISOString()}))))}</div>
   <script>window.onload=()=>setTimeout(()=>window.print(),350)<\/script></body></html>`);
   w.document.close();
   showToast("PDF backup is ready — choose Save as PDF in the print dialog.");
@@ -2463,6 +2465,7 @@ async function importPdfBackup(input){
     if(!confirm("Restore "+summary+"?\n\nYour current app records will be replaced. Export a backup first if you need to keep them."))return;
     distributions=data.distributions;payments=data.payments;materials=data.materials;incoming=Array.isArray(data.incoming)?data.incoming:[];
     stockMoves=Array.isArray(data.stockMoves)?data.stockMoves:[];auditHistory=Array.isArray(data.auditHistory)?data.auditHistory:[];
+    ecWrite(STORE_RETURN_KEY,Array.isArray(data.storeReturns)?data.storeReturns:[]);
     save();saveMaterials();saveAdvancedData();auditEvent("PDF backup restored","Imported "+file.name);
     renderDashboard();renderMaterials();renderReports();renderAudit();
     showToast("PDF backup restored successfully ✓");
@@ -2478,6 +2481,7 @@ function clearAllData() {
   materials = JSON.parse(JSON.stringify(DEFAULT_MATERIALS));
   incoming = [];
   stockMoves = [];
+  ecWrite(STORE_RETURN_KEY,[]);
   saveAdvancedData();
   save();
   saveMaterials();

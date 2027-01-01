@@ -2436,7 +2436,7 @@ function exportBackup() {
   const distTotal = distributions.reduce((n,x)=>n+(Number(x.totalAmount)||0),0);
   const payTotal = payments.reduce((n,x)=>n+(Number(x.amount)||0),0);
   const table = (headers, rows, empty, footer) => `<table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows.length?rows.join(""):`<tr><td colspan="${headers.length}" class="empty">${empty}</td></tr>`}</tbody>${footer?`<tfoot><tr>${footer}</tr></tfoot>`:""}</table>`;
-  const distRows = distributions.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.member)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)} ${esc(d.unit)}</td><td>${money(d.price)}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes)}</td></tr>`);
+  const distRows = distributions.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.member)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)} ${esc(d.unit)}</td><td>${(d.member==="Boss"?"—":money(d.price))}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes)}</td></tr>`);
   const payRows = payments.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.member)}</td><td>${esc(p.company)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${esc(p.notes)}</td></tr>`);
   const matRows = materials.map(m=>`<tr><td>${esc(m.name)}</td><td>${money(m.price)}</td></tr>`);
   const incRows = incoming.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.name||x.item||"")}</td><td>${esc(x.qty||x.quantity||"")}</td><td>${esc(x.unit||"")}</td><td>${money(x.totalCost||x.cost||0)}</td></tr>`);
@@ -3352,7 +3352,7 @@ function exportMonthlyMemberPDF(){
     </div>
     <h2>Distribution details</h2>
     <table><thead><tr><th>Date</th><th>Fabric</th><th>Rolls</th><th>Per roll</th><th>Quantity</th><th>Unit</th><th>Unit price</th><th>Total (ETB)</th></tr></thead><tbody>
-    ${ds.length?ds.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)}</td><td>${esc(d.unit)}</td><td>${money(d.price)}</td><td>${money(d.totalAmount)}</td></tr>`).join(""):'<tr><td colspan="8">No distributions recorded for this month.</td></tr>'}
+    ${ds.length?ds.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)}</td><td>${esc(d.unit)}</td><td>${(d.member==="Boss"?"—":money(d.price))}</td><td>${money(d.totalAmount)}</td></tr>`).join(""):'<tr><td colspan="8">No distributions recorded for this month.</td></tr>'}
     </tbody><tfoot><tr><th colspan="7">Distribution total</th><th>${money(distTotal)}</th></tr></tfoot></table>
     <h2>Payment details</h2>
     <table><thead><tr><th>Date</th><th>Company</th><th>Payment method</th><th>Amount (ETB)</th><th>Notes</th></tr></thead><tbody>
@@ -3401,7 +3401,7 @@ function exportReportCSV(){
     add("MEMBER",member);
     add("DISTRIBUTIONS");
     add("Date","Fabric","Rolls","Per roll","Total quantity","Unit","Price per unit (ETB)","Distribution total (ETB)","Notes");
-    md.forEach(d=>add(d.date,d.item,d.rolls,d.perRoll,d.totalQty,d.unit,d.price,d.totalAmount,d.notes||""));
+    md.forEach(d=>add(d.date,d.item,d.rolls,d.perRoll,d.totalQty,d.unit,d.member==="Boss"?"":d.price,d.totalAmount,d.notes||""));
     if(!md.length) add("No distribution records");
     add("","","","","","","TOTAL DISTRIBUTION (ETB)",distTotal.toFixed(2));
     rows.push("");
@@ -3454,7 +3454,7 @@ function exportReportPDF(){
       <h2>${esc(member)}</h2>
       <h3>Distribution</h3>
       <table><thead><tr><th>Date</th><th>Fabric</th><th>Rolls</th><th>Per roll</th><th>Quantity</th><th>Unit</th><th>Unit price</th><th>Total (ETB)</th><th>Notes</th></tr></thead><tbody>
-      ${md.length?md.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)}</td><td>${esc(d.unit)}</td><td>${money(d.price)}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes||"")}</td></tr>`).join(""):'<tr><td colspan="9">No distribution records</td></tr>'}
+      ${md.length?md.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.item)}</td><td>${esc(d.rolls)}</td><td>${esc(d.perRoll)}</td><td>${esc(d.totalQty)}</td><td>${esc(d.unit)}</td><td>${(d.member==="Boss"?"—":money(d.price))}</td><td>${money(d.totalAmount)}</td><td>${esc(d.notes||"")}</td></tr>`).join(""):'<tr><td colspan="9">No distribution records</td></tr>'}
       </tbody><tfoot><tr><th colspan="7">Distribution total</th><th colspan="2">${money(distTotal)}</th></tr></tfoot></table>
       <h3>Payments</h3>
       <table><thead><tr><th>Date</th><th>Company</th><th>Payment method</th><th>Amount (ETB)</th><th>Notes</th></tr></thead><tbody>

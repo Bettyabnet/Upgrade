@@ -1724,6 +1724,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         <option value="">— ጨርቅ ይምረጡ —</option>
       </select>
     </div>
+    <div class="form-group">
+      <label>የጨርቅ ምንጭ / ኩባንያ *</label>
+      <select id="f-source" class="form-input">
+        <option value="Boss Store">Boss Store (የቦስ መደብር)</option>
+        <option value="Freestyle">Freestyle</option>
+        <option value="Orient">Orient</option>
+        <option value="Hibo">Hibo</option>
+        <option value="Hanlin">Hanlin</option>
+      </select>
+      <div class="hint">Boss Store ከተመረጠ የመደብሩ ክምችት በራስ-ሰር ይቀነሳል።</div>
+    </div>
   </div>
 
   <div class="form-card">
@@ -2704,35 +2715,45 @@ function addDistribution() {
   const member = document.getElementById("f-member").value;
   const isBoss = member === "Boss";
   const price = isBoss ? null : parseFloat(document.getElementById("f-price").value);
+  const source = document.getElementById("f-source").value;
   
-  if (!materialId||!rolls||!perRoll||(!isBoss && (!price || price <= 0))) { showToast("⚠️ ሁሉንም አስፈላጊ መረጃዎች ይሙሉ"); return; }
+  if (!materialId||!rolls||!perRoll||(!isBoss && (!price || price <= 0))||!source) { showToast("⚠️ ሁሉንም አስፈላጊ መረጃዎች ይሙሉ"); return; }
   
   const mat = materials.find(m => m.id == materialId);
-  const itemName = mat ? mat.name : "Unknown";
-  
-  const totalQty    = rolls * perRoll;
+  if (!mat) { showToast("Select a valid material"); return; }
+  const itemName = mat.name;
+  const totalQty = rolls * perRoll;
+  let linkedStockMove = null;
+  if (source === "Boss Store") {
+    const available = getStockFor(materialId, selectedUnit);
+    if (!available.tracked) { showToast("Boss Store stock is not set up for this material and unit. Record an opening Stock In first."); return; }
+    if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + selectedUnit); return; }
+    linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:selectedUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
+  }
   const totalAmount = isBoss ? 0 : totalQty * price;
   const distributionId=Date.now();
   const record = {
     id: distributionId,
     date:   document.getElementById("f-date").value,
     member,
-    item: itemName, rolls, perRoll, totalQty, totalAmount,
-    unit: selectedUnit,
+    item: itemName, materialId:Number(materialId), rolls, perRoll, totalQty, totalAmount,
+    unit: selectedUnit, source,
     unitCost: 0,
     notes:  document.getElementById("f-notes").value.trim()
   };
   if (!isBoss) record.price = price;
+  if (linkedStockMove) { stockMoves.unshift(linkedStockMove); record.stockMoveId=linkedStockMove.id; saveAdvancedData(); }
   distributions.unshift(record);
   save();
-  auditEvent(isBoss ? "Owner material recorded" : "Distribution added",itemName+" · "+totalQty+" "+selectedUnit+(isBoss ? " · Owner use (no charge)" : " · "+fmtFull(totalAmount)));
+  auditEvent(isBoss ? "Owner material recorded" : "Distribution added",itemName+" · "+totalQty+" "+selectedUnit+" · Source: "+source+(isBoss ? " · Owner use (no charge)" : " · "+fmtFull(totalAmount)));
   document.getElementById("f-item").value     = "";
+  document.getElementById("f-source").value   = "Boss Store";
   document.getElementById("f-rolls").value    = "";
   document.getElementById("f-per-roll").value = "";
   document.getElementById("f-price").value    = "";
   document.getElementById("f-notes").value    = "";
   document.getElementById("calc-box").style.display = "none";
-  showToast(isBoss ? "✅ Boss የራሱ ጨርቅ ተመዝግቧል — ዋጋ/ክፍያ አይመዘገብም" : "✅ ስርጭት ተመዝግቧል — " + fmtFull(totalAmount));
+  showToast((source === "Boss Store" ? "✅ Boss Store stock reduced. " : "✅ Source: "+source+". ") + (isBoss ? "Boss owner-use recorded — no price/payment." : "Delivery recorded — "+fmtFull(totalAmount)));
 }
 
 function addPayment() {

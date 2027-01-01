@@ -6,12 +6,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ጨርቅ">
+<meta name="apple-mobile-web-app-title" content="Texa">
 <meta name="theme-color" content="#00102F">
 <link rel="icon" type="image/svg+xml" href="./icon.svg?v=4">
 <link rel="apple-touch-icon" href="./icon.svg?v=4">
 <link rel="manifest" href="./manifest.json">
-<title>ጨርቅ አስተዳደር</title>
+<title>Texa</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700;900&display=swap" rel="stylesheet">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -1567,9 +1567,9 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <header>
   <div class="header-left">
-    <div class="logo-wrap"><img src="./icon.svg?v=4" alt="Boss Management" class="app-header-icon" width="64" height="64"></div>
+    <div class="logo-wrap"><img src="./icon.svg?v=4" alt="Texa" class="app-header-icon" width="64" height="64"></div>
     <div>
-      <div class="header-title">የጨርቅ አስተዳደር</div>
+      <div class="header-title">Texa</div>
       <div class="header-sub">የስርጭት መዝገብ ስርዓት</div>
     </div>
   </div>
@@ -1634,7 +1634,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <div id="tab-dashboard" class="tab active">
   <section class="dashboard-welcome">
-    <div class="dashboard-welcome-top"><span class="dashboard-eyebrow">BOSS MANAGEMENT · BUSINESS OVERVIEW</span><span class="dashboard-live"><i></i> YOUR WORKSPACE</span></div>
+    <div class="dashboard-welcome-top"><span class="dashboard-eyebrow">TEXA · BUSINESS OVERVIEW</span><span class="dashboard-live"><i></i> YOUR WORKSPACE</span></div>
     <h1>Good business starts with clarity.</h1>
     <p>Track deliveries, payments and every agent account from one place.</p>
     <div class="dashboard-date" id="dashboard-date"></div>
@@ -1946,7 +1946,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   </div>
   <div class="form-card">
     <div class="form-card-title">📘 Employee operating manual</div>
-    <details open><summary>Morning duties</summary><ul><li>Receive loading information from Freestyle, Orient, Hibo and Hanlin.</li><li>Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.</li><li>Record the agent delivery in Boss Management and ensure the agent records shop activity in Fabric Shop Tracker.</li><li>Keep the supplier loading information/receipt as evidence.</li></ul></details>
+    <details open><summary>Morning duties</summary><ul><li>Receive loading information from Freestyle, Orient, Hibo and Hanlin.</li><li>Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.</li><li>Record the agent delivery in Texa and ensure the agent records shop activity in Fabric Shop Tracker.</li><li>Keep the supplier loading information/receipt as evidence.</li></ul></details>
     <details><summary>1:00 PM balance confirmation</summary><ul><li>Contact Betty, Ashenafi, Hulu, Gech and Marta individually by 1:00 PM.</li><li>Ask each agent for money collected today, payments sent to the business and their current outstanding balance.</li><li>Compare the agent's reported balance with this application's balance.</li><li>Record any difference and report it to the owner. Never alter a balance merely to make it match.</li></ul></details>
     <details><summary>Supplier payments and price changes</summary><ul><li>Prepare the amounts due to each supplier and the proposed transfer plan.</li><li>Do not transfer money without the owner's approval.</li><li>Supplier prices are checked when a company announces a change, not as a daily task.</li><li>Obtain owner approval for the revised agent delivery price before informing all six agents.</li></ul></details>
     <details><summary>Evening and weekly duties</summary><ul><li>Check that all deliveries and payments for the day are recorded.</li><li>Send each agent their own closing balance statement and send the owner the daily report.</li><li>At week-end, prepare a separate statement for each agent and a separate summary for each supplier.</li><li>Back up application data regularly. Do not delete or change historical records without owner approval.</li></ul></details>
@@ -2403,9 +2403,9 @@ function exportBackup() {
   const stockRows = stockMoves.map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.item)}</td><td>${esc(x.type)}</td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${money(x.unitCost)}</td><td>${esc(x.notes)}</td></tr>`);
   const storeReturnExportRows = storeReturnRows().map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.agent)}</td><td>${esc(x.item)}</td><td>${esc(x.qty)} ${esc(x.unit)}</td><td>${esc(x.manager)}</td><td>${esc(x.condition)}</td><td>${esc(x.reference||"")}</td></tr>`);
   const auditRows = auditHistory.slice(0,500).map(x=>`<tr><td>${esc(x.date)}</td><td>${esc(x.action)}</td><td>${esc(x.detail)}</td></tr>`);
-  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Boss Management PDF Backup</title><style>
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Texa PDF Backup</title><style>
   @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172033;margin:0}h1{font-size:22px;margin:0 0 5px;color:#142b50}h2{font-size:15px;margin:22px 0 7px;color:#142b50;border-bottom:2px solid #d7b779;padding-bottom:5px}.meta{color:#667085;margin-bottom:14px}.stats{display:flex;gap:12px;margin:12px 0}.stat{border:1px solid #d8dee9;border-radius:7px;padding:9px 13px;min-width:150px}.stat b{display:block;font-size:15px;margin-top:4px}table{width:100%;border-collapse:collapse;margin:6px 0 16px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #d8dee9;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eef2f7;color:#172b4d;font-weight:700}tfoot th{background:#f8f3e8}.empty{color:#667085;text-align:center;padding:12px}.note{font-size:9px;color:#667085;margin-top:20px}@media print{button{display:none}}</style></head><body>
-  <h1>Boss Management — Full PDF Backup</h1><div class="meta">Generated: ${esc(dateLabel)} · Distribution and payment records are shown in separate tables.</div>
+  <h1>Texa — Full PDF Backup</h1><div class="meta">Generated: ${esc(dateLabel)} · Distribution and payment records are shown in separate tables.</div>
   <div class="stats"><div class="stat">Total distributions<b>${money(distTotal)}</b></div><div class="stat">Total payments<b>${money(payTotal)}</b></div><div class="stat">Outstanding balance<b>${money(distTotal-payTotal)}</b></div><div class="stat">Records<b>${distributions.length+payments.length}</b></div></div>
   <h2>Distribution records (${distributions.length})</h2>${table(["Date","Member","Fabric","Rolls","Per roll","Total quantity","Unit price","Distribution total","Notes"],distRows,"No distribution records",`<th colspan="7">TOTAL DISTRIBUTIONS</th><th>${money(distTotal)}</th><th></th>`)}
   <h2>Payment records (${payments.length})</h2>${table(["Date","Member","Company","Payment method","Payment amount","Notes"],payRows,"No payment records",`<th colspan="4">TOTAL PAYMENTS</th><th>${money(payTotal)}</th><th></th>`)}
@@ -3567,7 +3567,7 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "Approved amount (ETB)":"የተፈቀደ መጠን (ብር)","Transfer reference":"የዝውውር ማጣቀሻ","Bank reference":"የባንክ ማጣቀሻ","Owner approval received for this transfer":"የባለቤቱ ፈቃድ ለዚህ ዝውውር ተገኝቷል","Record approved supplier payment":"የተፈቀደ የአቅራቢ ክፍያ ይመዝግቡ","No supplier transfers recorded yet.":"እስካሁን የአቅራቢ ዝውውር አልተመዘገበም።",
   "PDF daily and weekly report maker":"የዕለትና የሳምንት PDF ሪፖርት ማዘጋጃ","Daily report date":"የዕለታዊ ሪፖርት ቀን","Create Daily PDF":"ዕለታዊ PDF ፍጠር","Week from":"ሳምንቱ ከ","Week to":"ሳምንቱ እስከ","Create Weekly PDF":"ሳምንታዊ PDF ፍጠር","Daily reports are delivered as PDF files only. Choose “Save as PDF” in the print window, then send the PDF to the owner. Weekly agent statements can also be saved as PDFs.":"ዕለታዊ ሪፖርቶች PDF ብቻ ናቸው። በማተሚያ መስኮቱ “Save as PDF” ይምረጡና PDF ፋይሉን ለባለቤቱ ይላኩ። የሳምንታዊ የወኪል መግለጫዎችም PDF ሆነው ሊቀመጡ ይችላሉ።",
   "Receive and verify supplier loading notices":"የአቅራቢ ጭነት መረጃ ይቀበሉና ያረጋግጡ","Record all six agents' morning deliveries":"የአምስቱንም ወኪሎች የጠዋት ርክክብ ይመዝግቡ","Check agent delivery prices used":"የወኪል ርክክብ ዋጋዎችን ያረጋግጡ","Collect all six agents' balances by 1:00 PM":"እስከ 7፡00 ሰዓት የአምስቱንም ወኪሎች ሂሳብ ያረጋግጡ","Compare reported balances with app balances":"የተነገሩትን ሂሳቦች ከመተግበሪያው ሂሳብ ጋር ያወዳድሩ","Prepare supplier payment plan for owner approval":"ለባለቤቱ ማጽደቅ የአቅራቢ ክፍያ ዕቅድ ያዘጋጁ","Record approved payments and supporting references":"የተፈቀዱ ክፍያዎችንና ማስረጃዎችን ይመዝግቡ","Send daily report and six agent balance statements":"ዕለታዊ ሪፖርትና የአምስቱን ወኪሎች የሂሳብ መግለጫ ይላኩ",
-  "Morning duties":"የጠዋት ሥራዎች","Receive loading information from Freestyle, Orient, Hibo and Hanlin.":"ከFreestyle፣ Orient፣ Hibo እና Hanlin የጭነት መረጃ ይቀበሉ።","Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.":"እያንዳንዱን ርክክብ ከትክክለኛው ወኪል ጋር ይመዝግቡ፤ መጠን፣ ጨርቅ፣ መለኪያና የተስማሙበትን ዋጋ ያረጋግጡ።","Record the agent delivery in Boss Management and ensure the agent records shop activity in Fabric Shop Tracker.":"የወኪሉን ርክክብ በBoss Management ይመዝግቡ፤ ወኪሉም የሱቅ እንቅስቃሴውን በFabric Shop Tracker እንዲመዘግብ ያረጋግጡ።","Keep the supplier loading information/receipt as evidence.":"የአቅራቢውን የጭነት መረጃ/ደረሰኝ እንደ ማስረጃ ያስቀምጡ።",
+  "Morning duties":"የጠዋት ሥራዎች","Receive loading information from Freestyle, Orient, Hibo and Hanlin.":"ከFreestyle፣ Orient፣ Hibo እና Hanlin የጭነት መረጃ ይቀበሉ።","Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.":"እያንዳንዱን ርክክብ ከትክክለኛው ወኪል ጋር ይመዝግቡ፤ መጠን፣ ጨርቅ፣ መለኪያና የተስማሙበትን ዋጋ ያረጋግጡ።","Record the agent delivery in Texa and ensure the agent records shop activity in Fabric Shop Tracker.":"የወኪሉን ርክክብ በTexa ይመዝግቡ፤ ወኪሉም የሱቅ እንቅስቃሴውን በFabric Shop Tracker እንዲመዘግብ ያረጋግጡ።","Keep the supplier loading information/receipt as evidence.":"የአቅራቢውን የጭነት መረጃ/ደረሰኝ እንደ ማስረጃ ያስቀምጡ።",
   "Contact Betty, Ashenafi, Hulu, Gech and Marta individually by 1:00 PM.":"እስከ 7፡00 ሰዓት Betty፣ Ashenafi፣ Hulu፣ Gech እና Martaን በተናጠል ያነጋግሩ።","Ask each agent for money collected today, payments sent to the business and their current outstanding balance.":"እያንዳንዱን ወኪል ዛሬ ስለሰበሰበው ገንዘብ፣ ለንግዱ ስለላከው ክፍያና ስለአሁኑ ቀሪ ዕዳ ይጠይቁ።","Compare the agent's reported balance with this application's balance.":"ወኪሉ የገለጸውን ሂሳብ ከዚህ መተግበሪያ ሂሳብ ጋር ያወዳድሩ።","Record any difference and report it to the owner. Never alter a balance merely to make it match.":"ልዩነት ካለ ይመዝግቡና ለባለቤቱ ያሳውቁ። ሂሳቡ እንዲመሳሰል ብለው ብቻ አይቀይሩት።",
   "Prepare the amounts due to each supplier and the proposed transfer plan.":"ለእያንዳንዱ አቅራቢ የሚከፈለውን መጠንና የዝውውር ዕቅድ ያዘጋጁ።","Do not transfer money without the owner's approval.":"የባለቤቱ ፈቃድ ሳይኖር ገንዘብ አያስተላልፉ።","Supplier prices are checked when a company announces a change, not as a daily task.":"የአቅራቢ ዋጋ ለውጥ ሲኖር ይፈትሹ፤ ይህ የዕለት ተዕለት ሥራ አይደለም።","Obtain owner approval for the revised agent delivery price before informing all five agents.":"ለአምስቱም ወኪሎች ከማሳወቅዎ በፊት አዲሱን የርክክብ ዋጋ ከባለቤቱ ያጽድቁ።",
   "Check that all deliveries and payments for the day are recorded.":"የዕለቱ ርክክቦችና ክፍያዎች ሁሉ መመዝገባቸውን ያረጋግጡ።","Send each agent their own closing balance statement and send the owner the daily report.":"ለእያንዳንዱ ወኪል የራሱን የመዝጊያ ሂሳብ መግለጫ ይላኩ፤ ለባለቤቱም ዕለታዊ ሪፖርቱን ይላኩ።","At week-end, prepare a separate statement for each agent and a separate summary for each supplier.":"በሳምንቱ መጨረሻ ለእያንዳንዱ ወኪል የተለየ መግለጫና ለእያንዳንዱ አቅራቢ የተለየ ማጠቃለያ ያዘጋጁ።","Back up application data regularly. Do not delete or change historical records without owner approval.":"የመተግበሪያውን ዳታ በየጊዜው ባክአፕ ያድርጉ። የባለቤቱ ፈቃድ ሳይኖር የቀድሞ መዝገቦችን አይሰርዙ ወይም አይቀይሩ።",

@@ -1668,6 +1668,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="advanced-muted">Live quantities from stock receipts, deliveries and recorded store returns.</p>
     <div id="boss-stock-kpis" class="employee-grid"></div>
     <div id="boss-stock-table"></div>
+    <div class="form-card-title" style="margin-top:18px">Add Boss's existing stock</div>
+    <p class="advanced-muted">Use this for items already in Boss Store but not yet saved in the fabric list. The app will create the item and record its opening quantity.</p>
+    <div class="form-grid-2">
+      <div class="form-group"><label>Material name *</label><input id="boss-opening-name" type="text" placeholder="Enter material name"></div>
+      <div class="form-group"><label>Quantity *</label><input id="boss-opening-qty" type="number" min="0.01" step="0.01" placeholder="Enter quantity"></div>
+      <div class="form-group"><label>Unit *</label><select id="boss-opening-unit" class="form-input"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
+      <div class="form-group"><label>Default price (ETB/unit)</label><input id="boss-opening-price" type="number" min="0" step="0.01" placeholder="Optional; 0 if unknown"></div>
+    </div>
+    <button class="btn-primary" onclick="addBossOpeningStock()">＋ Save existing Boss Store stock</button>
     <div class="form-card-title" style="margin-top:18px">Recent stock activity</div>
     <div id="boss-stock-recent"></div>
   </section>
@@ -3307,6 +3316,22 @@ function renderStock(){
   document.getElementById("stock-list").innerHTML='<table class="advanced-table"><thead><tr><th>Product</th><th>On hand</th><th>Average cost / unit</th><th>Status</th></tr></thead><tbody>'+(rows||'<tr><td colspan="4">No products</td></tr>')+'</tbody></table>';
   const recent=stockMoves.slice(0,15);
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
+}
+function addBossOpeningStock(){
+ const name=document.getElementById("boss-opening-name").value.trim();
+ const qty=Number(document.getElementById("boss-opening-qty").value);
+ const unit=document.getElementById("boss-opening-unit").value;
+ const priceRaw=document.getElementById("boss-opening-price").value.trim();
+ const price=priceRaw===""?0:Number(priceRaw);
+ if(!name||!Number.isFinite(qty)||qty<=0||!Number.isFinite(price)||price<0){showToast("Enter a material name, a quantity greater than zero, and a valid optional price.");return;}
+ let mat=materials.find(m=>String(m.name||"").trim().toLowerCase()===name.toLowerCase());
+ if(!mat){mat={id:Date.now(),name,price};materials.push(mat);saveMaterials();}
+ else if(priceRaw!==""){mat.price=price;saveMaterials();}
+ stockMoves.unshift({id:Date.now()+1,materialId:Number(mat.id),item:mat.name,type:"in",unit,qty,unitCost:0,date:getToday(),notes:"Boss Store opening stock",isOpening:true});
+ saveAdvancedData();auditEvent("Boss Store opening stock",mat.name+" · "+qty+" "+unit);
+ ["boss-opening-name","boss-opening-qty","boss-opening-price"].forEach(id=>document.getElementById(id).value="");
+ updateMaterialSelect();renderMaterials();renderStock();renderBossStockDashboard();
+ showToast("Boss Store opening stock saved. You can now deliver this item to an agent.");
 }
 function renderBossStockDashboard(){
  const kpis=document.getElementById("boss-stock-kpis"),table=document.getElementById("boss-stock-table"),recent=document.getElementById("boss-stock-recent");

@@ -466,6 +466,11 @@ background: none; border: none; color: #93C5FD;
 font-size: 22px; cursor: pointer; padding: 0 4px;
 }
 
+.launch-guide{border:1px solid var(--gold);background:linear-gradient(145deg,var(--card),color-mix(in srgb,var(--gold) 8%,var(--card)))}
+.launch-actions{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0}.launch-actions .btn-primary{padding:13px;font-size:15px;min-height:46px}
+.launch-steps{padding-left:22px;line-height:1.65;color:var(--text2)}.launch-steps li{margin:6px 0}
+.math-guide{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border2);line-height:1.6}
+.math-guide h3{font-size:16px;color:var(--gold);margin-bottom:10px}.math-guide p{margin:8px 0;color:var(--text2)}.math-guide b{color:var(--text)}
 /* Launch-day usability */
 .form-card{padding:18px;border-radius:18px}.form-card-title{font-size:18px;line-height:1.4;margin-bottom:16px}.form-group{margin-bottom:14px}
 label{text-transform:none;letter-spacing:0;font-size:14px;line-height:1.4;color:var(--text2)}
@@ -1933,6 +1938,17 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <div id="tab-employee" class="tab">
   <div class="section-title">🧭 Control Center</div>
   <div class="employee-banner"><strong>Daily operating rule</strong><span>Record every delivery and payment. Confirm all five agent balances by 1:00 PM. Send the owner the closing report every evening.</span></div>
+  <div class="form-card launch-guide">
+    <div class="form-card-title">👋 Start here — today's work</div>
+    <p class="advanced-muted">Follow these steps in order. The application calculates totals and balances for you; enter the real quantities and approved prices only.</p>
+    <div class="launch-actions">
+      <button class="btn-primary" type="button" onclick="showTab('add')">📦 Record agent delivery</button>
+      <button class="btn-primary" type="button" onclick="showTab('payment')">💳 Record payment</button>
+      <button class="btn-primary" type="button" onclick="document.getElementById('sr-item').scrollIntoView({behavior:'smooth',block:'center'})">↩️ Record store return</button>
+    </div>
+    <ol class="launch-steps"><li><b>Morning:</b> check supplier loading notice, then record each agent delivery.</li><li><b>By 1:00 PM:</b> confirm the cash and balance of each of the five agents.</li><li><b>Whenever material returns:</b> the store manager records the exact quantity received.</li><li><b>Evening:</b> check the records and create the daily PDF for the owner.</li></ol>
+  </div>
+
   <div class="employee-grid">
     <div class="employee-stat"><small>Today's deliveries</small><strong id="ec-deliveries">0</strong></div>
     <div class="employee-stat"><small>Today's collections</small><strong id="ec-collections">ETB 0.00</strong></div>
@@ -1946,6 +1962,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <details><summary>Supplier payments and price changes</summary><ul><li>Prepare the amounts due to each supplier and the proposed transfer plan.</li><li>Do not transfer money without the owner's approval.</li><li>Supplier prices are checked when a company announces a change, not as a daily task.</li><li>Obtain owner approval for the revised agent delivery price before informing all five agents.</li></ul></details>
     <details><summary>Evening and weekly duties</summary><ul><li>Check that all deliveries and payments for the day are recorded.</li><li>Send each agent their own closing balance statement and send the owner the daily report.</li><li>At week-end, prepare a separate statement for each agent and a separate summary for each supplier.</li><li>Back up application data regularly. Do not delete or change historical records without owner approval.</li></ul></details>
     <p class="advanced-muted">Pricing rule: supplier cost 240 ETB/m, agreed agent delivery price 250 ETB/m, agent retail price 260 ETB/m in the example. Actual prices can change when the supplier changes its price; use the owner's approved price for each delivery. The app does not calculate or pay agent profit separately.</p>
+    <div class="math-guide">
+      <h3>🧮 Simple calculation guide</h3>
+      <p><b>1. Total quantity:</b> number of rolls × metres in each roll.</p><p>Example: 10 rolls × 22.85 m = <b>228.50 m</b>.</p>
+      <p><b>2. Agent delivery amount:</b> total quantity × approved agent price per unit.</p><p>Example: 228.50 m × 250 ETB = <b>57,125 ETB</b>.</p>
+      <p><b>3. Agent remaining balance:</b> previous balance + new deliveries − payments recorded.</p>
+      <p><b>4. Supplier loading cost:</b> supplier quantity × supplier price per unit. This is separate from the agent delivery price.</p>
+      <p><b>5. Store returns:</b> enter only the quantity physically received. Keep it as a return record; ask the owner before adjusting an agent's money balance.</p>
+      <p class="advanced-muted">Use the approved price for that specific delivery. Never guess a price or change a balance to make it match.</p>
+    </div>
   </div>
   <div class="form-card">
     <div class="form-card-title">☑️ Today's employee checklist</div>

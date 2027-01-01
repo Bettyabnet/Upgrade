@@ -471,6 +471,29 @@ font-size: 22px; cursor: pointer; padding: 0 4px;
 .launch-steps{padding-left:22px;line-height:1.65;color:var(--text2)}.launch-steps li{margin:6px 0}
 .math-guide{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg2);border:1px solid var(--border2);line-height:1.6}
 .math-guide h3{font-size:16px;color:var(--gold);margin-bottom:10px}.math-guide p{margin:8px 0;color:var(--text2)}.math-guide b{color:var(--text)}
+/* Professional navigation and rebuilt executive dashboard */
+nav{display:flex;align-items:stretch;gap:3px;padding:7px 9px!important;background:var(--ui-surface,var(--card))!important;border-bottom:1px solid var(--ui-line,var(--border2))!important;box-shadow:0 5px 18px rgba(15,23,42,.07)!important;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}.nav-btn{min-width:76px!important;flex:0 0 auto;padding:9px 10px 8px!important;gap:5px!important;border:0!important;border-radius:12px!important;color:var(--ui-muted,var(--text3))!important;font-size:11px!important;font-weight:650!important;background:transparent!important}
+.nav-btn .nav-icon{width:22px;height:22px;display:grid;place-items:center}.nav-btn .nav-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.nav-btn .nav-label{font-size:10px!important;font-weight:700!important;letter-spacing:.1px;color:inherit!important}
+.nav-btn.active{color:var(--goldDim)!important;background:color-mix(in srgb,var(--gold) 12%,var(--card))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--gold) 22%,transparent)!important}
+.dashboard-welcome{position:relative;overflow:hidden;margin:2px 0 24px;padding:24px 21px 20px;border-radius:22px;color:#fff;background:linear-gradient(120deg,#18263a 0%,#263d50 55%,#526b69 100%);box-shadow:0 15px 34px rgba(20,35,50,.18)}
+.dashboard-welcome:after{content:"";position:absolute;width:210px;height:210px;right:-62px;top:-90px;border:1px solid rgba(226,194,143,.4);border-radius:50%;box-shadow:0 0 0 18px rgba(226,194,143,.07),0 0 0 38px rgba(226,194,143,.05),0 0 0 58px rgba(226,194,143,.035)}
+.dashboard-welcome-top{display:flex;justify-content:space-between;align-items:center;gap:8px;position:relative;z-index:1}.dashboard-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.6px;color:#e6c99e}.dashboard-live{font-size:8px;letter-spacing:1px;color:#d5e4de;display:flex;align-items:center;gap:6px}.dashboard-live i{width:6px;height:6px;border-radius:50%;background:#86c5a0;box-shadow:0 0 0 4px #86c5a022}
+.dashboard-welcome h1{position:relative;z-index:1;font:700 clamp(23px,6vw,31px)/1.15 "DM Sans","Noto Sans Ethiopic",sans-serif;letter-spacing:-.8px;margin:25px 0 8px;max-width:300px;color:#fff}
+.dashboard-welcome p{position:relative;z-index:1;max-width:280px;font-size:12px;line-height:1.6;color:#e1e8e7;margin:0}.dashboard-date{position:relative;z-index:1;margin-top:19px;font-size:10px;color:#d9c6a7;font-weight:650}
+.dashboard-section-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 13px}.dashboard-section-head h2{font-size:18px;line-height:1.25;margin:4px 0 0;color:var(--text);font-weight:800;letter-spacing:-.3px}.dashboard-eyebrow.dark{color:var(--goldDim)}.dashboard-section-mark{font-size:10px;font-weight:800;letter-spacing:1px;color:var(--text3);border:1px solid var(--border2);padding:6px 9px;border-radius:8px}
+.dashboard-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.dashboard-metric{min-width:0;padding:15px 14px 14px;border:1px solid var(--border2);border-radius:17px;background:var(--card);box-shadow:0 5px 15px rgba(20,30,45,.045)}
+.metric-top{display:flex;align-items:center;justify-content:space-between;gap:6px;color:var(--text2);font-size:11px;font-weight:700}.metric-icon{width:31px;height:31px;display:grid;place-items:center;border-radius:10px;background:var(--bg2);color:var(--goldDim)}.metric-icon svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.dashboard-metric strong{display:block;margin:12px 0 5px;font-size:clamp(17px,4.6vw,23px);font-weight:850;letter-spacing:-.5px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.dashboard-metric small{display:block;font-size:9px;line-height:1.4;color:var(--text3)}.metric-paid .metric-icon{color:#27845c;background:#e6f2eb}.metric-outstanding .metric-icon{color:#b66b45;background:#f7ece5}.metric-count .metric-icon{color:#52789b;background:#eaf0f5}
+.dashboard-quick{margin:0 0 23px}.dashboard-action-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.dashboard-action{display:flex;align-items:center;gap:9px;min-width:0;padding:12px 10px;border:1px solid var(--border2);border-radius:14px;background:var(--card);text-align:left;color:var(--text);cursor:pointer;box-shadow:0 3px 10px rgba(20,30,45,.035)}
+.action-icon{width:33px;height:33px;flex:0 0 33px;display:grid;place-items:center;border-radius:10px;background:var(--bg2);color:var(--goldDim)}.action-icon svg,.action-arrow{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.dashboard-action span:nth-child(2){min-width:0;flex:1}.dashboard-action b{display:block;font-size:11px;line-height:1.3}.dashboard-action small{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--text3)}.action-arrow{width:13px;flex:0 0 13px;color:var(--text3)}
+.dashboard-lower{display:grid;grid-template-columns:1fr;gap:13px;margin:0 0 20px}.dashboard-lower-card,.dashboard-archive{padding:15px 13px;border:1px solid var(--border2);border-radius:17px;background:var(--card);box-shadow:0 5px 15px rgba(20,30,45,.04)}.dashboard-section-head.compact{margin-bottom:10px}.dashboard-text-button{border:0;background:transparent;color:var(--goldDim);font-size:10px;font-weight:800;padding:7px}
+.dashboard-archive{margin-top:18px}.dashboard-archive .backup-btns{margin-top:12px}
+@media(min-width:620px){.dashboard-metrics{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-lower{grid-template-columns:1fr 1fr}.dashboard-action-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.dashboard-action{align-items:flex-start;flex-direction:column}.dashboard-action .action-arrow{display:none}.dashboard-welcome{padding:30px}}
+@media(max-width:380px){.nav-btn{min-width:68px!important;padding-left:7px!important;padding-right:7px!important}.dashboard-action{padding:10px 8px;gap:7px}.dashboard-action small{font-size:8px}.dashboard-metric{padding:12px 10px}}
 /* Launch-day usability */
 .form-card{padding:18px;border-radius:18px}.form-card-title{font-size:18px;line-height:1.4;margin-bottom:16px}.form-group{margin-bottom:14px}
 label{text-transform:none;letter-spacing:0;font-size:14px;line-height:1.4;color:var(--text2)}
@@ -1442,7 +1465,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group">
       <label>አባል</label>
       <select id="edit-dist-member" class="form-input">
-        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
+        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
       </select>
     </div>
     <div class="form-group">
@@ -1559,28 +1582,28 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <nav>
   <button class="nav-btn active" onclick="showTab('dashboard',this)">
-    <span>📊</span><span class="nav-label">ዳሽቦርድ</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-5m5 5V7m5 9V3"/></svg></span><span class="nav-label">ዳሽቦርድ</span>
   </button>
   <button class="nav-btn" onclick="showTab('materials',this)">
-    <span>🧵</span><span class="nav-label">ጨርቅ</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 10h16M4 15h16"/></svg></span><span class="nav-label">ጨርቅ</span>
   </button>
   <button class="nav-btn" onclick="showTab('add',this)">
-    <span>📦</span><span class="nav-label">ስርጭት</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3.5 7.3 12 11l8.5-3.7M12 11v10M8 5l9 4"/></svg></span><span class="nav-label">ስርጭት</span>
   </button>
   <button class="nav-btn" onclick="showTab('payment',this)">
-    <span>💳</span><span class="nav-label">ክፍያ</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><span class="nav-label">ክፍያ</span>
   </button>
   <button class="nav-btn" onclick="showTab('records',this)">
-    <span>📋</span><span class="nav-label">መዝገብ</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H5v17h14V4h-3M9 3h6v4H9zM8 11h8M8 15h8"/></svg></span><span class="nav-label">መዝገብ</span>
   </button>
   <button class="nav-btn" onclick="showTab('members',this)">
-    <span>👥</span><span class="nav-label">አባላት</span>
+    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 5.5a3 3 0 0 1 0 5.8M18 14a5 5 0 0 1 3 4.5"/></svg></span><span class="nav-label">አባላት</span>
   </button>
 
-  <button class="nav-btn" onclick="showTab('reports',this)"><span>📈</span><span class="nav-label">Reports</span></button>
-  <button class="nav-btn" onclick="showTab('history',this)"><span>🕘</span><span class="nav-label">History</span></button>
+  <button class="nav-btn" onclick="showTab('reports',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M5 16l5-5 4 3 6-8M15 6h5v5"/></svg></span><span class="nav-label">Reports</span></button>
+  <button class="nav-btn" onclick="showTab('history',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><span class="nav-label">History</span></button>
 
-<button class="nav-btn" onclick="showTab('settings',this)"><span>⚙️</span><span class="nav-label">Settings</span></button><button class="nav-btn" onclick="showTab('employee',this)"><span>🧭</span><span class="nav-label">Control Center</span></button></nav>
+<button class="nav-btn" onclick="showTab('settings',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.8-1.7 1.7-1.8-1.1-.1-.1-1.8.7-.5 2h-2.4l-.5-2-1.8-.7-.1.1-1.8 1.1-1.7-1.7 1.1-1.8.1-.1-.7-1.8-2-.5v-2.4l2-.5.7-1.8-.1-.1-1.1-1.8 1.7-1.7 1.8 1.1.1.1 1.8-.7.5-2h2.4l.5 2 1.8.7.1-.1 1.8-1.1 1.7 1.7-1.1 1.8-.1.1.7 1.8 2 .5v2.4l-2 .5z"/></svg></span><span class="nav-label">Settings</span></button><button class="nav-btn" onclick="showTab('employee',this)"><span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z"/></svg></span><span class="nav-label">Control Center</span></button></nav>
 
 <main>
 
@@ -1610,69 +1633,35 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <!-- ========== ዳሽቦርድ ========== -->
 
 <div id="tab-dashboard" class="tab active">
-  <div class="luxury-hero"><div class="hero-copy"><span class="hero-kicker">BOSS MANAGEMENT</span><h2>Stay sharp. Stay ahead.</h2></div><div class="hero-orbit" aria-hidden="true"><span class="orbit-ring orbit-ring-one"></span><span class="orbit-ring orbit-ring-two"></span><span class="orbit-core"></span><span class="orbit-spark"></span></div></div>
-  
-  <div class="section-title">አጠቃላይ ሁኔታ</div>
-  <div class="card-row">
-    <div class="summary-card" style="border-top: 3px solid #F0B429;">
-      <div class="card-icon">📦</div>
-      <div class="card-label">ጠቅላላ ስርጭት</div>
-      <div class="card-value red" id="d-total">ብር 0</div>
-    </div>
-    <div class="summary-card" style="border-top: 3px solid #16A34A;">
-      <div class="card-icon">💰</div>
-      <div class="card-label">ጠቅላላ ክፍያ</div>
-      <div class="card-value green" id="d-paid">ብር 0</div>
-    </div>
-    <div class="summary-card" style="border-top: 3px solid #DC2626;">
-      <div class="card-icon">⚠️</div>
-      <div class="card-label">ቀሪ ዕዳ</div>
-      <div class="card-value red" id="d-outstanding">ብር 0</div>
-    </div>
-    <div class="summary-card" style="border-top: 3px solid #1D4ED8;">
-      <div class="card-icon">🔢</div>
-      <div class="card-label">የስርጭት ቁጥር</div>
-      <div class="card-value" id="d-count">0</div>
-    </div>
-  </div>
-
-  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">የ6 ወር የንግድ እንቅስቃሴ</div><p>ስርጭቶችን እና ክፍያዎችን ያወዳድሩ</p></div><span class="chart-mark">✦</span></div><div class="chart-legend"><span><i class="legend-dist"></i> ስርጭት</span><span><i class="legend-pay"></i> ክፍያ</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div><div class="member-chart-section"><div class="member-chart-heading">የአባላት የ6 ወር እንቅስቃሴ</div><p class="member-chart-subtitle">Monthly distributions and payments for each member</p><div id="management-member-charts" class="management-member-charts"></div></div></div>
-  <section class="sticky-notes" aria-label="Sticky notes">
-    <div class="sticky-head"><div><span class="sticky-eyebrow">QUICK NOTES</span><h3>My sticky notes</h3></div><span class="sticky-pin">✦</span></div>
-    <textarea id="sticky-note-input" rows="2" maxlength="500" placeholder="Write a reminder or something to do..."></textarea>
-    <button class="sticky-add" onclick="addStickyNote()">＋ Add note</button>
-    <div id="sticky-note-list" class="sticky-note-list"></div>
+  <section class="dashboard-welcome">
+    <div class="dashboard-welcome-top"><span class="dashboard-eyebrow">BOSS MANAGEMENT · BUSINESS OVERVIEW</span><span class="dashboard-live"><i></i> YOUR WORKSPACE</span></div>
+    <h1>Good business starts with clarity.</h1>
+    <p>Track deliveries, payments and every agent account from one place.</p>
+    <div class="dashboard-date" id="dashboard-date"></div>
   </section>
-  <div class="section-title">ማህደር</div>
-  <div class="backup-panel">
-    <div class="data-stats">
-      <div class="data-stat">
-        <div class="data-stat-lbl">ስርጭቶች</div>
-        <div class="data-stat-val" id="stat-dists">0</div>
-      </div>
-      <div class="data-stat">
-        <div class="data-stat-lbl">ክፍያዎች</div>
-        <div class="data-stat-val" id="stat-pays">0</div>
-      </div>
-      <div class="data-stat">
-        <div class="data-stat-lbl">ጨርቅ</div>
-        <div class="data-stat-val" id="stat-materials">0</div>
-      </div>
-    </div>
-    <div class="backup-btns">
-      <button class="btn-backup btn-backup-export" onclick="exportBackup()">📄 Export PDF</button>
-      <button class="btn-backup btn-backup-import" onclick="document.getElementById('pdf-backup-input').click()">📥 Import PDF</button>
-      <input id="pdf-backup-input" type="file" accept="application/pdf,.pdf" hidden onchange="importPdfBackup(this)">
-      <p class="advanced-muted" style="grid-column:1/-1;margin:0">Import a PDF backup exported from this app to restore your records.</p>
-      <button class="btn-backup btn-backup-clear" onclick="clearAllData()">🗑️ ሰርዝ</button>
-    </div>
+  <div class="dashboard-section-head"><div><span class="dashboard-eyebrow dark">AT A GLANCE</span><h2>Financial overview</h2></div><span class="dashboard-section-mark">ETB</span></div>
+  <div class="dashboard-metrics">
+    <article class="dashboard-metric metric-delivery"><div class="metric-top"><span>Total deliveries</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5z"/><path d="m3.5 7.8 8.5 4.4 8.5-4.4M12 21v-8.8M7.5 5.3l9 4.5"/></svg></span></div><strong id="d-total">ብር 0</strong><small>Value of all recorded distributions</small></article>
+    <article class="dashboard-metric metric-paid"><div class="metric-top"><span>Total payments</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3z"/><path d="M3 10h18M7 15h4M17 4H5"/></svg></span></div><strong id="d-paid">ብር 0</strong><small>Payments recorded so far</small></article>
+    <article class="dashboard-metric metric-outstanding"><div class="metric-top"><span>Outstanding balance</span><span class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2M8.5 3.8 7 2.5M15.5 3.8 17 2.5"/></svg></span></div><strong id="d-outstanding">ብር 0</strong><small>Amount still to be collected</small></article>
+    <article class="dashboard-metric metric-count"><div class="metric-top"><span>Delivery records</span><span class="metric-icon"><svg viewBox="0 0 24 24"><path d="M7 3h10l4 4v14H3V3zM7 3v5h10V3M7 13h10M7 17h7"/></svg></span></div><strong id="d-count">0</strong><small>Number of recorded deliveries</small></article>
   </div>
-
-  <div class="section-title">የአባላት ቀሪ ሂሳብ</div>
-  <div class="member-grid" id="d-member-grid"></div>
-
-  <div class="section-title">የቅርብ ጊዜ እንቅስቃሴ</div>
-  <div id="d-recent"></div>
+  <section class="dashboard-quick">
+    <div class="dashboard-section-head"><div><span class="dashboard-eyebrow dark">SHORTCUTS</span><h2>Quick actions</h2></div></div>
+    <div class="dashboard-action-grid">
+      <button type="button" onclick="showTab('add')" class="dashboard-action"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span><span><b>New delivery</b><small>Record material given to an agent</small></span><svg class="action-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" onclick="showTab('payment')" class="dashboard-action"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M3 7h18v12H3zM3 10h18M7 15h4"/></svg></span><span><b>Record payment</b><small>Enter money received from an agent</small></span><svg class="action-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" onclick="showTab('records')" class="dashboard-action"><span class="action-icon"><svg viewBox="0 0 24 24"><path d="M6 3h12v18H6zM9 8h6M9 12h6M9 16h6"/></svg></span><span><b>View records</b><small>Find and review saved activity</small></span><svg class="action-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+      <button type="button" onclick="showTab('employee')" class="dashboard-action"><span class="action-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M19 8h3M20.5 6.5v3"/></svg></span><span><b>Control Center</b><small>Daily tasks and store returns</small></span><svg class="action-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+    </div>
+  </section>
+  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">Six-month business activity</div><p>Compare distributions and payments month by month.</p></div><span class="chart-mark">↗</span></div><div class="chart-legend"><span><i class="legend-dist"></i> Deliveries</span><span><i class="legend-pay"></i> Payments</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div><div class="member-chart-section"><div class="member-chart-heading">Agent activity</div><p class="member-chart-subtitle">Monthly deliveries and payments for each agent.</p><div id="management-member-charts" class="management-member-charts"></div></div></div>
+  <section class="dashboard-lower">
+    <div class="dashboard-lower-card"><div class="dashboard-section-head compact"><div><span class="dashboard-eyebrow dark">AGENT ACCOUNTS</span><h2>Outstanding by agent</h2></div></div><div class="member-grid" id="d-member-grid"></div></div>
+    <div class="dashboard-lower-card"><div class="dashboard-section-head compact"><div><span class="dashboard-eyebrow dark">LATEST UPDATES</span><h2>Recent activity</h2></div><button type="button" class="dashboard-text-button" onclick="showTab('records')">All records →</button></div><div id="d-recent"></div></div>
+  </section>
+  <section class="sticky-notes" aria-label="Sticky notes"><div class="sticky-head"><div><span class="sticky-eyebrow">QUICK NOTES</span><h3>My sticky notes</h3></div><span class="sticky-pin">✦</span></div><textarea id="sticky-note-input" rows="2" maxlength="500" placeholder="Write a reminder or something to do..."></textarea><button class="sticky-add" onclick="addStickyNote()">＋ Add note</button><div id="sticky-note-list" class="sticky-note-list"></div></section>
+  <section class="dashboard-archive"><div class="dashboard-section-head"><div><span class="dashboard-eyebrow dark">DATA & SAFETY</span><h2>Backup and records</h2></div></div><div class="data-stats"><div class="data-stat"><div class="data-stat-lbl">Deliveries</div><div class="data-stat-val" id="stat-dists">0</div></div><div class="data-stat"><div class="data-stat-lbl">Payments</div><div class="data-stat-val" id="stat-pays">0</div></div><div class="data-stat"><div class="data-stat-lbl">Materials</div><div class="data-stat-val" id="stat-materials">0</div></div></div><div class="backup-btns"><button class="btn-backup btn-backup-export" onclick="exportBackup()">Export PDF backup</button><button class="btn-backup btn-backup-import" onclick="document.getElementById('pdf-backup-input').click()">Import PDF backup</button><input id="pdf-backup-input" type="file" accept="application/pdf,.pdf" hidden onchange="importPdfBackup(this)"><p class="advanced-muted" style="grid-column:1/-1;margin:0">Keep a backup copy of your records in a safe place.</p><button class="btn-backup btn-backup-clear" onclick="clearAllData()">Clear all data</button></div></section>
 </div>
 
 <!-- ========== ስርጭት ========== -->
@@ -1988,7 +1977,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-card-title">🚚 Supplier loading register</div>
     <p class="advanced-muted">Record the supplier's morning loading notice for traceability. Also record the agent delivery separately in the Distribution section at the agreed agent price.</p>
     <div class="form-group"><label>Supplier</label><select id="ec-supplier"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
-    <div class="form-group"><label>Receiving agent</label><select id="ec-load-agent"><option>Betty</option><option>Ashenafi</option><option>Hulu</option><option>Gech</option><option>Marta</option></select></div>
+    <div class="form-group"><label>Receiving agent</label><select id="ec-load-agent"><option>Betty</option><option>Ashenafi</option><option>Hulu</option><option>Gech</option><option>Marta</option><option>Boss</option></select></div>
     <div class="form-group"><label>Textile / item</label><input id="ec-load-item" type="text" placeholder="Textile name"></div>
     <div class="form-grid-2"><div class="form-group"><label>Quantity</label><input id="ec-load-qty" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="form-group"><label>Unit</label><select id="ec-load-unit"><option>metres</option><option>kg</option><option>Other</option></select></div></div>
     <div class="form-grid-2"><div class="form-group"><label>Company price / unit (ETB)</label><input id="ec-load-price" type="number" min="0" step="0.01" placeholder="0.00"></div><div class="form-group"><label>Loading / notice reference</label><input id="ec-load-ref" type="text" placeholder="Receipt or reference"></div></div>
@@ -2040,8 +2029,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <script>
 // ============ DATA ============
-const MEMBERS = ["Betty","Ashenafi","Hulu","Gech","Marta"];
-const COLORS  = { Betty:"#C2185B", Ashenafi:"#E65100", Hulu:"#1565C0", Gech:"#00796B", Marta:"#6A1B9A" };
+const MEMBERS = ["Betty","Ashenafi","Hulu","Gech","Marta","Boss"];
+const COLORS  = { Betty:"#C2185B", Ashenafi:"#E65100", Hulu:"#1565C0", Gech:"#00796B", Marta:"#6A1B9A", Boss:"#8B5E34" };
 const STORAGE_KEY_DIST = "tt_dist_am";
 const STORAGE_KEY_PAYS = "tt_pays_am";
 const STORAGE_KEY_MATS = "tt_mats_am";
@@ -3006,6 +2995,7 @@ function toggleStickyNote(index,done){const rows=readStickyNotes();if(!rows[inde
 function deleteStickyNote(index){const rows=readStickyNotes();rows.splice(index,1);saveStickyNotes(rows);renderStickyNotes();}
 
 function renderDashboard() {
+  const dashboardDate=document.getElementById("dashboard-date"); if(dashboardDate) dashboardDate.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
   const totalDist   = distributions.reduce((s,d)=>s+d.totalAmount,0);
   const totalPaid   = payments.reduce((s,p)=>s+p.amount,0);
   const outstanding = totalDist - totalPaid;
@@ -3576,7 +3566,7 @@ function clearHistory(){if(!confirm("Clear the local change history? This will n
   "Supplier":"አቅራቢ","Opening balance":"የመነሻ ሂሳብ","Loading cost":"የጭነት ወጪ","Paid":"የተከፈለ","Outstanding":"ቀሪ ሂሳብ","Save opening balances":"የመነሻ ሂሳቦችን ያስቀምጡ","Supplier paid":"የተከፈለለት አቅራቢ",
   "Approved amount (ETB)":"የተፈቀደ መጠን (ብር)","Transfer reference":"የዝውውር ማጣቀሻ","Bank reference":"የባንክ ማጣቀሻ","Owner approval received for this transfer":"የባለቤቱ ፈቃድ ለዚህ ዝውውር ተገኝቷል","Record approved supplier payment":"የተፈቀደ የአቅራቢ ክፍያ ይመዝግቡ","No supplier transfers recorded yet.":"እስካሁን የአቅራቢ ዝውውር አልተመዘገበም።",
   "PDF daily and weekly report maker":"የዕለትና የሳምንት PDF ሪፖርት ማዘጋጃ","Daily report date":"የዕለታዊ ሪፖርት ቀን","Create Daily PDF":"ዕለታዊ PDF ፍጠር","Week from":"ሳምንቱ ከ","Week to":"ሳምንቱ እስከ","Create Weekly PDF":"ሳምንታዊ PDF ፍጠር","Daily reports are delivered as PDF files only. Choose “Save as PDF” in the print window, then send the PDF to the owner. Weekly agent statements can also be saved as PDFs.":"ዕለታዊ ሪፖርቶች PDF ብቻ ናቸው። በማተሚያ መስኮቱ “Save as PDF” ይምረጡና PDF ፋይሉን ለባለቤቱ ይላኩ። የሳምንታዊ የወኪል መግለጫዎችም PDF ሆነው ሊቀመጡ ይችላሉ።",
-  "Receive and verify supplier loading notices":"የአቅራቢ ጭነት መረጃ ይቀበሉና ያረጋግጡ","Record all five agents' morning deliveries":"የአምስቱንም ወኪሎች የጠዋት ርክክብ ይመዝግቡ","Check agent delivery prices used":"የወኪል ርክክብ ዋጋዎችን ያረጋግጡ","Collect all five agents' balances by 1:00 PM":"እስከ 7፡00 ሰዓት የአምስቱንም ወኪሎች ሂሳብ ያረጋግጡ","Compare reported balances with app balances":"የተነገሩትን ሂሳቦች ከመተግበሪያው ሂሳብ ጋር ያወዳድሩ","Prepare supplier payment plan for owner approval":"ለባለቤቱ ማጽደቅ የአቅራቢ ክፍያ ዕቅድ ያዘጋጁ","Record approved payments and supporting references":"የተፈቀዱ ክፍያዎችንና ማስረጃዎችን ይመዝግቡ","Send daily report and five agent balance statements":"ዕለታዊ ሪፖርትና የአምስቱን ወኪሎች የሂሳብ መግለጫ ይላኩ",
+  "Receive and verify supplier loading notices":"የአቅራቢ ጭነት መረጃ ይቀበሉና ያረጋግጡ","Record all six agents' morning deliveries":"የአምስቱንም ወኪሎች የጠዋት ርክክብ ይመዝግቡ","Check agent delivery prices used":"የወኪል ርክክብ ዋጋዎችን ያረጋግጡ","Collect all six agents' balances by 1:00 PM":"እስከ 7፡00 ሰዓት የአምስቱንም ወኪሎች ሂሳብ ያረጋግጡ","Compare reported balances with app balances":"የተነገሩትን ሂሳቦች ከመተግበሪያው ሂሳብ ጋር ያወዳድሩ","Prepare supplier payment plan for owner approval":"ለባለቤቱ ማጽደቅ የአቅራቢ ክፍያ ዕቅድ ያዘጋጁ","Record approved payments and supporting references":"የተፈቀዱ ክፍያዎችንና ማስረጃዎችን ይመዝግቡ","Send daily report and five agent balance statements":"ዕለታዊ ሪፖርትና የአምስቱን ወኪሎች የሂሳብ መግለጫ ይላኩ",
   "Morning duties":"የጠዋት ሥራዎች","Receive loading information from Freestyle, Orient, Hibo and Hanlin.":"ከFreestyle፣ Orient፣ Hibo እና Hanlin የጭነት መረጃ ይቀበሉ።","Record each delivery against the correct agent and verify quantity, textile, unit and agreed agent delivery price.":"እያንዳንዱን ርክክብ ከትክክለኛው ወኪል ጋር ይመዝግቡ፤ መጠን፣ ጨርቅ፣ መለኪያና የተስማሙበትን ዋጋ ያረጋግጡ።","Record the agent delivery in Boss Management and ensure the agent records shop activity in Fabric Shop Tracker.":"የወኪሉን ርክክብ በBoss Management ይመዝግቡ፤ ወኪሉም የሱቅ እንቅስቃሴውን በFabric Shop Tracker እንዲመዘግብ ያረጋግጡ።","Keep the supplier loading information/receipt as evidence.":"የአቅራቢውን የጭነት መረጃ/ደረሰኝ እንደ ማስረጃ ያስቀምጡ።",
   "Contact Betty, Ashenafi, Hulu, Gech and Marta individually by 1:00 PM.":"እስከ 7፡00 ሰዓት Betty፣ Ashenafi፣ Hulu፣ Gech እና Martaን በተናጠል ያነጋግሩ።","Ask each agent for money collected today, payments sent to the business and their current outstanding balance.":"እያንዳንዱን ወኪል ዛሬ ስለሰበሰበው ገንዘብ፣ ለንግዱ ስለላከው ክፍያና ስለአሁኑ ቀሪ ዕዳ ይጠይቁ።","Compare the agent's reported balance with this application's balance.":"ወኪሉ የገለጸውን ሂሳብ ከዚህ መተግበሪያ ሂሳብ ጋር ያወዳድሩ።","Record any difference and report it to the owner. Never alter a balance merely to make it match.":"ልዩነት ካለ ይመዝግቡና ለባለቤቱ ያሳውቁ። ሂሳቡ እንዲመሳሰል ብለው ብቻ አይቀይሩት።",
   "Prepare the amounts due to each supplier and the proposed transfer plan.":"ለእያንዳንዱ አቅራቢ የሚከፈለውን መጠንና የዝውውር ዕቅድ ያዘጋጁ።","Do not transfer money without the owner's approval.":"የባለቤቱ ፈቃድ ሳይኖር ገንዘብ አያስተላልፉ።","Supplier prices are checked when a company announces a change, not as a daily task.":"የአቅራቢ ዋጋ ለውጥ ሲኖር ይፈትሹ፤ ይህ የዕለት ተዕለት ሥራ አይደለም።","Obtain owner approval for the revised agent delivery price before informing all five agents.":"ለአምስቱም ወኪሎች ከማሳወቅዎ በፊት አዲሱን የርክክብ ዋጋ ከባለቤቱ ያጽድቁ።",

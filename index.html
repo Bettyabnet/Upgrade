@@ -1663,6 +1663,14 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
   <div class="material-list" id="material-list"></div>
 
+  <section class="form-card" id="boss-store-dashboard">
+    <div class="form-card-title">🏬 Boss Store Stock Dashboard</div>
+    <p class="advanced-muted">Live quantities from stock receipts, deliveries and recorded store returns.</p>
+    <div id="boss-stock-kpis" class="employee-grid"></div>
+    <div id="boss-stock-table"></div>
+    <div class="form-card-title" style="margin-top:18px">Recent stock activity</div>
+    <div id="boss-stock-recent"></div>
+  </section>
 
 </div>
 
@@ -2618,7 +2626,7 @@ function showTab(id, btn, slideDirection) {
     }
   }
   if (id === "dashboard") renderDashboard();
-  if (id === "materials") renderMaterials();
+  if (id === "materials") { renderMaterials(); renderBossStockDashboard(); }
   if (id === "records")   { renderDistRecords(); renderPayRecords(); }
   if (id === "members")   renderMembers();
   if (id === "payment")   updatePayBalance();
@@ -3300,6 +3308,20 @@ function renderStock(){
   const recent=stockMoves.slice(0,15);
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
 }
+function renderBossStockDashboard(){
+ const kpis=document.getElementById("boss-stock-kpis"),table=document.getElementById("boss-stock-table"),recent=document.getElementById("boss-stock-recent");
+ if(!kpis||!table||!recent)return;
+ const received=stockMoves.filter(m=>m.type==="in"&&!m.isReturn);
+ const delivered=stockMoves.filter(m=>m.type==="out"&&String(m.notes||"").includes("Boss Store"));
+ const returned=stockMoves.filter(m=>m.type==="in"&&m.isReturn);
+ const sum=arr=>arr.reduce((n,m)=>n+Number(m.qty||0),0);
+ const totalLabel=arr=>{const groups={};arr.forEach(m=>{const k=m.unit||"Other";groups[k]=(groups[k]||0)+Number(m.qty||0)});return Object.entries(groups).map(([u,n])=>n.toLocaleString("en-US",{maximumFractionDigits:2})+" "+u).join(" · ")||"0";};
+ kpis.innerHTML=[["Received items",totalLabel(received)],["Delivered items",totalLabel(delivered)],["Returned items",totalLabel(returned)],["Remaining stock",totalLabel(materials.flatMap(m=>[...new Set(stockMoves.filter(x=>String(x.materialId)===String(m.id)).map(x=>x.unit))].map(u=>({unit:u,qty:getStockFor(m.id,u).qty}))))]].map(([a,b])=>'<div class="employee-stat"><small>'+a+'</small><strong style="font-size:17px">'+b+'</strong></div>').join("");
+ const rows=[];
+ materials.forEach(m=>{const units=[...new Set(stockMoves.filter(x=>String(x.materialId)===String(m.id)).map(x=>x.unit))];units.forEach(u=>{const st=getStockFor(m.id,u),r=received.filter(x=>String(x.materialId)===String(m.id)&&x.unit===u),d=delivered.filter(x=>String(x.materialId)===String(m.id)&&x.unit===u),ret=returned.filter(x=>String(x.materialId)===String(m.id)&&x.unit===u);rows.push('<tr><td>'+escapeHTML(m.name)+'</td><td>'+escapeHTML(u)+'</td><td>'+sum(r).toLocaleString("en-US",{maximumFractionDigits:2})+'</td><td>'+sum(d).toLocaleString("en-US",{maximumFractionDigits:2})+'</td><td>'+sum(ret).toLocaleString("en-US",{maximumFractionDigits:2})+'</td><td><strong>'+st.qty.toLocaleString("en-US",{maximumFractionDigits:2})+'</strong></td></tr>')})});
+ table.innerHTML='<div style="overflow-x:auto"><table class="advanced-table"><thead><tr><th>Material</th><th>Unit</th><th>Received</th><th>Delivered</th><th>Returned</th><th>Remaining</th></tr></thead><tbody>'+(rows.join("")||'<tr><td colspan="6">No Boss Store stock movements recorded yet.</td></tr>')+'</tbody></table></div>';
+ recent.innerHTML=stockMoves.slice(0,8).map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.isReturn?"Returned":m.type==="in"?"Received":"Delivered")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+Number(m.qty).toLocaleString("en-US",{maximumFractionDigits:2})+' '+escapeHTML(m.unit)+'</div></div></div>').join("")||'<p class="advanced-muted">No stock activity yet.</p>';
+}
 function periodFilter(rows){const from=document.getElementById("report-from")?.value||"",to=document.getElementById("report-to")?.value||"";return rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));}
 function renderMonthlySummary(){
   const monthEl=document.getElementById("report-month");
@@ -3787,6 +3809,11 @@ function addStoreReturn(){
  const date=document.getElementById("sr-date").value||getToday(),agent=document.getElementById("sr-agent").value,manager=document.getElementById("sr-manager").value.trim(),item=document.getElementById("sr-item").value.trim(),qty=Number(document.getElementById("sr-qty").value),unit=document.getElementById("sr-unit").value,condition=document.getElementById("sr-condition").value,reference=document.getElementById("sr-ref").value.trim(),notes=document.getElementById("sr-notes").value.trim();
  if(!manager||!item||!Number.isFinite(qty)||qty<=0){showToast("Enter manager name, material and a quantity greater than zero.");return;}
  const rows=storeReturnRows();rows.unshift({id:Date.now(),date,agent,manager,item,qty,unit,condition,reference,notes,receivedAt:new Date().toISOString()});
+ const matched=materials.find(m=>String(m.name||"").trim().toLowerCase()===item.toLowerCase());
+ if(matched){
+  stockMoves.unshift({id:Date.now()+1,materialId:Number(matched.id),item:matched.name,type:"in",unit,qty,unitCost:0,date,notes:"Store return from "+agent,isReturn:true,returnId:rows[0].id});
+  saveAdvancedData();
+ }
  if(!ecWrite(STORE_RETURN_KEY,rows))return;
  ["sr-item","sr-qty","sr-ref","sr-notes"].forEach(id=>document.getElementById(id).value="");
  auditEvent("Material returned to store",agent+" → "+item+" · "+qty+" "+unit+" · received by "+manager);renderStoreReturns();showToast("Store return recorded successfully.");

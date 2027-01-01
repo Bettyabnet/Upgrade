@@ -1471,6 +1471,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .members-activity-value.positive,.members-balance .positive{color:var(--green)}
 .members-empty{padding:9px 0 1px;color:var(--text3);font-size:11px}
 @media(max-width:370px){.members-account-card{padding:12px 10px}.members-activity-row{grid-template-columns:47px 64px minmax(0,1fr) auto;gap:5px}.members-balance strong{font-size:14px}}
+.owner-use-note{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--bg2);color:var(--text2);font-size:12px;border:1px solid var(--border)}
 </style>
 
 </head>
@@ -1712,7 +1713,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       </div>
       <div class="form-group">
         <label>አባል *</label>
-        <select id="f-member">
+        <select id="f-member" onchange="updateDistributionMemberMode()">
           <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
         </select>
       </div>
@@ -1747,7 +1748,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <input type="number" id="f-per-roll" placeholder="ለምሳሌ፡ 22.85" step="0.01" oninput="updateCalc()">
     <div class="hint" id="hint-per-unit">በአንድ ክፍል ያለ ሜትር</div>
   </div>
-  <div class="form-group">
+  <div class="form-group" id="distribution-price-group">
     <label id="label-price">ዋጋ / <span id="unit-display">ሜትር</span> (ብር) *</label>
     <input type="number" id="f-price" placeholder="ለምሳሌ፡ 260" step="0.01" oninput="updateCalc()">
   </div>
@@ -1785,7 +1786,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group">
         <label>አባል *</label>
         <select id="p-member" onchange="updatePayBalance()">
-          <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
+          <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
         </select>
       </div>
     </div>
@@ -2645,6 +2646,15 @@ function selectEditIncUnit(val, el) {
 }
 
 // ============ CALCULATION ============
+function updateDistributionMemberMode() {
+  const isBoss = document.getElementById("f-member").value === "Boss";
+  const priceGroup = document.getElementById("distribution-price-group");
+  if (priceGroup) priceGroup.style.display = isBoss ? "none" : "";
+  const priceInput = document.getElementById("f-price");
+  if (isBoss && priceInput) priceInput.value = "";
+  updateCalc();
+}
+
 function updateCalc() {
   const rolls   = parseFloat(document.getElementById("f-rolls").value)    || 0;
   const perRoll = parseFloat(document.getElementById("f-per-roll").value) || 0;
@@ -2652,6 +2662,7 @@ function updateCalc() {
   const box     = document.getElementById("calc-box");
   if (!rolls || !perRoll || !price) { box.style.display="none"; return; }
   const totalQty = rolls * perRoll;
+  if (document.getElementById("f-member").value === "Boss") { box.style.display = "none"; return; }
   const total    = totalQty * price;
   box.style.display = "block";
   document.getElementById("c-rolls").textContent     = rolls + " ሮሎች";
@@ -2663,7 +2674,8 @@ function updateCalc() {
 
 // ============ BALANCE ============
 function getMemberBalance(name) {
-  const totalDist = distributions.filter(d=>d.member===name).reduce((s,d)=>s+d.totalAmount,0);
+  if (name === "Boss") return { totalDist: 0, totalPaid: 0, outstanding: 0 };
+  const totalDist = distributions.filter(d=>d.member===name && d.member!=="Boss").reduce((s,d)=>s+d.totalAmount,0);
   const totalPaid = payments.filter(p=>p.member===name).reduce((s,p)=>s+p.amount,0);
   return { totalDist, totalPaid, outstanding: totalDist - totalPaid };
 }
@@ -2685,37 +2697,42 @@ function addDistribution() {
   const materialId = document.getElementById("f-item").value;
   const rolls   = parseFloat(document.getElementById("f-rolls").value);
   const perRoll = parseFloat(document.getElementById("f-per-roll").value);
-  const price   = parseFloat(document.getElementById("f-price").value);
+  const member = document.getElementById("f-member").value;
+  const isBoss = member === "Boss";
+  const price = isBoss ? null : parseFloat(document.getElementById("f-price").value);
   
-  if (!materialId||!rolls||!perRoll||!price) { showToast("⚠️ ሁሉንም አስፈላጊ መረጃዎች ይሙሉ"); return; }
+  if (!materialId||!rolls||!perRoll||(!isBoss && (!price || price <= 0))) { showToast("⚠️ ሁሉንም አስፈላጊ መረጃዎች ይሙሉ"); return; }
   
   const mat = materials.find(m => m.id == materialId);
   const itemName = mat ? mat.name : "Unknown";
   
   const totalQty    = rolls * perRoll;
-  const totalAmount = totalQty * price;
+  const totalAmount = isBoss ? 0 : totalQty * price;
   const distributionId=Date.now();
-  distributions.unshift({
+  const record = {
     id: distributionId,
     date:   document.getElementById("f-date").value,
-    member: document.getElementById("f-member").value,
-    item: itemName, rolls, perRoll, price, totalQty, totalAmount,
+    member,
+    item: itemName, rolls, perRoll, totalQty, totalAmount,
     unit: selectedUnit,
     unitCost: 0,
     notes:  document.getElementById("f-notes").value.trim()
-  });
+  };
+  if (!isBoss) record.price = price;
+  distributions.unshift(record);
   save();
-  auditEvent("Distribution added",itemName+" · "+totalQty+" "+selectedUnit+" · "+fmtFull(totalAmount));
+  auditEvent(isBoss ? "Owner material recorded" : "Distribution added",itemName+" · "+totalQty+" "+selectedUnit+(isBoss ? " · Owner use (no charge)" : " · "+fmtFull(totalAmount)));
   document.getElementById("f-item").value     = "";
   document.getElementById("f-rolls").value    = "";
   document.getElementById("f-per-roll").value = "";
   document.getElementById("f-price").value    = "";
   document.getElementById("f-notes").value    = "";
   document.getElementById("calc-box").style.display = "none";
-  showToast("✅ ስርጭት ተመዝግቧል — " + fmtFull(totalAmount));
+  showToast(isBoss ? "✅ Boss የራሱ ጨርቅ ተመዝግቧል — ዋጋ/ክፍያ አይመዘገብም" : "✅ ስርጭት ተመዝግቧል — " + fmtFull(totalAmount));
 }
 
 function addPayment() {
+  if (document.getElementById("p-member").value === "Boss") { showToast("Boss is an owner account. Payments are not recorded."); return; }
   const amount = parseFloat(document.getElementById("p-amount").value);
   if (!amount||amount<=0) { showToast("⚠️ ትክክለኛ መጠን ያስገቡ"); return; }
   let method = selectedMethod;
@@ -2763,10 +2780,12 @@ function saveDistEdit() {
   if (!dist) return;
   const rolls = parseFloat(document.getElementById("edit-dist-rolls").value);
   const perRoll = parseFloat(document.getElementById("edit-dist-per-roll").value);
-  const price = parseFloat(document.getElementById("edit-dist-price").value);
-  if (!rolls || !perRoll || !price) { showToast("⚠️ ትክክለኛ መረጃ ያስገቡ"); return; }
+  const nextMember = document.getElementById("edit-dist-member").value;
+  const isBoss = nextMember === "Boss";
+  const price = isBoss ? null : parseFloat(document.getElementById("edit-dist-price").value);
+  if (!rolls || !perRoll || (!isBoss && (!price || price <= 0))) { showToast("⚠️ ትክክለኛ መረጃ ያስገቡ"); return; }
   const totalQty = rolls * perRoll;
-  const totalAmount = totalQty * price;
+  const totalAmount = isBoss ? 0 : totalQty * price;
   const nextItem=document.getElementById("edit-dist-item").value;
   const nextUnit=document.getElementById("edit-dist-unit").value;
   let linked=null;
@@ -2782,12 +2801,12 @@ function saveDistEdit() {
     }
   }
   dist.date = document.getElementById("edit-dist-date").value;
-  dist.member = document.getElementById("edit-dist-member").value;
+  dist.member = nextMember;
   dist.item = nextItem;
   dist.unit = nextUnit;
   dist.rolls = rolls;
   dist.perRoll = perRoll;
-  dist.price = price;
+  if (isBoss) delete dist.price; else dist.price = price;
   dist.totalQty = totalQty;
   dist.totalAmount = totalAmount;
   dist.notes = document.getElementById("edit-dist-notes").value;
@@ -3123,12 +3142,9 @@ function renderDistRecords() {
         <div class="info-box"><div class="info-lbl">ሮሎች</div><div class="info-val">${d.rolls}</div></div>
         <div class="info-box"><div class="info-lbl">በክፍል</div><div class="info-val">${d.perRoll} ${d.unit}</div></div>
         <div class="info-box"><div class="info-lbl">ጠቅላላ</div><div class="info-val">${d.totalQty.toLocaleString("en-US",{maximumFractionDigits:2})} ${d.unit}</div></div>
-        <div class="info-box"><div class="info-lbl">ዋጋ/${d.unit}</div><div class="info-val">${fmtFull(d.price)}</div></div>
+        ${d.member === "Boss" ? '<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>' : '<div class="info-box"><div class="info-lbl">ዋጋ/${d.unit}</div><div class="info-val">${fmtFull(d.price)}</div></div>'}
       </div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)">
-        <div style="font-size:15px;color:var(--text3)">${d.rolls} × ${d.perRoll}${d.unit} × ${fmtFull(d.price)}</div>
-        <div style="font-size:20px;font-weight:900;color:var(--red)">${fmtFull(d.totalAmount)}</div>
-      </div>
+      ${d.member === "Boss" ? '<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>' : '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">${d.rolls} × ${d.perRoll}${d.unit} × ${fmtFull(d.price)}</div><div style="font-size:20px;font-weight:900;color:var(--red)">${fmtFull(d.totalAmount)}</div></div>'}
       ${d.notes?`<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 ${d.notes}</div>`:""}
     </div>`).join("");
 }

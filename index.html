@@ -1501,7 +1501,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group">
       <label>አባል</label>
       <select id="edit-dist-member" class="form-input">
-        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option><option>Boss</option>
+        <option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
       </select>
     </div>
     <div class="form-group">
@@ -1877,7 +1877,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="sub-dist">
     <div class="filter-row">
       <select class="filter-input" id="rd-member" onchange="renderDistRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option><option>Boss</option>
+        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
       </select>
       <input type="date" class="filter-input" id="rd-date" onchange="renderDistRecords()">
       <button class="clear-btn" onclick="clearDistFilter()">አጽዳ</button>
@@ -1889,7 +1889,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div id="sub-pays" style="display:none">
     <div class="filter-row">
       <select class="filter-input" id="rp-member" onchange="renderPayRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option><option>Boss</option>
+        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
       </select>
       <input type="date" class="filter-input" id="rp-date" onchange="renderPayRecords()">
       <button class="clear-btn" onclick="clearPayFilter()">አጽዳ</button>
@@ -2551,6 +2551,13 @@ function clearAllData() {
 }
 
 // ============ HELPERS ============
+function moneyNumber(value) {
+  const n=Number(value);
+  return Number.isFinite(n) ? Math.round((n + Number.EPSILON) * 100) / 100 : 0;
+}
+function sumMoney(rows, getter) {
+  return rows.reduce((sum,row)=>sum+Math.round(moneyNumber(getter(row))*100),0)/100;
+}
 function fmt(n) {
   n = Number(n || 0);
   if (Math.abs(n) >= 1000000) return "ብር " + (n/1000000).toFixed(2) + "M";
@@ -2695,7 +2702,7 @@ function updateCalc() {
   if (!rolls || !perRoll || !price) { box.style.display="none"; return; }
   const totalQty = rolls * perRoll;
   if (document.getElementById("f-member").value === "Boss") { box.style.display = "none"; return; }
-  const total    = totalQty * price;
+  const total    = moneyNumber(totalQty * price);
   box.style.display = "block";
   document.getElementById("c-rolls").textContent     = rolls + " ሮሎች";
   document.getElementById("c-per-roll").textContent  = perRoll + " " + selectedUnit;
@@ -2707,8 +2714,8 @@ function updateCalc() {
 // ============ BALANCE ============
 function getMemberBalance(name) {
   if (name === "Boss") return { totalDist: 0, totalPaid: 0, outstanding: 0 };
-  const totalDist = distributions.filter(d=>d.member===name && d.member!=="Boss").reduce((s,d)=>s+d.totalAmount,0);
-  const totalPaid = payments.filter(p=>p.member===name).reduce((s,p)=>s+p.amount,0);
+  const totalDist = sumMoney(distributions.filter(d=>d.member===name && d.member!=="Boss"),d=>d.totalAmount);
+  const totalPaid = sumMoney(payments.filter(p=>p.member===name),p=>p.amount);
   return { totalDist, totalPaid, outstanding: totalDist - totalPaid };
 }
 
@@ -2747,7 +2754,7 @@ function addDistribution() {
     if (totalQty > available.qty + 0.000001) { showToast("Not enough Boss Store stock. Available: " + available.qty.toLocaleString("en-US",{maximumFractionDigits:2}) + " " + selectedUnit); return; }
     linkedStockMove = {id:Date.now()+Math.floor(Math.random()*1000),materialId:Number(materialId),item:itemName,type:"out",unit:selectedUnit,qty:totalQty,unitCost:0,date:document.getElementById("f-date").value||getToday(),notes:"Delivery to "+member+" · "+source};
   }
-  const totalAmount = isBoss ? 0 : totalQty * price;
+  const totalAmount = isBoss ? 0 : moneyNumber(totalQty * price);
   const distributionId=Date.now();
   const record = {
     id: distributionId,
@@ -2775,7 +2782,7 @@ function addDistribution() {
 
 function addPayment() {
   if (document.getElementById("p-member").value === "Boss") { showToast("Boss is an owner account. Payments are not recorded."); return; }
-  const amount = parseFloat(document.getElementById("p-amount").value);
+  const amount = moneyNumber(document.getElementById("p-amount").value);
   if (!amount||amount<=0) { showToast("⚠️ ትክክለኛ መጠን ያስገቡ"); return; }
   let method = selectedMethod;
   if (method === "ሌላ") {
@@ -2829,7 +2836,7 @@ function saveDistEdit() {
   const price = isBoss ? null : parseFloat(document.getElementById("edit-dist-price").value);
   if (!rolls || !perRoll || (!isBoss && (!price || price <= 0))) { showToast("⚠️ ትክክለኛ መረጃ ያስገቡ"); return; }
   const totalQty = rolls * perRoll;
-  const totalAmount = isBoss ? 0 : totalQty * price;
+  const totalAmount = isBoss ? 0 : moneyNumber(totalQty * price);
   const nextItem=document.getElementById("edit-dist-item").value;
   const nextUnit=document.getElementById("edit-dist-unit").value;
   let linked=null;
@@ -2946,7 +2953,7 @@ function deleteDist(id) {
   const record=distributions.find(d=>d.id===id);
   if(record&&record.stockMoveId){
     const move=stockMoves.find(m=>m.id===record.stockMoveId);
-    if(move){stockMoves=stockMoves.filter(m=>m.id!==move.id);stockMoves.unshift({id:Date.now(),materialId:move.materialId,item:move.item,type:"in",unit:move.unit,qty:move.qty,unitCost:0,date:getToday(),notes:"Reversal of deleted distribution "+id});saveAdvancedData();}
+    if(move){stockMoves=stockMoves.filter(m=>m.id!==move.id);stockMoves.unshift({id:Date.now(),materialId:move.materialId,item:move.item,type:"in",unit:move.unit,qty:move.qty,unitCost:0,date:getToday(),notes:"Reversal of deleted distribution "+id,isReversal:true});saveAdvancedData();}
   }
   distributions = distributions.filter(d=>d.id!==id);
   save(); auditEvent("Distribution deleted","Record "+id+"; linked stock movement reversed"); renderDistRecords(); renderDashboard();  showToast("🗑️ ተሰርዟል");
@@ -3094,8 +3101,8 @@ function deleteStickyNote(index){const rows=readStickyNotes();rows.splice(index,
 
 function renderDashboard() {
   const dashboardDate=document.getElementById("dashboard-date"); if(dashboardDate) dashboardDate.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-  const totalDist   = distributions.reduce((s,d)=>s+d.totalAmount,0);
-  const totalPaid   = payments.reduce((s,p)=>s+p.amount,0);
+  const totalDist   = sumMoney(distributions,d=>d.totalAmount);
+  const totalPaid   = sumMoney(payments,p=>p.amount);
   const outstanding = totalDist - totalPaid;
   animateDashboardNumber(document.getElementById("d-total"),totalDist,true);
   animateDashboardNumber(document.getElementById("d-paid"),totalPaid,true);
@@ -3262,8 +3269,8 @@ function auditEvent(action, detail) {
   try { localStorage.setItem(STORAGE_KEY_AUDIT,JSON.stringify(auditHistory)); } catch(e) {}
 }
 function getStockFor(materialId, unit) {
-  const moves=stockMoves.filter(m=>String(m.materialId)===String(materialId)&&(!unit||m.unit===unit));
-  const qty=moves.reduce((sum,m)=>sum+(m.type==="in"?Number(m.qty): -Number(m.qty)),0);
+  const moves=stockMoves.filter(m=>String(m.materialId)===String(materialId)&&(!unit||m.unit===unit)&&(m.type==="in"||m.type==="out")&&Number.isFinite(Number(m.qty))&&Number(m.qty)>0);
+  const qty=moves.reduce((sum,m)=>sum+(m.type==="in"?Number(m.qty):m.type==="out"?-Number(m.qty):0),0);
   const ins=moves.filter(m=>m.type==="in"&&Number(m.unitCost)>0);
   const costQty=ins.reduce((sum,m)=>sum+Number(m.qty),0);
   const costValue=ins.reduce((sum,m)=>sum+Number(m.qty)*Number(m.unitCost||0),0);
@@ -3336,7 +3343,7 @@ function addBossOpeningStock(){
 function renderBossStockDashboard(){
  const kpis=document.getElementById("boss-stock-kpis"),table=document.getElementById("boss-stock-table"),recent=document.getElementById("boss-stock-recent");
  if(!kpis||!table||!recent)return;
- const received=stockMoves.filter(m=>m.type==="in"&&!m.isReturn);
+ const received=stockMoves.filter(m=>m.type==="in"&&!m.isReturn&&!m.isReversal&&!String(m.notes||"").startsWith("Reversal of deleted distribution"));
  const delivered=stockMoves.filter(m=>m.type==="out"&&String(m.notes||"").includes("Boss Store"));
  const returned=stockMoves.filter(m=>m.type==="in"&&m.isReturn);
  const sum=arr=>arr.reduce((n,m)=>n+Number(m.qty||0),0);
@@ -3369,8 +3376,8 @@ function renderMonthlySummary(){
   }
   let grandDist=0,grandPaid=0;
   body.innerHTML=members.map(member=>{
-    const dist=monthDist.filter(d=>d.member===member).reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
-    const paid=monthPays.filter(p=>p.member===member).reduce((sum,p)=>sum+Number(p.amount||0),0);
+    const dist=sumMoney(monthDist.filter(d=>d.member===member),d=>d.totalAmount);
+    const paid=sumMoney(monthPays.filter(p=>p.member===member),p=>p.amount);
     grandDist+=dist;grandPaid+=paid;
     return "<tr><td>"+escapeHTML(member)+"</td><td>"+fmtFull(dist)+"</td><td>"+fmtFull(paid)+"</td><td>"+fmtFull(dist-paid)+"</td></tr>";
   }).join("");
@@ -3385,8 +3392,8 @@ function exportMonthlyMemberPDF(){
   const money=v=>"ETB "+Number(v||0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2});
   const ds=distributions.filter(d=>String(d.date||"").slice(0,7)===month&&d.member===member);
   const ps=payments.filter(p=>String(p.date||"").slice(0,7)===month&&p.member===member);
-  const distTotal=ds.reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
-  const payTotal=ps.reduce((sum,p)=>sum+Number(p.amount||0),0);
+  const distTotal=sumMoney(ds,d=>d.totalAmount);
+  const payTotal=sumMoney(ps,p=>p.amount);
   const monthLabel=new Date(month+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const w=window.open("","_blank");
   if(!w){showToast("Please allow pop-ups to create the PDF report.");return;}
@@ -3434,10 +3441,10 @@ function exportMonthlyMemberPDF(){
 
 function renderReports(){
   const ds=periodFilter(distributions),ps=periodFilter(payments);
-  const sales=ds.reduce((a,d)=>a+Number(d.totalAmount||0),0),paid=ps.reduce((a,p)=>a+Number(p.amount||0),0);
+  const sales=sumMoney(ds,d=>d.totalAmount),paid=sumMoney(ps,p=>p.amount);
   const known=ds.filter(d=>Number(d.unitCost)>0);
-  const cogs=known.reduce((a,d)=>a+Number(d.totalQty||0)*Number(d.unitCost||0),0);
-  const revenueKnown=known.reduce((a,d)=>a+Number(d.totalAmount||0),0);
+  const cogs=sumMoney(known,d=>Number(d.totalQty||0)*Number(d.unitCost||0));
+  const revenueKnown=sumMoney(known,d=>d.totalAmount);
   const profit=revenueKnown-cogs;
   document.getElementById("r-sales").textContent=fmtFull(sales);
   document.getElementById("r-payments").textContent=fmtFull(paid);
@@ -3463,8 +3470,8 @@ function exportReportCSV(){
   members.forEach((member,index)=>{
     const md=ds.filter(d=>d.member===member);
     const mp=ps.filter(p=>p.member===member);
-    const distTotal=md.reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
-    const payTotal=mp.reduce((sum,p)=>sum+Number(p.amount||0),0);
+    const distTotal=sumMoney(md,d=>d.totalAmount);
+    const payTotal=sumMoney(mp,p=>p.amount);
     if(index) rows.push("");
     add("MEMBER",member);
     add("DISTRIBUTIONS");
@@ -3500,8 +3507,8 @@ function exportReportPDF(){
   const monthlyMembers=[...new Set([...MEMBERS,...monthlyDist.map(d=>d.member),...monthlyPays.map(p=>p.member)])];
   let monthlyGrandDist=0,monthlyGrandPaid=0;
   const monthlyRows=monthlyMembers.map(member=>{
-    const dTotal=monthlyDist.filter(d=>d.member===member).reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
-    const pTotal=monthlyPays.filter(p=>p.member===member).reduce((sum,p)=>sum+Number(p.amount||0),0);
+    const dTotal=sumMoney(monthlyDist.filter(d=>d.member===member),d=>d.totalAmount);
+    const pTotal=sumMoney(monthlyPays.filter(p=>p.member===member),p=>p.amount);
     monthlyGrandDist+=dTotal;monthlyGrandPaid+=pTotal;
     return "<tr><td>"+esc(member)+"</td><td>"+money(dTotal)+"</td><td>"+money(pTotal)+"</td><td>"+money(dTotal-pTotal)+"</td></tr>";
   }).join("");
@@ -3516,8 +3523,8 @@ function exportReportPDF(){
   let sections="";
   members.forEach(member=>{
     const md=ds.filter(d=>d.member===member),mp=ps.filter(p=>p.member===member);
-    const distTotal=md.reduce((sum,d)=>sum+Number(d.totalAmount||0),0);
-    const payTotal=mp.reduce((sum,p)=>sum+Number(p.amount||0),0);
+    const distTotal=sumMoney(md,d=>d.totalAmount);
+    const payTotal=sumMoney(mp,p=>p.amount);
     sections+=`<section class="member">
       <h2>${esc(member)}</h2>
       <h3>Distribution</h3>
@@ -3834,12 +3841,12 @@ function addStoreReturn(){
  const date=document.getElementById("sr-date").value||getToday(),agent=document.getElementById("sr-agent").value,manager=document.getElementById("sr-manager").value.trim(),item=document.getElementById("sr-item").value.trim(),qty=Number(document.getElementById("sr-qty").value),unit=document.getElementById("sr-unit").value,condition=document.getElementById("sr-condition").value,reference=document.getElementById("sr-ref").value.trim(),notes=document.getElementById("sr-notes").value.trim();
  if(!manager||!item||!Number.isFinite(qty)||qty<=0){showToast("Enter manager name, material and a quantity greater than zero.");return;}
  const rows=storeReturnRows();rows.unshift({id:Date.now(),date,agent,manager,item,qty,unit,condition,reference,notes,receivedAt:new Date().toISOString()});
+ if(!ecWrite(STORE_RETURN_KEY,rows))return;
  const matched=materials.find(m=>String(m.name||"").trim().toLowerCase()===item.toLowerCase());
  if(matched){
   stockMoves.unshift({id:Date.now()+1,materialId:Number(matched.id),item:matched.name,type:"in",unit,qty,unitCost:0,date,notes:"Store return from "+agent,isReturn:true,returnId:rows[0].id});
   saveAdvancedData();
  }
- if(!ecWrite(STORE_RETURN_KEY,rows))return;
  ["sr-item","sr-qty","sr-ref","sr-notes"].forEach(id=>document.getElementById(id).value="");
  auditEvent("Material returned to store",agent+" → "+item+" · "+qty+" "+unit+" · received by "+manager);renderStoreReturns();showToast("Store return recorded successfully.");
 }
@@ -3914,9 +3921,9 @@ function supplierLedgerRows(){
  const opening=ecRead(EC_SUP_OPEN_KEY,{}),loads=ecRead(EC_LOAD_KEY,[]),pays=ecRead(EC_SUP_PAY_KEY,[]);
  return EC_SUPPLIERS.map(function(name){
   const start=Number(opening[name]||0);
-  const loaded=loads.filter(function(x){return x.supplier===name}).reduce(function(a,x){return a+Number(x.qty||0)*Number(x.price||0)},0);
-  const paid=pays.filter(function(x){return x.supplier===name}).reduce(function(a,x){return a+Number(x.amount||0)},0);
-  return {name:name,opening:start,loaded:loaded,paid:paid,balance:start+loaded-paid};
+  const loaded=sumMoney(loads.filter(function(x){return x.supplier===name}),x=>Number(x.qty||0)*Number(x.price||0));
+  const paid=sumMoney(pays.filter(function(x){return x.supplier===name}),x=>x.amount);
+  return {name:name,opening:moneyNumber(start),loaded:loaded,paid:paid,balance:moneyNumber(start+loaded-paid)};
  });
 }
 function renderSupplierLedger(){
@@ -3927,11 +3934,12 @@ function renderSupplierLedger(){
  if(hist)hist.innerHTML=pays.slice(0,10).map(function(x){return '<div class="employee-load-row"><strong>'+ecEsc(x.supplier)+' · '+ecMoney(x.amount)+'</strong><br>'+ecEsc(x.date)+' · '+ecEsc(x.reference||"No reference")+' · Owner approval recorded</div>'}).join("")||'<p class="advanced-muted">No supplier transfers recorded yet.</p>';
 }
 function saveSupplierOpeningBalances(){
- const opening=ecRead(EC_SUP_OPEN_KEY,{});EC_SUPPLIERS.forEach(function(n){const el=document.getElementById("ec-open-"+n);if(el&&el.value!=="")opening[n]=Number(el.value)});
+ const opening=ecRead(EC_SUP_OPEN_KEY,{});let invalid=false;EC_SUPPLIERS.forEach(function(n){const el=document.getElementById("ec-open-"+n);if(el&&el.value!==""){const v=Number(el.value);if(!Number.isFinite(v)||v<0){invalid=true;}else opening[n]=moneyNumber(v);}});
+ if(invalid){showToast("Opening balances must be valid non-negative ETB amounts.");return;}
  if(ecWrite(EC_SUP_OPEN_KEY,opening)){auditEvent("Supplier opening balances updated","Opening balances saved");renderSupplierLedger();showToast("Supplier opening balances saved.");}
 }
 function recordSupplierPayment(){
- const supplier=document.getElementById("ec-pay-supplier").value,amount=Number(document.getElementById("ec-sup-pay-amount").value),reference=document.getElementById("ec-sup-pay-ref").value.trim(),approved=document.getElementById("ec-owner-approved").checked;
+ const supplier=document.getElementById("ec-pay-supplier").value,amount=moneyNumber(document.getElementById("ec-sup-pay-amount").value),reference=document.getElementById("ec-sup-pay-ref").value.trim(),approved=document.getElementById("ec-owner-approved").checked;
  if(!approved){showToast("Owner approval is required before recording a supplier transfer.");return}
  if(!Number.isFinite(amount)||amount<=0){showToast("Enter a valid supplier payment amount.");return}
  const rows=ecRead(EC_SUP_PAY_KEY,[]);rows.unshift({id:Date.now(),date:document.getElementById("ec-date").value||getToday(),supplier:supplier,amount:amount,reference:reference,approvedByOwner:true});

@@ -1938,12 +1938,12 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <div class="form-group"><label for="report-month">Choose month</label><input type="month" id="report-month" onchange="renderMonthlySummary()"></div>
     <div class="advanced-table-wrap" style="margin-top:12px">
       <table class="advanced-table" style="min-width:620px">
-        <thead><tr><th>Member</th><th>Distribution total (ETB)</th><th>Payments total (ETB)</th><th>Outstanding (ETB)</th></tr></thead>
+        <thead><tr><th>Member</th><th>Distribution total (ETB)</th><th>Payments total (ETB)</th><th>Outstanding balance as of month end (ETB)</th></tr></thead>
         <tbody id="monthly-member-summary"></tbody>
         <tfoot id="monthly-member-summary-total"></tfoot>
       </table>
     </div>
-    <p class="advanced-muted" style="margin-top:8px">Totals include only distributions and payments dated within the selected month. Outstanding = distributions minus payments.</p>
+    <p class="advanced-muted" style="margin-top:8px">Distribution and payment totals cover the selected month. Outstanding is the cumulative unpaid balance through the end of that month.</p>
     <div class="member-pdf-row" style="margin-top:14px">
       <div class="form-group"><label for="monthly-pdf-member">Member PDF</label><select id="monthly-pdf-member"></select></div>
       <button type="button" class="member-pdf-download" onclick="exportMonthlyMemberPDF()">Download</button>
@@ -2494,7 +2494,7 @@ function exportBackup() {
   w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Texa PDF Backup</title><style>
   @page{size:A4 landscape;margin:12mm}*{box-sizing:border-box}body{font:10px Arial,sans-serif;color:#172033;margin:0}h1{font-size:22px;margin:0 0 5px;color:#142b50}h2{font-size:15px;margin:22px 0 7px;color:#142b50;border-bottom:2px solid #d7b779;padding-bottom:5px}.meta{color:#667085;margin-bottom:14px}.stats{display:flex;gap:12px;margin:12px 0}.stat{border:1px solid #d8dee9;border-radius:7px;padding:9px 13px;min-width:150px}.stat b{display:block;font-size:15px;margin-top:4px}table{width:100%;border-collapse:collapse;margin:6px 0 16px;page-break-inside:auto}tr{page-break-inside:avoid}th,td{border:1px solid #d8dee9;padding:5px 6px;text-align:left;vertical-align:top}th{background:#eef2f7;color:#172b4d;font-weight:700}tfoot th{background:#f8f3e8}.empty{color:#667085;text-align:center;padding:12px}.note{font-size:9px;color:#667085;margin-top:20px}@media print{button{display:none}}</style></head><body>
   <h1>Texa — Full PDF Backup</h1><div class="meta">Generated: ${esc(dateLabel)} · Distribution and payment records are shown in separate tables.</div>
-  <div class="stats"><div class="stat">Total distributions<b>${money(distTotal)}</b></div><div class="stat">Total payments<b>${money(payTotal)}</b></div><div class="stat">Outstanding balance<b>${money(distTotal-payTotal)}</b></div><div class="stat">Records<b>${distributions.length+payments.length}</b></div></div>
+  <div class="stats"><div class="stat">Total distributions<b>${money(distTotal)}</b></div><div class="stat">Total payments<b>${money(payTotal)}</b></div><div class="stat">Outstanding balance<b>${money(outstanding)}</b></div><div class="stat">Records<b>${distributions.length+payments.length}</b></div></div>
   <h2>Distribution records (${distributions.length})</h2>${table(["Date","Member","Fabric","Rolls","Per roll","Total quantity","Unit price","Distribution total","Notes"],distRows,"No distribution records",`<th colspan="7">TOTAL DISTRIBUTIONS</th><th>${money(distTotal)}</th><th></th>`)}
   <h2>Payment records (${payments.length})</h2>${table(["Date","Member","Company","Payment method","Payment amount","Notes"],payRows,"No payment records",`<th colspan="4">TOTAL PAYMENTS</th><th>${money(payTotal)}</th><th></th>`)}
   <h2>Fabric list (${materials.length})</h2>${table(["Fabric","Price"],matRows,"No fabrics saved","")}
@@ -3172,31 +3172,13 @@ function renderDistRecords() {
   document.getElementById("rd-count").textContent = filtered.length + " መዝገብ";
   const list = document.getElementById("rd-list");
   if (!filtered.length){ list.innerHTML='<div class="empty">ምንም ስርጭት አልተገኘም።</div>'; return; }
-  list.innerHTML = filtered.map(d=>`
-    <div class="txn-card">
-      <div class="txn-header">
-        <div style="display:flex;align-items:center;gap:13px;flex:1">
-          <div class="avatar" style="background:${COLORS[d.member]};width:50px;height:50px;font-size:20px">${d.member[0]}</div>
-          <div>
-            <div style="font-weight:800;color:var(--text);font-size:18px">${d.member}
-              <span class="txn-tag">${d.unit}</span>
-            </div>
-            <div style="font-size:15px;color:var(--text3)">${d.date}</div>
-          </div>
-        </div>
-        <button class="edit-btn" onclick="startEditDist(${d.id})">✏️</button>
-        <button class="delete-btn" onclick="deleteDist(${d.id})">🗑️</button>
-      </div>
-      <div style="color:var(--text2);font-size:18px;margin-bottom:13px;font-weight:600">🧵 ${d.item}</div>
-      <div class="info-grid">
-        <div class="info-box"><div class="info-lbl">ሮሎች</div><div class="info-val">${d.rolls}</div></div>
-        <div class="info-box"><div class="info-lbl">በክፍል</div><div class="info-val">${d.perRoll} ${d.unit}</div></div>
-        <div class="info-box"><div class="info-lbl">ጠቅላላ</div><div class="info-val">${d.totalQty.toLocaleString("en-US",{maximumFractionDigits:2})} ${d.unit}</div></div>
-        ${d.member === "Boss" ? '<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>' : `<div class="info-box"><div class="info-lbl">ዋጋ/${d.unit}</div><div class="info-val">${fmtFull(d.price)}</div></div>`}
-      </div>
-      ${d.member === "Boss" ? '<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>' : `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">${d.rolls} × ${d.perRoll} ${d.unit} × ${fmtFull(d.price)}</div><div style="font-size:20px;font-weight:900;color:var(--red)">${fmtFull(d.totalAmount)}</div></div>`}
-      ${d.notes?`<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 ${d.notes}</div>`:""}
-    </div>`).join("");
+  list.innerHTML = filtered.map(d=>{
+    const boss=d.member==="Boss", unit=escapeHTML(d.unit||""), member=escapeHTML(d.member||""), item=escapeHTML(d.item||""), date=escapeHTML(d.date||"");
+    const qty=Number(d.totalQty||0).toLocaleString("en-US",{maximumFractionDigits:2});
+    const details=boss?'<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>':'<div class="info-box"><div class="info-lbl">ዋጋ/'+unit+'</div><div class="info-val">'+fmtFull(d.price)+'</div></div>';
+    const amount=boss?'<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>':'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">'+escapeHTML(d.rolls)+' × '+escapeHTML(d.perRoll)+' '+unit+' × '+fmtFull(d.price)+'</div><div style="font-size:20px;font-weight:900;color:var(--red)">'+fmtFull(d.totalAmount)+'</div></div>';
+    return '<div class="txn-card"><div class="txn-header"><div style="display:flex;align-items:center;gap:13px;flex:1"><div class="avatar" style="background:'+(COLORS[d.member]||"#64748b")+';width:50px;height:50px;font-size:20px">'+escapeHTML((d.member||"?")[0])+'</div><div><div style="font-weight:800;color:var(--text);font-size:18px">'+member+' <span class="txn-tag">'+unit+'</span></div><div style="font-size:15px;color:var(--text3)">'+date+'</div></div></div><button class="edit-btn" onclick="startEditDist('+Number(d.id)+')">✏️</button><button class="delete-btn" onclick="deleteDist('+Number(d.id)+')">🗑️</button></div><div style="color:var(--text2);font-size:18px;margin-bottom:13px;font-weight:600">🧵 '+item+'</div><div class="info-grid"><div class="info-box"><div class="info-lbl">ሮሎች</div><div class="info-val">'+escapeHTML(d.rolls)+'</div></div><div class="info-box"><div class="info-lbl">በክፍል</div><div class="info-val">'+escapeHTML(d.perRoll)+' '+unit+'</div></div><div class="info-box"><div class="info-lbl">ጠቅላላ</div><div class="info-val">'+qty+' '+unit+'</div></div>'+details+'</div>'+amount+(d.notes?'<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 '+escapeHTML(d.notes)+'</div>':'')+'</div>';
+  }).join("");
 }
 
 function renderPayRecords() {
@@ -3441,14 +3423,17 @@ function renderMonthlySummary(){
     memberSelect.innerHTML=members.map(m=>'<option value="'+escapeHTML(m)+'">'+escapeHTML(m)+'</option>').join("");
     if(members.includes(previous))memberSelect.value=previous;
   }
-  let grandDist=0,grandPaid=0;
+  let grandDist=0,grandPaid=0,grandOutstanding=0;
   body.innerHTML=members.map(member=>{
     const dist=sumMoney(monthDist.filter(d=>d.member===member),d=>d.totalAmount);
     const paid=sumMoney(monthPays.filter(p=>p.member===member),p=>p.amount);
-    grandDist+=dist;grandPaid+=paid;
-    return "<tr><td>"+escapeHTML(member)+"</td><td>"+fmtFull(dist)+"</td><td>"+fmtFull(paid)+"</td><td>"+fmtFull(dist-paid)+"</td></tr>";
+    const cumulativeDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=month),d=>d.totalAmount);
+    const cumulativePaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=month),p=>p.amount);
+    const outstanding=cumulativeDist-cumulativePaid;
+    grandDist+=dist;grandPaid+=paid;grandOutstanding+=outstanding;
+    return "<tr><td>"+escapeHTML(member)+"</td><td>"+fmtFull(dist)+"</td><td>"+fmtFull(paid)+"</td><td>"+fmtFull(outstanding)+"</td></tr>";
   }).join("");
-  foot.innerHTML="<tr><th>All members</th><th>"+fmtFull(grandDist)+"</th><th>"+fmtFull(grandPaid)+"</th><th>"+fmtFull(grandDist-grandPaid)+"</th></tr>";
+  foot.innerHTML="<tr><th>All members</th><th>"+fmtFull(grandDist)+"</th><th>"+fmtFull(grandPaid)+"</th><th>"+fmtFull(grandOutstanding)+"</th></tr>";
 }
 
 function exportMonthlyMemberPDF(){
@@ -3461,6 +3446,9 @@ function exportMonthlyMemberPDF(){
   const ps=payments.filter(p=>String(p.date||"").slice(0,7)===month&&p.member===member);
   const distTotal=sumMoney(ds,d=>d.totalAmount);
   const payTotal=sumMoney(ps,p=>p.amount);
+  const balanceDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=month),d=>d.totalAmount);
+  const balancePaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=month),p=>p.amount);
+  const outstanding=balanceDist-balancePaid;
   const monthLabel=new Date(month+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const w=window.open("","_blank");
   if(!w){showToast("Please allow pop-ups to create the PDF report.");return;}
@@ -3500,7 +3488,7 @@ function exportMonthlyMemberPDF(){
     <table><thead><tr><th>Date</th><th>Company</th><th>Payment method</th><th>Amount (ETB)</th><th>Notes</th></tr></thead><tbody>
     ${ps.length?ps.map(p=>`<tr><td>${esc(p.date)}</td><td>${esc(p.company)}</td><td>${esc(p.method)}</td><td>${money(p.amount)}</td><td>${esc(p.notes||"")}</td></tr>`).join(""):'<tr><td colspan="5">No payments recorded for this month.</td></tr>'}
     </tbody><tfoot><tr><th colspan="3">Payment total</th><th colspan="2">${money(payTotal)}</th></tr></tfoot></table>
-    <div class="balance">Outstanding balance: <strong>${money(distTotal-payTotal)}</strong></div>
+    <div class="balance">Outstanding balance as of month end: <strong>${money(outstanding)}</strong></div>
     <script>window.onload=function(){setTimeout(function(){window.print()},300)};<\/script>
   </body></html>`);
   w.document.close();
@@ -3572,20 +3560,23 @@ function exportReportPDF(){
   const monthlyDist=distributions.filter(d=>String(d.date||"").slice(0,7)===selectedMonth);
   const monthlyPays=payments.filter(p=>String(p.date||"").slice(0,7)===selectedMonth);
   const monthlyMembers=[...new Set([...MEMBERS,...monthlyDist.map(d=>d.member),...monthlyPays.map(p=>p.member)])];
-  let monthlyGrandDist=0,monthlyGrandPaid=0;
+  let monthlyGrandDist=0,monthlyGrandPaid=0,monthlyGrandOutstanding=0;
   const monthlyRows=monthlyMembers.map(member=>{
     const dTotal=sumMoney(monthlyDist.filter(d=>d.member===member),d=>d.totalAmount);
     const pTotal=sumMoney(monthlyPays.filter(p=>p.member===member),p=>p.amount);
-    monthlyGrandDist+=dTotal;monthlyGrandPaid+=pTotal;
-    return "<tr><td>"+esc(member)+"</td><td>"+money(dTotal)+"</td><td>"+money(pTotal)+"</td><td>"+money(dTotal-pTotal)+"</td></tr>";
+    const allDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=selectedMonth),d=>d.totalAmount);
+    const allPaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=selectedMonth),p=>p.amount);
+    const outstanding=allDist-allPaid;
+    monthlyGrandDist+=dTotal;monthlyGrandPaid+=pTotal;monthlyGrandOutstanding+=outstanding;
+    return "<tr><td>"+esc(member)+"</td><td>"+money(dTotal)+"</td><td>"+money(pTotal)+"</td><td>"+money(outstanding)+"</td></tr>";
   }).join("");
   const monthLabel=new Date(selectedMonth+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const monthlySummary=`<section class="monthly-summary">
     <h2>Monthly Member Summary — ${esc(monthLabel)}</h2>
     <table><thead><tr><th>Member</th><th>Distribution total</th><th>Payments total</th><th>Outstanding balance</th></tr></thead>
     <tbody>${monthlyRows}</tbody>
-    <tfoot><tr><th>All members total</th><th>${money(monthlyGrandDist)}</th><th>${money(monthlyGrandPaid)}</th><th>${money(monthlyGrandDist-monthlyGrandPaid)}</th></tr></tfoot></table>
-    <p class="balance">Outstanding balance = monthly distributions minus monthly payments.</p>
+    <tfoot><tr><th>All members total</th><th>${money(monthlyGrandDist)}</th><th>${money(monthlyGrandPaid)}</th><th>${money(monthlyGrandOutstanding)}</th></tr></tfoot></table>
+    <p class="balance">Outstanding balance includes all unpaid distributions through the selected month-end, less all payments received through that date.</p>
   </section>`;
   let sections="";
   members.forEach(member=>{

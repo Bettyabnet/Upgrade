@@ -1733,7 +1733,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <button type="button" onclick="showTab('employee')" class="dashboard-action"><span class="action-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 20a7 7 0 0 1 14 0M19 8h3M20.5 6.5v3"/></svg></span><span><b>Control Center</b><small>Daily tasks and store returns</small></span><svg class="action-arrow" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
     </div>
   </section>
-  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">Six-month business activity</div><p>Compare distributions and payments month by month.</p></div><span class="chart-mark">↗</span></div><div class="chart-legend"><span><i class="legend-dist"></i> Deliveries</span><span><i class="legend-pay"></i> Payments</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div><div class="member-chart-section"><div class="member-chart-heading">Agent activity</div><p class="member-chart-subtitle">Monthly deliveries and payments for each agent.</p><div id="management-member-charts" class="management-member-charts"></div></div></div>
+  <div class="chart-panel"><div class="chart-heading"><div><div class="form-card-title" style="margin:0;border:0;padding:0">Six-month business activity</div><p>Compare distributions and payments month by month.</p></div><span class="chart-mark">↗</span></div><div class="chart-legend"><span><i class="legend-dist"></i> Deliveries</span><span><i class="legend-pay"></i> Payments</span><span><i class="legend-opening"></i> Opening debt (Jan 2027)</span></div><div id="management-chart" class="management-chart" role="img" aria-label="Six month distribution and payment comparison"></div><div class="member-chart-section"><div class="member-chart-heading">Agent activity</div><p class="member-chart-subtitle">Monthly deliveries and payments for each agent.</p><div id="management-member-charts" class="management-member-charts"></div></div></div>
   <section class="dashboard-lower">
     <div class="dashboard-lower-card"><div class="dashboard-section-head compact"><div><span class="dashboard-eyebrow dark">AGENT ACCOUNTS</span><h2>Outstanding by agent</h2></div></div><div class="member-grid" id="d-member-grid"></div></div>
     <div class="dashboard-lower-card"><div class="dashboard-section-head compact"><div><span class="dashboard-eyebrow dark">LATEST UPDATES</span><h2>Recent activity</h2></div><button type="button" class="dashboard-text-button" onclick="showTab('records')">All records →</button></div><div id="d-recent"></div></div>
@@ -3044,37 +3044,38 @@ function applyManagementTheme(name){
  try{localStorage.setItem("boss_management_theme",theme)}catch(e){}
 }
 function renderManagementChart(){
- const el=document.getElementById("management-chart");
- const memberEl=document.getElementById("management-member-charts");
- if(!el)return;
- const now=new Date(),months=[];
- for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:new Intl.DateTimeFormat("en-US",{month:"short"}).format(d)})}
- const sums=months.map(m=>({...m,dist:0,pay:0}));
- distributions.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.dist+=Number(x.totalAmount)||0});
- payments.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.pay+=Number(x.amount)||0});
- const max=Math.max(1,...sums.flatMap(x=>[x.dist,x.pay]));
- if(!sums.some(x=>x.dist||x.pay)){
-  el.innerHTML='<div class="mchart-empty">የ6 ወር እንቅስቃሴዎ ስርጭትና ክፍያ ሲመዘግቡ እዚህ ይታያል።</div>';
- }else{
-  el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="ስርጭት: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="ክፍያ: '+fmtFull(m.pay)+'"></div></div><small>'+m.label+'</small></div>').join("");
- }
- if(memberEl){
-  const members=[...new Set([...(Array.isArray(MEMBERS)?MEMBERS:[]),...distributions.map(x=>x.member),...payments.map(x=>x.member)].filter(Boolean))];
-  if(!members.length){
-   memberEl.innerHTML='<div class="member-month-empty">Member activity will appear here when you add member records.</div>';
+  const el=document.getElementById("management-chart");
+  const memberEl=document.getElementById("management-member-charts");
+  if(!el)return;
+  const now=new Date(),months=[];
+  for(let i=5;i>=0;i--){const d=new Date(now.getFullYear(),now.getMonth()-i,1);months.push({key:d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0"),label:new Intl.DateTimeFormat("en-US",{month:"short"}).format(d)})}
+  const openingBalances=readOpeningBalances();
+  const sums=months.map(m=>({...m,dist:0,pay:0,opening:m.key==="2027-01"?Object.entries(openingBalances).reduce((s,[n,v])=>s+(n!=="Boss"&&v!==null&&v!==undefined?Number(v)||0:0),0):0}));
+  distributions.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.dist+=Number(x.totalAmount)||0});
+  payments.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.pay+=Number(x.amount)||0});
+  const max=Math.max(1,...sums.flatMap(x=>[x.dist,x.pay,x.opening]));
+  if(!sums.some(x=>x.dist||x.pay||x.opening)){
+   el.innerHTML='<div class="mchart-empty">Your six-month activity will appear here as you record deliveries and payments.</div>';
   }else{
-   memberEl.innerHTML=members.map(member=>{
-    const rows=months.map(m=>{
-     const dist=sumMoney(distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.totalAmount);
-     const pay=sumMoney(payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.amount);
-     return {...m,dist,pay};
-    });
-    const memberMax=Math.max(1,...rows.flatMap(x=>[x.dist,x.pay]));
-    const totalDist=rows.reduce((sum,x)=>sum+x.dist,0),totalPay=rows.reduce((sum,x)=>sum+x.pay,0);
-    return '<section class="member-month-card"><div class="member-month-head"><div class="member-month-name">'+escapeHTML(member)+'</div><div class="member-month-totals">Distribution: '+fmtFull(totalDist)+'<br>Payments: '+fmtFull(totalPay)+'</div></div><div class="member-month-chart">'+rows.map(m=>'<div class="member-month-col"><div class="member-month-bars"><div class="member-month-bar dist" style="height:'+Math.max(m.dist?2:0,m.dist/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Distribution: '+fmtFull(m.dist)+'"></div><div class="member-month-bar pay" style="height:'+Math.max(m.pay?2:0,m.pay/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Payment: '+fmtFull(m.pay)+'"></div></div><small class="member-month-label">'+m.label+'</small></div>').join("")+'</div></section>';
-   }).join("");
+   el.innerHTML=sums.map(m=>'<div class="mchart-month"><div class="mchart-bars"><div class="mchart-bar dist" style="height:'+Math.max(m.dist?3:0,m.dist/max*100)+'%" title="Deliveries: '+fmtFull(m.dist)+'"></div><div class="mchart-bar pay" style="height:'+Math.max(m.pay?3:0,m.pay/max*100)+'%" title="Payments: '+fmtFull(m.pay)+'"></div><div class="mchart-bar opening" style="height:'+Math.max(m.opening?3:0,m.opening/max*100)+'%" title="Opening debt carried into January 2027: '+fmtFull(m.opening)+'"></div></div><small>'+m.label+'</small></div>').join("");
   }
- }
+  if(memberEl){
+   const members=[...new Set([...(Array.isArray(MEMBERS)?MEMBERS:[]),...distributions.map(x=>x.member),...payments.map(x=>x.member)].filter(Boolean))];
+   if(!members.length){memberEl.innerHTML='<div class="member-month-empty">Member activity will appear here when you add member records.</div>';}
+   else{
+    memberEl.innerHTML=members.map(member=>{
+     const rows=months.map(m=>{
+      const dist=sumMoney(distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.totalAmount);
+      const pay=sumMoney(payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.amount);
+      const value=openingBalances[member],opening=m.key==="2027-01"&&value!==null&&value!==undefined?Number(value)||0:0;
+      return {...m,dist,pay,opening};
+     });
+     const memberMax=Math.max(1,...rows.flatMap(x=>[x.dist,x.pay,x.opening]));
+     const totalDist=rows.reduce((s,x)=>s+x.dist,0),totalPay=rows.reduce((s,x)=>s+x.pay,0),openingTotal=rows.reduce((s,x)=>s+x.opening,0);
+     return '<section class="member-month-card"><div class="member-month-head"><div class="member-month-name">'+escapeHTML(member)+'</div><div class="member-month-totals">Opening debt: '+fmtFull(openingTotal)+'<br>Distribution: '+fmtFull(totalDist)+'<br>Payments: '+fmtFull(totalPay)+'</div></div><div class="member-month-chart">'+rows.map(m=>'<div class="member-month-col"><div class="member-month-bars"><div class="member-month-bar dist" style="height:'+Math.max(m.dist?2:0,m.dist/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Distribution: '+fmtFull(m.dist)+'"></div><div class="member-month-bar pay" style="height:'+Math.max(m.pay?2:0,m.pay/memberMax*100)+'%" title="'+escapeHTML(member)+' · '+m.label+' · Payment: '+fmtFull(m.pay)+'"></div><div class="member-month-bar opening" style="height:'+Math.max(m.opening?2:0,m.opening/memberMax*100)+'%" title="'+escapeHTML(member)+' · Opening debt carried into January 2027: '+fmtFull(m.opening)+'"></div></div><small class="member-month-label">'+m.label+'</small></div>').join('')+'</div></section>';
+    }).join("");
+   }
+  }
 }
 
 const dashboardNumberFrames = new WeakMap();
@@ -3134,7 +3135,7 @@ function renderDashboard() {
   const dashboardDate=document.getElementById("dashboard-date"); if(dashboardDate) dashboardDate.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
   const totalDist   = sumMoney(distributions,d=>d.totalAmount);
   const totalPaid   = sumMoney(payments,p=>p.amount);
-  const outstanding = totalDist - totalPaid;
+  const outstanding = MEMBERS.filter(n=>n!=="Boss").reduce((sum,n)=>sum+getMemberBalance(n).outstanding,0);
   animateDashboardNumber(document.getElementById("d-total"),totalDist,true);
   animateDashboardNumber(document.getElementById("d-paid"),totalPaid,true);
   animateDashboardNumber(document.getElementById("d-outstanding"),outstanding,true);
@@ -3147,7 +3148,7 @@ function renderDashboard() {
   grid.innerHTML = MEMBERS.map(name => {
     const bal    = getMemberBalance(name);
     const c      = COLORS[name];
-    const pct    = bal.totalDist > 0 ? Math.min(100,(bal.totalPaid/bal.totalDist)*100) : 0;
+    const pct    = (bal.opening+bal.totalDist) > 0 ? Math.min(100,(bal.totalPaid/(bal.opening+bal.totalDist))*100) : 0;
     const dCount = distributions.filter(d=>d.member===name).length;
     return `<div class="member-bal-card" style="border-left:4px solid ${c}">
       <div class="avatar" style="background:${c}">${name[0]}</div>

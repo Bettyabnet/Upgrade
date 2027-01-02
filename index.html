@@ -1934,16 +1934,8 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     </div>
   </div>
   <div class="advanced-panel">
-    <div class="form-card-title">Monthly member summary</div>
+    <div class="form-card-title">Monthly member report</div>
     <div class="form-group"><label for="report-month">Choose month</label><input type="month" id="report-month" onchange="renderMonthlySummary()"></div>
-    <div class="advanced-table-wrap" style="margin-top:12px">
-      <table class="advanced-table" style="min-width:620px">
-        <thead><tr><th>Member</th><th>Distribution total (ETB)</th><th>Payments total (ETB)</th><th>Outstanding balance as of month end (ETB)</th></tr></thead>
-        <tbody id="monthly-member-summary"></tbody>
-        <tfoot id="monthly-member-summary-total"></tfoot>
-      </table>
-    </div>
-    <p class="advanced-muted" style="margin-top:8px">Distribution and payment totals cover the selected month. Outstanding is the cumulative unpaid balance through the end of that month.</p>
     <div class="member-pdf-row" style="margin-top:14px">
       <div class="form-group"><label for="monthly-pdf-member">Member PDF</label><select id="monthly-pdf-member"></select></div>
       <button type="button" class="member-pdf-download" onclick="exportMonthlyMemberPDF()">Download</button>
@@ -3406,34 +3398,18 @@ function renderBossStockDashboard(){
 function periodFilter(rows){const from=document.getElementById("report-from")?.value||"",to=document.getElementById("report-to")?.value||"";return rows.filter(x=>(!from||x.date>=from)&&(!to||x.date<=to));}
 function renderMonthlySummary(){
   const monthEl=document.getElementById("report-month");
-  const body=document.getElementById("monthly-member-summary");
-  const foot=document.getElementById("monthly-member-summary-total");
-  if(!monthEl||!body||!foot)return;
+  if(!monthEl)return;
   if(!monthEl.value){
     const now=new Date();
     monthEl.value=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0");
   }
-  const month=monthEl.value;
-  const monthDist=distributions.filter(d=>String(d.date||"").slice(0,7)===month);
-  const monthPays=payments.filter(p=>String(p.date||"").slice(0,7)===month);
-  const members=[...new Set([...MEMBERS,...monthDist.map(d=>d.member),...monthPays.map(p=>p.member)])];
+  const members=[...new Set([...MEMBERS,...distributions.map(d=>d.member),...payments.map(p=>p.member)])].filter(Boolean);
   const memberSelect=document.getElementById("monthly-pdf-member");
   if(memberSelect){
     const previous=memberSelect.value;
     memberSelect.innerHTML=members.map(m=>'<option value="'+escapeHTML(m)+'">'+escapeHTML(m)+'</option>').join("");
     if(members.includes(previous))memberSelect.value=previous;
   }
-  let grandDist=0,grandPaid=0,grandOutstanding=0;
-  body.innerHTML=members.map(member=>{
-    const dist=sumMoney(monthDist.filter(d=>d.member===member),d=>d.totalAmount);
-    const paid=sumMoney(monthPays.filter(p=>p.member===member),p=>p.amount);
-    const cumulativeDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=month),d=>d.totalAmount);
-    const cumulativePaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=month),p=>p.amount);
-    const outstanding=cumulativeDist-cumulativePaid;
-    grandDist+=dist;grandPaid+=paid;grandOutstanding+=outstanding;
-    return "<tr><td>"+escapeHTML(member)+"</td><td>"+fmtFull(dist)+"</td><td>"+fmtFull(paid)+"</td><td>"+fmtFull(outstanding)+"</td></tr>";
-  }).join("");
-  foot.innerHTML="<tr><th>All members</th><th>"+fmtFull(grandDist)+"</th><th>"+fmtFull(grandPaid)+"</th><th>"+fmtFull(grandOutstanding)+"</th></tr>";
 }
 
 function exportMonthlyMemberPDF(){

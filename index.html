@@ -3059,7 +3059,7 @@ function animateDashboardNumber(el,target,isMoney=false){
   if(!el)return;
   const end=Number(target)||0;
   const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const format=v=>isMoney?fmt(v):Math.round(v).toLocaleString('en-US');
+  const format=v=>isMoney?fmtFull(v):Math.round(v).toLocaleString('en-US');
   const previous=dashboardNumberFrames.get(el);
   if(previous)cancelAnimationFrame(previous);
   el.classList.remove('number-finish');
@@ -3136,7 +3136,7 @@ function renderDashboard() {
       </div>
       <div class="bal-amount">
         <div class="bal-label">ቀሪ ዕዳ</div>
-        <div class="bal-val ${bal.outstanding>0?'red':'green'}">${fmt(bal.outstanding)}</div>
+        <div class="bal-val ${bal.outstanding>0?'red':'green'}">${fmtFull(bal.outstanding)}</div>
       </div>
     </div>`;
   }).join("");

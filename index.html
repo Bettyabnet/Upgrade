@@ -2726,15 +2726,18 @@ function saveOpeningBalances(){
   showToast("Opening agent balances saved.");
 }
 const AGENT_ACCOUNT_START_DATE="2027-01-01";
+// Owner-confirmed prior payment credit. Kept separate from payment records to avoid double entry.
+const AGENT_BALANCE_CREDITS={Betty:351257};
 function getMemberBalance(name,asOfDate="9999-12-31") {
-  if(name==="Boss")return {totalDist:0,totalPaid:0,opening:0,openingConfirmed:true,outstanding:0};
+  if(name==="Boss")return {totalDist:0,totalPaid:0,opening:0,openingConfirmed:true,adjustment:0,outstanding:0};
   const opening=readOpeningBalances()[name],openingConfirmed=opening!==null&&opening!==undefined;
   const openingAmount=openingConfirmed?moneyNumber(opening):0;
   const inAccountPeriod=row=>{const date=String(row.date||"");return date>=AGENT_ACCOUNT_START_DATE&&date<=asOfDate;};
   const totalDist=sumMoney(distributions.filter(d=>d.member===name&&inAccountPeriod(d)),d=>d.totalAmount);
   const totalPaid=sumMoney(payments.filter(p=>p.member===name&&inAccountPeriod(p)),p=>p.amount);
   const openingForDate=String(asOfDate)>=AGENT_ACCOUNT_START_DATE?openingAmount:0;
-  return {totalDist,totalPaid,opening:openingForDate,openingConfirmed,outstanding:moneyNumber(openingForDate+totalDist-totalPaid)};
+  const adjustment=String(asOfDate)>=AGENT_ACCOUNT_START_DATE?-moneyNumber(AGENT_BALANCE_CREDITS[name]||0):0;
+  return {totalDist,totalPaid,opening:openingForDate,openingConfirmed,adjustment,outstanding:moneyNumber(openingForDate+totalDist-totalPaid+adjustment)};
 }
 
 function updatePayBalance() {

@@ -1672,21 +1672,25 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="advanced-muted">Enter the full quantity from one supplier. Record each agent's direct quantity and delivery price. Texa sends the remaining quantity to Boss Store automatically.</p>
     <div class="form-grid-2">
       <div class="form-group"><label>Supplier *</label><select id="truck-supplier" class="form-input"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
-      <div class="form-group"><label>Material *</label><select id="truck-material" class="form-input"></select></div>
-      <div class="form-group"><label>Total quantity from truck *</label><input id="truck-qty" oninput="updateTruckRemainder()" type="number" min="0.01" step="0.01" placeholder="Full received quantity"></div>
-      <div class="form-group"><label>Unit *</label><select id="truck-unit" class="form-input"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
+      <div class="form-group"><label>Material *</label><select id="truck-material" class="form-input" onchange="updateTruckMaterialPrice()"></select></div>
+      <div class="form-group"><label>Unit *</label><select id="truck-unit" class="form-input" onchange="updateTruckUnitMode()"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
+      <div class="form-group"><label>Number of rolls *</label><input id="truck-rolls" oninput="updateTruckTotal()" type="number" min="1" step="1" placeholder="How many rolls?"></div>
+      <div class="form-group" id="truck-length-group"><label>Length of each roll *</label><select id="truck-roll-length" class="form-input" onchange="updateTruckTotal()"><option value="22.85">22.85 metres</option><option value="45.7">45.7 metres</option><option value="48.46">48.46 metres</option><option value="50.27">50.27 metres</option><option value="custom">Other length</option></select><input id="truck-custom-length" type="number" min="0.01" step="0.01" oninput="updateTruckTotal()" placeholder="Enter roll length" style="display:none;margin-top:8px"></div>
+      <div class="form-group" id="truck-other-per-roll-group" style="display:none"><label>Quantity per roll *</label><input id="truck-other-per-roll" type="number" min="0.01" step="0.01" oninput="updateTruckTotal()" placeholder="Kg or Other quantity per roll"></div>
+      <div class="form-group"><label>Total quantity calculated</label><input id="truck-qty" type="number" readonly placeholder="Calculated automatically"><div class="hint" id="truck-calc-hint">Rolls × selected metres per roll</div></div>
       <div class="form-group"><label>Supplier cost (ETB / unit)</label><input id="truck-cost" type="number" min="0" step="0.01" placeholder="0 if unknown"></div>
       <div class="form-group"><label>Truck / delivery reference</label><input id="truck-ref" type="text" placeholder="Optional Isuzu trip reference"></div>
       <div class="form-group"><label>Received date</label><input id="truck-date" type="date"></div>
     </div>
     <div class="form-card-title" style="margin-top:12px">Direct quantities taken by agents</div>
-    <p class="advanced-muted">Enter 0 for agents who did not take this material. Each agent can have a different delivery price.</p>
+    <p class="advanced-muted">Enter each agent's quantity. Texa automatically uses the saved fabric price from the Fabrics section.</p>
+    <div class="form-card-title" id="truck-saved-price">Select a fabric to load its saved price.</div>
     <div class="form-grid-2">
-      <div class="form-group"><label>Betty · quantity</label><input id="truck-q-Betty" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Betty · price / unit (ETB)</label><input id="truck-p-Betty" type="number" min="0" step="0.01" placeholder="Price"></div>
-      <div class="form-group"><label>Ashenafi · quantity</label><input id="truck-q-Ashenafi" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Ashenafi · price / unit (ETB)</label><input id="truck-p-Ashenafi" type="number" min="0" step="0.01" placeholder="Price"></div>
-      <div class="form-group"><label>Hulu · quantity</label><input id="truck-q-Hulu" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Hulu · price / unit (ETB)</label><input id="truck-p-Hulu" type="number" min="0" step="0.01" placeholder="Price"></div>
-      <div class="form-group"><label>Gech · quantity</label><input id="truck-q-Gech" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Gech · price / unit (ETB)</label><input id="truck-p-Gech" type="number" min="0" step="0.01" placeholder="Price"></div>
-      <div class="form-group"><label>Marta · quantity</label><input id="truck-q-Marta" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"><label>Marta · price / unit (ETB)</label><input id="truck-p-Marta" type="number" min="0" step="0.01" placeholder="Price"></div>
+      <div class="form-group"><label>Betty · quantity</label><input id="truck-q-Betty" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="form-group"><label>Ashenafi · quantity</label><input id="truck-q-Ashenafi" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="form-group"><label>Hulu · quantity</label><input id="truck-q-Hulu" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="form-group"><label>Gech · quantity</label><input id="truck-q-Gech" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"></div>
+      <div class="form-group"><label>Marta · quantity</label><input id="truck-q-Marta" oninput="updateTruckRemainder()" type="number" min="0" step="0.01" placeholder="0"></div>
     </div>
     <div class="balance-box"><div class="balance-row"><span>Quantity going to Boss Store</span><strong id="truck-remainder">Enter total and agent quantities</strong></div></div>
     <button class="btn-primary" onclick="addTruckReceipt()">＋ Save truck load & allocations</button>
@@ -3284,6 +3288,7 @@ function populateStockSelect() {
   const old=el.value;
   el.innerHTML=materials.map(m=>'<option value="'+String(m.id)+'">'+escapeHTML(m.name)+'</option>').join("");
   if(old&&materials.some(m=>String(m.id)===old))el.value=old;
+ updateTruckMaterialPrice();
 }
 function escapeHTML(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function recordStockMovement(){
@@ -3327,23 +3332,43 @@ function renderStock(){
   document.getElementById("stock-history-list").innerHTML=recent.length?recent.map(m=>'<div class="recent-row"><div class="recent-info"><div class="recent-name">'+escapeHTML(m.item)+' · '+(m.type==="in"?"Stock in":"Stock out")+'</div><div class="recent-date">'+escapeHTML(m.date)+' · '+m.qty+' '+escapeHTML(m.unit)+(m.notes?' · '+escapeHTML(m.notes):'')+'</div></div><strong>'+ (m.type==="in"?"+":"−")+m.qty+'</strong></div>').join(""):'<div class="empty">No stock movements recorded yet.</div>';
 }
 
+function updateTruckUnitMode(){
+ const unit=document.getElementById("truck-unit").value,isMetres=unit==="ሜትር";
+ document.getElementById("truck-length-group").style.display=isMetres?"":"none";
+ document.getElementById("truck-other-per-roll-group").style.display=isMetres?"none":"";
+ updateTruckTotal();
+}
+function updateTruckTotal(){
+ const unit=document.getElementById("truck-unit").value,rolls=Number(document.getElementById("truck-rolls").value||0),choice=document.getElementById("truck-roll-length").value;
+ const length=choice==="custom"?Number(document.getElementById("truck-custom-length").value||0):Number(choice);
+ const perRoll=unit==="ሜትር"?length:Number(document.getElementById("truck-other-per-roll").value||0);
+ const total=rolls>0&&perRoll>0?rolls*perRoll:0;
+ document.getElementById("truck-qty").value=total?String(Math.round(total*100)/100):"";
+ const hint=document.getElementById("truck-calc-hint");if(hint)hint.textContent=total?rolls+" rolls × "+perRoll+" "+unit+" = "+(Math.round(total*100)/100).toLocaleString("en-US")+" "+unit:"Enter roll count and roll length to calculate the full load.";
+ updateTruckRemainder();
+}
+function updateTruckMaterialPrice(){
+ const id=document.getElementById("truck-material").value,mat=materials.find(m=>String(m.id)===String(id)),el=document.getElementById("truck-saved-price");
+ if(el)el.textContent=mat?"Saved fabric price: "+fmtFull(Number(mat.price||0))+" per unit":"Select a fabric to load its saved price.";
+}
 function updateTruckRemainder(){
- const total=Number(document.getElementById("truck-qty")?.value||0),agents=["Betty","Ashenafi","Hulu","Gech","Marta"];
- const allocated=agents.reduce((n,a)=>n+Number(document.getElementById("truck-q-"+a)?.value||0),0),el=document.getElementById("truck-remainder");
- if(el)el.textContent=total>0?(total-allocated>=-0.000001?Math.max(0,total-allocated).toLocaleString("en-US",{maximumFractionDigits:2}):"Agent quantities exceed truck total"):"Enter total and agent quantities";
+ const total=Number(document.getElementById("truck-qty")?.value||0),agents=["Betty","Ashenafi","Hulu","Gech","Marta"],allocated=agents.reduce((n,a)=>n+Number(document.getElementById("truck-q-"+a)?.value||0),0),el=document.getElementById("truck-remainder");
+ if(el)el.textContent=total>0?(total-allocated>=-0.000001?Math.max(0,total-allocated).toLocaleString("en-US",{maximumFractionDigits:2})+" "+(document.getElementById("truck-unit").value==="ሜትር"?"m":document.getElementById("truck-unit").value):"Agent quantities exceed truck total"):"Enter roll count and roll length";
 }
 function addTruckReceipt(){
  const materialId=document.getElementById("truck-material").value,mat=materials.find(m=>String(m.id)===String(materialId)),supplier=document.getElementById("truck-supplier").value,unit=canonicalStockUnit(document.getElementById("truck-unit").value),qty=Number(document.getElementById("truck-qty").value),unitCost=Number(document.getElementById("truck-cost").value||0),date=document.getElementById("truck-date").value||getToday(),truckRef=document.getElementById("truck-ref").value.trim(),agents=["Betty","Ashenafi","Hulu","Gech","Marta"];
- const allocations=agents.map(member=>({member,qty:Number(document.getElementById("truck-q-"+member).value||0),price:Number(document.getElementById("truck-p-"+member).value||0)})).filter(x=>x.qty>0),allocated=allocations.reduce((n,x)=>n+x.qty,0),remainder=qty-allocated;
- if(!mat||!supplier||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unitCost)||unitCost<0){showToast("Choose supplier and material, then enter valid truck quantity and supplier cost.");return;}
- if(remainder < -0.000001){showToast("Agent quantities exceed the truck total.");return;}
- if(allocations.some(x=>!Number.isFinite(x.price)||x.price<=0)){showToast("Enter a valid delivery price for each agent receiving material.");return;}
+ const allocations=agents.map(member=>({member,qty:Number(document.getElementById("truck-q-"+member).value||0),price:Number(mat?.price||0)})).filter(x=>x.qty>0),allocated=allocations.reduce((n,x)=>n+x.qty,0),remainder=qty-allocated;
+ if(!mat||!supplier||!Number.isFinite(qty)||qty<=0||!Number.isFinite(unitCost)||unitCost<0){showToast("Select a fabric and supplier, then enter a valid roll count and roll length.");return;}
+ if(!Number.isFinite(Number(mat.price))||Number(mat.price)<=0){showToast("This fabric has no valid saved price. Update its price in Fabrics first.");return;}
+ if(remainder < -0.000001){showToast("Agent quantities exceed the calculated truck total.");return;}
+ if(allocations.some(x=>!Number.isFinite(x.qty)||x.qty<=0)){showToast("Check the quantities entered for each agent.");return;}
  const batchId="TRUCK-"+Date.now()+"-"+Math.floor(Math.random()*10000);
  allocations.forEach((a,i)=>distributions.unshift({id:Date.now()+i+1,date,member:a.member,item:mat.name,materialId:Number(materialId),rolls:1,perRoll:a.qty,totalQty:a.qty,totalAmount:moneyNumber(a.qty*a.price),unit,source:supplier,unitCost,price:a.price,truckRef,batchId,notes:"Direct from Isuzu · "+supplier+(truckRef?" · "+truckRef:"")}));
  if(remainder>0.000001){const lotId="LOT-"+Date.now()+"-"+Math.floor(Math.random()*10000);stockMoves.unshift({id:Date.now()+100,lotId,materialId:Number(materialId),item:mat.name,type:"in",unit,qty:remainder,unitCost,date,supplier,truckRef,batchId,notes:"Isuzu load remainder stored in Boss Store · "+supplier});}
- save();saveAdvancedData();auditEvent("Isuzu load allocated",mat.name+" · "+qty+" "+unit+" · Agents: "+allocated+" · Boss Store: "+Math.max(0,remainder));
- ["truck-qty","truck-cost","truck-ref",...agents.flatMap(a=>["truck-q-"+a,"truck-p-"+a])].forEach(id=>document.getElementById(id).value="");
- renderBossStockDashboard();renderStock();renderDistRecords();showToast("Truck load saved. Direct agent deliveries: "+allocated+" "+unit+"; Boss Store remainder: "+Math.max(0,remainder)+" "+unit+".");
+ save();saveAdvancedData();auditEvent("Isuzu load allocated",mat.name+" · "+qty+" "+unit+" · Rolls: "+document.getElementById("truck-rolls").value+" · Agents: "+allocated+" · Boss Store: "+Math.max(0,remainder));
+ ["truck-rolls","truck-custom-length","truck-other-per-roll","truck-qty","truck-cost","truck-ref",...agents.map(a=>"truck-q-"+a)].forEach(id=>document.getElementById(id).value="");
+ document.getElementById("truck-roll-length").value="22.85";document.getElementById("truck-unit").value="ሜትር";updateTruckUnitMode();updateTruckMaterialPrice();
+ renderBossStockDashboard();renderStock();renderDistRecords();showToast("Truck load saved. Calculated total: "+qty+" "+unit+"; direct agent deliveries: "+allocated+"; Boss Store remainder: "+Math.max(0,remainder)+".");
 }
 function populateTruckMaterialSelect(){
  const el=document.getElementById("truck-material");if(!el)return;

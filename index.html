@@ -2763,13 +2763,16 @@ function saveOpeningBalances(){
   if(status)status.textContent=values.Betty===null?"Saved. Betty's opening balance is still pending confirmation.":"Saved. All five opening balances are confirmed.";
   showToast("Opening agent balances saved.");
 }
-function getMemberBalance(name) {
-  if (name === "Boss") return { totalDist: 0, totalPaid: 0, opening:0, outstanding: 0 };
-  const opening=readOpeningBalances()[name];
-  const openingAmount=opening===null||opening===undefined?0:Number(opening)||0;
-  const totalDist = sumMoney(distributions.filter(d=>d.member===name && d.member!=="Boss"),d=>d.totalAmount);
-  const totalPaid = sumMoney(payments.filter(p=>p.member===name),p=>p.amount);
-  return { totalDist, totalPaid, opening:openingAmount, openingConfirmed:opening!==null&&opening!==undefined, outstanding: openingAmount + totalDist - totalPaid };
+const AGENT_ACCOUNT_START_DATE="2027-01-01";
+function getMemberBalance(name,asOfDate="9999-12-31") {
+  if(name==="Boss")return {totalDist:0,totalPaid:0,opening:0,openingConfirmed:true,outstanding:0};
+  const opening=readOpeningBalances()[name],openingConfirmed=opening!==null&&opening!==undefined;
+  const openingAmount=openingConfirmed?moneyNumber(opening):0;
+  const inAccountPeriod=row=>{const date=String(row.date||"");return date>=AGENT_ACCOUNT_START_DATE&&date<=asOfDate;};
+  const totalDist=sumMoney(distributions.filter(d=>d.member===name&&inAccountPeriod(d)),d=>d.totalAmount);
+  const totalPaid=sumMoney(payments.filter(p=>p.member===name&&inAccountPeriod(p)),p=>p.amount);
+  const openingForDate=String(asOfDate)>=AGENT_ACCOUNT_START_DATE?openingAmount:0;
+  return {totalDist,totalPaid,opening:openingForDate,openingConfirmed,outstanding:moneyNumber(openingForDate+totalDist-totalPaid)};
 }
 
 function updatePayBalance() {
@@ -3133,9 +3136,10 @@ function deleteStickyNote(index){const rows=readStickyNotes();rows.splice(index,
 
 function renderDashboard() {
   const dashboardDate=document.getElementById("dashboard-date"); if(dashboardDate) dashboardDate.textContent=new Date().toLocaleDateString(undefined,{weekday:"long",year:"numeric",month:"long",day:"numeric"});
-  const totalDist   = sumMoney(distributions,d=>d.totalAmount);
-  const totalPaid   = sumMoney(payments,p=>p.amount);
-  const outstanding = MEMBERS.filter(n=>n!=="Boss").reduce((sum,n)=>sum+getMemberBalance(n).outstanding,0);
+  const accountBalances=PAYING_MEMBERS.map(n=>getMemberBalance(n));
+  const totalDist=accountBalances.reduce((s,b)=>s+b.totalDist,0);
+  const totalPaid=accountBalances.reduce((s,b)=>s+b.totalPaid,0);
+  const outstanding=accountBalances.reduce((s,b)=>s+b.outstanding,0);
   animateDashboardNumber(document.getElementById("d-total"),totalDist,true);
   animateDashboardNumber(document.getElementById("d-paid"),totalPaid,true);
   animateDashboardNumber(document.getElementById("d-outstanding"),outstanding,true);
@@ -3256,7 +3260,7 @@ function renderMembers() {
     const color = COLORS[name] || "var(--gold)";
     const dists = distributions.filter(d => d.member === name);
     const pays = payments.filter(p => p.member === name);
-    const pct = bal.totalDist > 0 ? Math.min(100, Math.max(0, bal.totalPaid / bal.totalDist * 100)) : 0;
+    const pct = (bal.opening+bal.totalDist)>0 ? Math.min(100,Math.max(0,bal.totalPaid/(bal.opening+bal.totalDist)*100)) : 0;
     const recent = [...dists.map(d => ({...d,type:"dist"})), ...pays.map(p => ({...p,type:"pay"}))].sort((a,b) => Number(b.id)-Number(a.id)).slice(0,2);
     const activity = recent.map(a => a.type === "dist" && a.member === "Boss"
       ? '<div class="members-activity-row"><span class="members-activity-type">Owner use</span><span class="members-activity-date">' + escapeHTML(a.date || "") + '</span><span class="members-activity-detail">' + escapeHTML(a.item || "—") + '</span><strong class="members-activity-value">' + Number(a.totalQty||0).toLocaleString("en-US") + " " + escapeHTML(a.unit||"") + '</strong></div>'
@@ -3267,7 +3271,7 @@ function renderMembers() {
     return '<article class="members-account-card">' +
       '<div class="members-account-head"><div class="members-account-identity"><span class="members-account-avatar" style="--agent-color:' + color + '">' + escapeHTML(name.slice(0,1)) + '</span><div class="members-account-name-wrap"><h3>' + escapeHTML(name) + '</h3><span>' + dists.length + ' deliveries · ' + pays.length + ' payments</span></div></div>' +
       '<div class="members-balance"><span>Outstanding</span><strong class="' + (bal.outstanding > 0 ? "negative" : "positive") + '">' + fmt(bal.outstanding) + '</strong></div></div>' +
-      '<div class="members-account-metrics"><div><span>Total delivered</span><strong>' + fmt(bal.totalDist) + '</strong></div><div><span>Total paid</span><strong>' + fmt(bal.totalPaid) + '</strong></div></div>' +
+      '<div class="members-account-metrics"><div><span>Opening debt</span><strong>' + (bal.openingConfirmed?fmt(bal.opening):"Pending") + '</strong></div><div><span>Total delivered</span><strong>' + fmt(bal.totalDist) + '</strong></div><div><span>Total paid</span><strong>' + fmt(bal.totalPaid) + '</strong></div></div>' +
       '<div class="members-progress-meta"><span>Payment progress</span><span>' + pct.toFixed(0) + '%</span></div><div class="members-progress-track"><span style="width:' + pct + '%;--agent-color:' + color + '"></span></div>' +
       '<div class="members-activity"><div class="members-activity-heading">Recent activity</div>' + (activity || '<div class="members-empty">No activity recorded yet.</div>') + '</div></article>';
   }).join("");
@@ -3468,9 +3472,7 @@ function exportMonthlyMemberPDF(){
   const ps=payments.filter(p=>String(p.date||"").slice(0,7)===month&&p.member===member);
   const distTotal=sumMoney(ds,d=>d.totalAmount);
   const payTotal=sumMoney(ps,p=>p.amount);
-  const balanceDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=month),d=>d.totalAmount);
-  const balancePaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=month),p=>p.amount);
-  const outstanding=balanceDist-balancePaid;
+  const outstanding=getMemberBalance(member,month+"-31").outstanding;
   const monthLabel=new Date(month+"-01T00:00:00").toLocaleDateString("en-US",{month:"long",year:"numeric"});
   const w=window.open("","_blank");
   if(!w){showToast("Please allow pop-ups to create the PDF report.");return;}
@@ -3500,7 +3502,7 @@ function exportMonthlyMemberPDF(){
     <div class="totals">
       <div class="stat"><span>Total distributions</span><strong>${money(distTotal)}</strong></div>
       <div class="stat"><span>Total payments</span><strong>${money(payTotal)}</strong></div>
-      <div class="stat"><span>Outstanding balance</span><strong>${money(distTotal-payTotal)}</strong></div>
+      <div class="stat"><span>Opening debt</span><strong>${money(getMemberBalance(member,month+"-31").opening)}</strong></div><div class="stat"><span>Outstanding balance</span><strong>${money(outstanding)}</strong></div>
     </div>
     <h2>Distribution details</h2>
     <table><thead><tr><th>Date</th><th>Fabric</th><th>Rolls</th><th>Per roll</th><th>Quantity</th><th>Unit</th><th>Unit price</th><th>Total (ETB)</th></tr></thead><tbody>
@@ -3586,9 +3588,7 @@ function exportReportPDF(){
   const monthlyRows=monthlyMembers.map(member=>{
     const dTotal=sumMoney(monthlyDist.filter(d=>d.member===member),d=>d.totalAmount);
     const pTotal=sumMoney(monthlyPays.filter(p=>p.member===member),p=>p.amount);
-    const allDist=sumMoney(distributions.filter(d=>d.member===member&&String(d.date||"").slice(0,7)<=selectedMonth),d=>d.totalAmount);
-    const allPaid=sumMoney(payments.filter(p=>p.member===member&&String(p.date||"").slice(0,7)<=selectedMonth),p=>p.amount);
-    const outstanding=allDist-allPaid;
+    const outstanding=getMemberBalance(member,selectedMonth+"-31").outstanding;
     monthlyGrandDist+=dTotal;monthlyGrandPaid+=pTotal;monthlyGrandOutstanding+=outstanding;
     return "<tr><td>"+esc(member)+"</td><td>"+money(dTotal)+"</td><td>"+money(pTotal)+"</td><td>"+money(outstanding)+"</td></tr>";
   }).join("");
@@ -4043,7 +4043,7 @@ function printEmployeeDailyReport(){
  const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(sumMoney(dr.p.filter(p=>p.company===c),p=>p.amount))+'</td></tr>').join("");
  const supplierRows=supplierLedgerRows().map(function(x){const todayLoads=sumMoney(loads.filter(l=>l.supplier===x.name),l=>Number(l.qty||0)*Number(l.price||0)),todayPaid=sumMoney(ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date===date),p=>p.amount);return '<tr><td>'+x.name+'</td><td>'+ecMoney(x.opening)+'</td><td>'+ecMoney(todayLoads)+'</td><td>'+ecMoney(todayPaid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");
  const returnRows=storeReturnRows().filter(x=>x.date===date).map(x=>'<tr><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.qty).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+ecEsc(x.manager)+'</td><td>'+ecEsc(x.condition)+'</td><td>'+ecEsc(x.reference||"")+'</td></tr>').join("");
- const body='<p><b>Report date:</b> '+date+'</p><h2>Materials returned to store</h2><table><tr><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th><th>Reference</th></tr>'+(returnRows||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Supplier account balances</h2><table><tr><th>Supplier</th><th>Opening balance</th><th>Today loading cost</th><th>Paid today</th><th>Current outstanding</th></tr>'+supplierRows+'</table><h2>Supplier allocations in agent payment records</h2><table><tr><th>Supplier</th><th>Agent payments tagged to supplier</th></tr>'+supplierPaid+'</table><p class="muted">Supplier balance = opening balance + all registered loading costs − registered supplier transfers. Confirm opening balances and enter every supplier loading notice and approved transfer. Agent balance is deliveries minus recorded agent payments.</p>';
+ const body='<p><b>Report date:</b> '+date+'</p><h2>Materials returned to store</h2><table><tr><th>Agent</th><th>Material</th><th>Quantity</th><th>Store manager</th><th>Condition</th><th>Reference</th></tr>'+(returnRows||'<tr><td colspan="6">No store returns recorded</td></tr>')+'</table><h2>Supplier loading notices</h2><table><tr><th>Supplier</th><th>Agent</th><th>Textile</th><th>Quantity</th><th>Company price/unit</th><th>Reference</th></tr>'+(loadRows||'<tr><td colspan="6">No loading notices entered</td></tr>')+'</table><h2>Agent deliveries recorded</h2><table><tr><th>Agent</th><th>Textile</th><th>Quantity</th><th>Agent delivery price</th><th>Total payable</th></tr>'+(deliveryRows||'<tr><td colspan="5">No deliveries recorded</td></tr>')+'</table><h2>Agent payments recorded</h2><table><tr><th>Agent</th><th>Company allocation</th><th>Method</th><th>Amount</th><th>Reference</th></tr>'+(paymentRows||'<tr><td colspan="5">No payments recorded</td></tr>')+'</table><h2>1:00 PM agent balance confirmation</h2><table><tr><th>Agent</th><th>App outstanding</th><th>Agent reported</th><th>Difference</th><th>Collected today</th></tr>'+balanceRows+'</table><h2>Supplier account balances</h2><table><tr><th>Supplier</th><th>Opening balance</th><th>Today loading cost</th><th>Paid today</th><th>Current outstanding</th></tr>'+supplierRows+'</table><h2>Supplier allocations in agent payment records</h2><table><tr><th>Supplier</th><th>Agent payments tagged to supplier</th></tr>'+supplierPaid+'</table><p class="muted">Supplier balance = opening balance + all registered loading costs − registered supplier transfers. Confirm opening balances and enter every supplier loading notice and approved transfer. Agent balance = opening debt carried from 31 December 2026 + deliveries dated from 1 January 2027 − recorded agent payments dated from 1 January 2027.</p>';
  ecReportHtml("Daily Textile Business Report",body);
 }
 function printEmployeeWeeklyReport(){

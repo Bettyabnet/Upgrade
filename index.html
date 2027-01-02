@@ -3143,7 +3143,7 @@ function renderDashboard() {
   animateDashboardNumber(document.getElementById("d-total"),totalDist,true);
   animateDashboardNumber(document.getElementById("d-paid"),totalPaid,true);
   animateDashboardNumber(document.getElementById("d-outstanding"),outstanding,true);
-  animateDashboardNumber(document.getElementById("d-count"),distributions.length,false);
+  animateDashboardNumber(document.getElementById("d-count"),distributions.filter(d=>String(d.date||"")>=AGENT_ACCOUNT_START_DATE).length,false);
   updateDataStats();
   renderManagementChart();
   renderStickyNotes();
@@ -3153,7 +3153,7 @@ function renderDashboard() {
     const bal    = getMemberBalance(name);
     const c      = COLORS[name];
     const pct    = (bal.opening+bal.totalDist) > 0 ? Math.min(100,(bal.totalPaid/(bal.opening+bal.totalDist))*100) : 0;
-    const dCount = distributions.filter(d=>d.member===name).length;
+    const dCount = distributions.filter(d=>d.member===name&&String(d.date||"")>=AGENT_ACCOUNT_START_DATE).length;
     return `<div class="member-bal-card" style="border-left:4px solid ${c}">
       <div class="avatar" style="background:${c}">${name[0]}</div>
       <div class="bal-info">
@@ -3258,8 +3258,8 @@ function renderMembers() {
   const cards = MEMBERS.map(name => {
     const bal = getMemberBalance(name);
     const color = COLORS[name] || "var(--gold)";
-    const dists = distributions.filter(d => d.member === name);
-    const pays = payments.filter(p => p.member === name);
+    const dists = distributions.filter(d => d.member === name && String(d.date||"")>=AGENT_ACCOUNT_START_DATE);
+    const pays = payments.filter(p => p.member === name && String(p.date||"")>=AGENT_ACCOUNT_START_DATE);
     const pct = (bal.opening+bal.totalDist)>0 ? Math.min(100,Math.max(0,bal.totalPaid/(bal.opening+bal.totalDist)*100)) : 0;
     const recent = [...dists.map(d => ({...d,type:"dist"})), ...pays.map(p => ({...p,type:"pay"}))].sort((a,b) => Number(b.id)-Number(a.id)).slice(0,2);
     const activity = recent.map(a => a.type === "dist" && a.member === "Boss"
@@ -3483,7 +3483,7 @@ function exportMonthlyMemberPDF(){
     h1{font-size:23px;color:#173b70;margin:0 0 5px}
     .subtitle{font-size:14px;color:#475467;margin:0 0 18px}
     .meta{border-bottom:1px solid #cbd5e1;padding-bottom:12px;margin-bottom:18px;color:#667085}
-    .totals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 20px}
+    .totals{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 20px}
     .stat{border:1px solid #cbd5e1;background:#f4f7fb;padding:10px;border-radius:4px}
     .stat span{display:block;font-size:9px;color:#667085;margin-bottom:4px;text-transform:uppercase}
     .stat strong{font-size:13px;color:#173b70}
@@ -3952,7 +3952,7 @@ function renderEmployeeCenter(){
  document.getElementById("ec-open-tasks").textContent=EC_TASKS.length-done.length;
  const conf=ecRead(EC_CONFIRM_KEY,{})[day]||{};
  document.getElementById("ec-confirmation-list").innerHTML=PAYING_MEMBERS.map((name,i)=>{
-  const bal=getMemberBalance(name),row=conf[name]||{};
+  const bal=getMemberBalance(name,day),row=conf[name]||{};
   const todayPaid=sumMoney(payments.filter(p=>p.member===name&&p.date===day),p=>p.amount);
   const beforeTodayCash=bal.outstanding+todayPaid;
   const remaining=beforeTodayCash-Number(row.collected||0);
@@ -3967,7 +3967,7 @@ function toggleEmployeeTask(index,checked){const date=document.getElementById("e
 function updateEmployeeBalancePreview(index){
  const name=MEMBERS[index],date=document.getElementById("ec-date").value||getToday();
  const collected=Number(document.getElementById("ec-col-"+index)?.value||0);
- const current=getMemberBalance(name);
+ const current=getMemberBalance(name,date);
  const paidToday=sumMoney(payments.filter(p=>p.member===name&&p.date===date),p=>p.amount);
  const beforeTodayCash=current.outstanding+paidToday;
  const remaining=beforeTodayCash-collected;
@@ -4038,7 +4038,7 @@ function printEmployeeDailyReport(){
  const date=document.getElementById("ec-report-date").value||getToday(),dr=ecDayRows(date),loads=ecRead(EC_LOAD_KEY,[]).filter(x=>x.date===date),conf=ecRead(EC_CONFIRM_KEY,{})[date]||{};
  const deliveryRows=dr.d.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.item)+'</td><td>'+Number(x.totalQty||0).toLocaleString("en-US")+' '+ecEsc(x.unit)+'</td><td>'+(x.member==="Boss"?"Owner use — no price":ecMoney(x.price))+'</td><td>'+(x.member==="Boss"?"No payment":ecMoney(x.totalAmount))+'</td></tr>').join("");
  const paymentRows=dr.p.map(x=>'<tr><td>'+ecEsc(x.member)+'</td><td>'+ecEsc(x.company)+'</td><td>'+ecEsc(x.method)+'</td><td>'+ecMoney(x.amount)+'</td><td>'+ecEsc(x.notes||"")+'</td></tr>').join("");
- const balanceRows=MEMBERS.map(n=>{const b=getMemberBalance(n),c=conf[n]||{};return '<tr><td>'+ecEsc(n)+'</td><td>'+ecMoney(b.outstanding)+'</td><td>'+(c.balance===undefined?"Not confirmed":ecMoney(c.balance))+'</td><td>'+(c.balance===undefined?"—":ecMoney(Number(c.balance)-b.outstanding))+'</td><td>'+(c.collected===null||c.collected===undefined?"—":ecMoney(c.collected))+'</td></tr>'}).join("");
+ const balanceRows=MEMBERS.map(n=>{const b=getMemberBalance(n,date),c=conf[n]||{};return '<tr><td>'+ecEsc(n)+'</td><td>'+ecMoney(b.outstanding)+'</td><td>'+(c.balance===undefined?"Not confirmed":ecMoney(c.balance))+'</td><td>'+(c.balance===undefined?"—":ecMoney(Number(c.balance)-b.outstanding))+'</td><td>'+(c.collected===null||c.collected===undefined?"—":ecMoney(c.collected))+'</td></tr>'}).join("");
  const loadRows=loads.map(x=>'<tr><td>'+ecEsc(x.supplier)+'</td><td>'+ecEsc(x.agent)+'</td><td>'+ecEsc(x.item)+'</td><td>'+x.qty+' '+ecEsc(x.unit)+'</td><td>'+ecMoney(x.price)+'</td><td>'+ecEsc(x.ref||"")+'</td></tr>').join("");
  const supplierPaid=["Freestyle","Orient","Hibo","Hanlin"].map(c=>'<tr><td>'+c+'</td><td>'+ecMoney(sumMoney(dr.p.filter(p=>p.company===c),p=>p.amount))+'</td></tr>').join("");
  const supplierRows=supplierLedgerRows().map(function(x){const todayLoads=sumMoney(loads.filter(l=>l.supplier===x.name),l=>Number(l.qty||0)*Number(l.price||0)),todayPaid=sumMoney(ecRead(EC_SUP_PAY_KEY,[]).filter(p=>p.supplier===x.name&&p.date===date),p=>p.amount);return '<tr><td>'+x.name+'</td><td>'+ecMoney(x.opening)+'</td><td>'+ecMoney(todayLoads)+'</td><td>'+ecMoney(todayPaid)+'</td><td>'+ecMoney(x.balance)+'</td></tr>'}).join("");

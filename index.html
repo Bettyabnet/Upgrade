@@ -1955,7 +1955,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
   <div id="sub-dist" class="records-panel">
     <div class="records-toolbar">
-      <input class="records-search" id="rd-search" type="search" placeholder="Search material, agent or notes" oninput="renderDistRecords()">
       <div class="records-filters">
         <select class="filter-input" id="rd-member" aria-label="Filter by agent" onchange="renderDistRecords()">
           <option>All</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
@@ -2069,7 +2068,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
       <div class="form-group"><label for="opening-ashenafi">Ashenafi (ETB)</label><input id="opening-ashenafi" type="number" min="0" step="0.01" value="11269087.1"></div>
       <div class="form-group"><label for="opening-hulu">Hulu (ETB)</label><input id="opening-hulu" type="number" min="0" step="0.01" value="6758790"></div>
       <div class="form-group"><label for="opening-gech">Gech (ETB)</label><input id="opening-gech" type="number" min="0" step="0.01" value="0"></div>
-      <div class="form-group"><label for="opening-betty">Betty (ETB) · pending</label><input id="opening-betty" type="number" min="0" step="0.01" placeholder="Enter after 31 Dec closing"></div>
+      <div class="form-group"><label for="opening-betty">Betty (ETB) · pending</label><input id="opening-betty" type="text" inputmode="decimal" autocomplete="off" placeholder="Enter confirmed ETB amount" aria-describedby="opening-balance-status"></div>
     </div>
     <button class="btn-primary" type="button" onclick="saveOpeningBalances()">Save opening balances</button>
     <p class="advanced-muted" id="opening-balance-status" style="margin-top:8px">Initial balances are ready. Save after entering Betty's confirmed amount.</p>
@@ -2793,20 +2792,23 @@ function readOpeningBalances(){
 }
 function saveOpeningBalances(){
   const fields={Marta:"opening-marta",Ashenafi:"opening-ashenafi",Hulu:"opening-hulu",Gech:"opening-gech",Betty:"opening-betty"};
-  const values={};
+  const existing=readOpeningBalances(),values={...existing};
   for(const [name,id] of Object.entries(fields)){
-    const raw=document.getElementById(id)?.value??"";
-    if(raw.trim()===""){values[name]=null;continue;}
-    const n=Number(raw);
-    if(!Number.isFinite(n)||n<0){showToast("Enter a valid non-negative opening balance for "+name+".");return;}
+    const el=document.getElementById(id),raw=String(el?.value??"").trim();
+    if(raw===""){if(name==="Betty"&&existing.Betty===null)values.Betty=null;continue;}
+    const normalized=raw.replace(/,/g,"");
+    if(!/^\\d+(?:\\.\\d{1,2})?$/.test(normalized)){showToast("Enter a valid amount for "+name+" (numbers only, up to 2 decimals).");el?.focus();return;}
+    const n=Number(normalized);
+    if(!Number.isFinite(n)||n<0){showToast("Enter a valid non-negative opening balance for "+name+".");el?.focus();return;}
     values[name]=Math.round(n*100)/100;
   }
-  localStorage.setItem(OPENING_BALANCE_KEY,JSON.stringify(values));
+  try{localStorage.setItem(OPENING_BALANCE_KEY,JSON.stringify(values));}
+  catch(e){showToast("Could not save opening balances on this device. Check browser storage and try again.");return;}
   auditEvent("Agent opening balances saved","Opening balances as of 31 December 2026");
   renderMembers();updatePayBalance();renderDashboard();renderReports();renderEmployeeCenter();
   const status=document.getElementById("opening-balance-status");
   if(status)status.textContent=values.Betty===null?"Saved. Betty's opening balance is still pending confirmation.":"Saved. All five opening balances are confirmed.";
-  showToast("Opening agent balances saved.");
+  showToast(values.Betty===null?"Other opening balances saved. Betty is still pending.":"Opening agent balances saved.");
 }
 const AGENT_ACCOUNT_START_DATE="2027-01-01";
 // Owner-confirmed prior payment credit. Kept separate from payment records to avoid double entry.
@@ -3268,8 +3270,8 @@ function openRecordDetail(type,id){
 }
 function closeRecordDetail(){document.getElementById("record-detail-modal")?.classList.remove("active");}
 function renderDistRecords(){
- const fm=document.getElementById("rd-member").value,fd=document.getElementById("rd-date").value,q=(document.getElementById("rd-search")?.value||"").trim().toLowerCase();
- const filtered=distributions.filter(d=>(["ሁሉም","All",""].includes(String(fm||"").trim())||d.member===fm)&&(!fd||d.date===fd)&&(!q||[d.member,d.item,d.unit,d.source,d.notes,d.date].some(v=>String(v||"").toLowerCase().includes(q)))).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0));
+ const fm=document.getElementById("rd-member").value,fd=document.getElementById("rd-date").value;
+ const filtered=distributions.filter(d=>(["ሁሉም","All",""].includes(String(fm||"").trim())||d.member===fm)&&(!fd||d.date===fd)).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0));
  const total=filtered.reduce((s,d)=>s+Number(d.totalAmount||0),0);document.getElementById("rd-summary").innerHTML='<span class="records-summary-label">'+filtered.length+' distribution record'+(filtered.length===1?'':'s')+'</span><span class="records-summary-value">'+fmtFull(total)+'</span>';
  const list=document.getElementById("rd-list");if(!filtered.length){list.innerHTML='<div class="records-empty">No matching distribution records. Try changing your search or filters.</div>';return;}
  list.innerHTML=filtered.map(d=>{const boss=d.member==="Boss",member=escapeHTML(d.member||"Unknown"),item=escapeHTML(d.item||"—"),date=escapeHTML(d.date||""),color=COLORS[d.member]||"#64748b",value=boss?"Owner use":fmtFull(d.totalAmount)+" ETB";
@@ -3314,7 +3316,7 @@ function renderMembers() {
   }).join("");
   list.innerHTML = '<div class="members-page-intro"><div class="members-page-kicker">ACCOUNT OVERVIEW</div><h2>Agent accounts</h2><p>Review deliveries, payments and outstanding balances for each agent.</p><div class="members-page-count">' + MEMBERS.length + ' accounts</div></div><div class="members-account-list">' + cards + '</div>';
 }
-function clearDistFilter(){ document.getElementById("rd-member").value="All"; document.getElementById("rd-date").value=""; document.getElementById("rd-search").value=""; renderDistRecords(); }
+function clearDistFilter(){ document.getElementById("rd-member").value="All"; document.getElementById("rd-date").value=""; renderDistRecords(); }
 function clearPayFilter() { document.getElementById("rp-member").value="All"; document.getElementById("rp-date").value=""; document.getElementById("rp-search").value=""; renderPayRecords(); }
 
 

@@ -1488,6 +1488,24 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 @media(max-width:390px){.member-bal-card{grid-template-columns:34px minmax(0,1fr) minmax(104px,auto)!important;gap:8px!important;padding:11px!important}.member-bal-card .avatar{width:33px!important;height:33px!important}.member-bal-card .bal-val{font-size:12px!important}}
 @media(max-width:340px){.member-bal-card{grid-template-columns:32px minmax(0,1fr)!important}.member-bal-card .bal-amount{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:6px;margin-top:2px}.member-bal-card .bal-label{white-space:nowrap}.member-bal-card .bal-val{font-size:13px!important}}
 
+
+/* Records: refined lightweight cards */
+#rd-list .txn-card,#rp-list .pay-card{box-sizing:border-box!important;padding:13px 14px!important;margin:0 0 10px!important;border:1px solid var(--border)!important;border-radius:12px!important;box-shadow:0 1px 4px rgba(20,30,40,.045)!important}
+#rd-list .txn-header{align-items:center!important;margin-bottom:9px!important;gap:7px!important}
+#rd-list .txn-header .avatar,#rp-list .pay-card .avatar{width:36px!important;height:36px!important;min-width:36px!important;font-size:14px!important;font-weight:500!important;border-radius:10px!important;box-shadow:none!important}
+#rd-list .txn-header .txn-tag{font-size:11px!important;font-weight:500!important;padding:3px 8px!important;margin-left:5px!important}
+#rd-list .txn-header div[style*="font-weight:800"],#rp-list .pay-card div[style*="font-weight:800"]{font-size:14px!important;font-weight:600!important;line-height:1.35!important}
+#rd-list .txn-header div[style*="font-size:15px"],#rp-list .pay-card div[style*="font-size:15px"]{font-size:12px!important;font-weight:400!important}
+#rd-list .txn-card>div[style*="font-size:18px"]{font-size:14px!important;font-weight:500!important;margin-bottom:8px!important}
+#rd-list .info-grid{gap:7px!important;margin:9px 0!important}
+#rd-list .info-box{padding:9px 10px!important;border-radius:9px!important;border-width:1px!important}
+#rd-list .info-lbl{font-size:10px!important;font-weight:500!important;letter-spacing:0!important;margin-bottom:3px!important}
+#rd-list .info-val{font-size:14px!important;font-weight:600!important}
+#rd-list .txn-card>div[style*="font-size:20px"],#rp-list .pay-card>div[style*="font-size:25px"]{font-size:16px!important;font-weight:600!important}
+#rd-list .txn-card>div[style*="font-size:15px"],#rp-list .pay-card div[style*="font-size:15px"]{font-size:12px!important;font-weight:400!important}
+#rp-list .pay-card>div[style*="margin-bottom:13px"]{margin-bottom:9px!important}
+#rp-list .pay-badge{padding:4px 9px!important;font-size:11px!important;font-weight:500!important;border-width:1px!important}
+#rd-list .edit-btn,#rd-list .delete-btn,#rp-list .edit-btn,#rp-list .delete-btn{font-size:16px!important;padding:3px!important;opacity:.55!important}
 </style>
 
 </head>

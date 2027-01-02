@@ -3023,6 +3023,9 @@ function renderManagementChart(){
   const sums=months.map(m=>({...m,dist:0,pay:0,opening:m.key==="2027-01"?Object.entries(openingBalances).reduce((s,[n,v])=>s+(n!=="Boss"&&v!==null&&v!==undefined?Number(v)||0:0),0):0}));
   distributions.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.dist+=Number(x.totalAmount)||0});
   payments.forEach(x=>{const k=String(x.date||"").slice(0,7),r=sums.find(v=>v.key===k);if(r)r.pay+=Number(x.amount)||0});
+  // Show owner-confirmed prior payment credits in January activity without creating duplicate payment records.
+  const creditMonth=sums.find(v=>v.key==="2027-01");
+  if(creditMonth)creditMonth.pay+=Object.values(typeof AGENT_BALANCE_CREDITS!=="undefined"?AGENT_BALANCE_CREDITS:{}).reduce((s,v)=>s+(Number(v)||0),0);
   const max=Math.max(1,...sums.flatMap(x=>[x.dist,x.pay,x.opening]));
   if(!sums.some(x=>x.dist||x.pay||x.opening)){
    el.innerHTML='<div class="mchart-empty">Your six-month activity will appear here as you record deliveries and payments.</div>';
@@ -3036,7 +3039,9 @@ function renderManagementChart(){
     memberEl.innerHTML=members.map(member=>{
      const rows=months.map(m=>{
       const dist=sumMoney(distributions.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.totalAmount);
-      const pay=sumMoney(payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.amount);
+      const recordedPay=sumMoney(payments.filter(x=>x.member===member&&String(x.date||"").slice(0,7)===m.key),x=>x.amount);
+      const credit=m.key==="2027-01"&&typeof AGENT_BALANCE_CREDITS!=="undefined"?(Number(AGENT_BALANCE_CREDITS[member])||0):0;
+      const pay=recordedPay+credit;
       const value=openingBalances[member],opening=m.key==="2027-01"&&value!==null&&value!==undefined?Number(value)||0:0;
       return {...m,dist,pay,opening};
      });

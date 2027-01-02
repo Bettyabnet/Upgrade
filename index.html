@@ -1620,9 +1620,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <button class="nav-btn active" onclick="showTab('dashboard',this)">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19V5M4 19h17M8 16v-5m5 5V7m5 9V3"/></svg></span><span class="nav-label">ዳሽቦርድ</span>
   </button>
-  <button class="nav-btn" onclick="showTab('materials',this)">
-    <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v14H4zM8 5v14M16 5v14M4 10h16M4 15h16"/></svg></span><span class="nav-label">ጨርቅ</span>
-  </button>
   <button class="nav-btn" onclick="showTab('boss-store',this)">
     <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10V20h14V10M4 10l2-6h12l2 6M9 20v-6h6v6"/></svg></span><span class="nav-label">Boss Store</span>
   </button>
@@ -1682,7 +1679,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
     <p class="advanced-muted">Enter the full quantity from one supplier. Texa adds the entire calculated quantity to Boss Store stock.</p>
     <div class="form-grid-2">
       <div class="form-group"><label>Supplier *</label><select id="truck-supplier" class="form-input"><option>Freestyle</option><option>Orient</option><option>Hibo</option><option>Hanlin</option></select></div>
-      <div class="form-group"><label>Material *</label><select id="truck-material" class="form-input" onchange="updateTruckMaterialPrice()"></select></div>
+      <div class="form-group"><label>Material name *</label><input id="truck-material" type="text" class="form-input" placeholder="Enter material name"></div><div class="form-group"><label>Agent delivery price (ETB / unit)</label><input id="truck-selling-price" type="number" min="0" step="0.01" class="form-input" placeholder="Enter today's price"></div>
       <div class="form-group"><label>Unit *</label><select id="truck-unit" class="form-input" onchange="updateTruckUnitMode()"><option value="ሜትር">Metres</option><option value="ኪግ">Kg</option><option value="Other">Other</option></select></div>
       <div class="form-group"><label>Number of rolls *</label><input id="truck-rolls" oninput="updateTruckTotal()" type="number" min="1" step="1" placeholder="How many rolls?"></div>
       <div class="form-group" id="truck-length-group"><label>Length of each roll *</label><select id="truck-roll-length" class="form-input" onchange="updateTruckTotal()"><option value="22.85">22.85 metres</option><option value="45.7">45.7 metres</option><option value="48.46">48.46 metres</option><option value="50.27">50.27 metres</option><option value="custom">Other length</option></select><input id="truck-custom-length" type="number" min="0.01" step="0.01" oninput="updateTruckTotal()" placeholder="Enter roll length" style="display:none;margin-top:8px"></div>
@@ -1760,12 +1757,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
         </select>
       </div>
     </div>
-    <div class="form-group">
-      <label>የጨርቅ ዓይነት *</label>
-      <select id="f-item" onchange="updatePrice()" style="font-size: 18px;">
-        <option value="">— ጨርቅ ይምረጡ —</option>
-      </select>
-    </div>
+    <div class="form-grid-2"><div class="form-group"><label>Material name *</label><input id="f-item" type="text" class="form-input" placeholder="Enter material name"></div><div class="form-group"><label>Delivery price (ETB / unit) *</label><input id="f-price" type="number" min="0.01" step="0.01" class="form-input" placeholder="Enter today's price"></div></div>
     <div class="form-group">
       <label>የጨርቅ ምንጭ / ኩባንያ *</label>
       <select id="f-source" class="form-input" onchange="updateDistributionSourceMode()"><option value="Boss Store">Boss Store (Central Warehouse)</option><option value="Freestyle">Freestyle (Direct from company)</option><option value="Orient">Orient (Direct from company)</option><option value="Hibo">Hibo (Direct from company)</option><option value="Hanlin">Hanlin (Direct from company)</option></select>
@@ -2422,32 +2414,11 @@ function renderMaterials() {
   `).join("");
 }
 
-function updateMaterialSelect() {
-  const select = document.getElementById("f-item");
-  if (!select) return;
-  const currentValue = select.value;
-  
-  select.innerHTML = '<option value="">— ጨርቅ ይምረጡ —</option>' +
-    materials.map(m => `<option value="${m.id}">${m.name} (ብር${m.price})</option>`).join("");
-  
-  select.value = currentValue && materials.some(m => String(m.id) === String(currentValue)) ? currentValue : "";
-  if (select.value) updatePrice();
-}
+function updateMaterialSelect(){ return; }
 
-function updatePrice() {
- const materialId=document.getElementById("f-item").value,mat=materials.find(m=>String(m.id)===String(materialId));
- const priceInput=document.getElementById("f-price");
- if(!mat){priceInput.value="";updateCalc();return;}
- priceInput.value=Number(mat.price||0);
- updateDistributionSourceMode();
-}
-function updateDistributionSourceMode(){
- const source=document.getElementById("f-source")?.value,priceInput=document.getElementById("f-price"),mat=materials.find(m=>String(m.id)===String(document.getElementById("f-item").value));
- if(!priceInput)return;
- if(source==="Boss Store"){priceInput.value=mat?Number(mat.price||0):"";priceInput.readOnly=true;}
- else {priceInput.readOnly=false;}
- updateCalc();
-}
+function updatePrice(){updateDistributionSourceMode();updateCalc();}
+
+function updateDistributionSourceMode(){const p=document.getElementById('f-price');if(p)p.readOnly=false;updateCalc();}
 
 // ============ UNIT SELECTION ============
 function selectUnit(val, el) {
@@ -2789,9 +2760,11 @@ function updatePayBalance() {
 
 // ============ ADD RECORDS ============
 function addDistribution() {
- const materialId=document.getElementById("f-item").value,rolls=Number(document.getElementById("f-rolls").value),perRoll=Number(document.getElementById("f-per-roll").value),member=document.getElementById("f-member").value,isBoss=member==="Boss",source=document.getElementById("f-source").value,selectedMat=materials.find(m=>String(m.id)===String(materialId)),price=isBoss?null:(source==="Boss Store"?Number(selectedMat?.price||0):Number(document.getElementById("f-price").value));
- if(!materialId||!Number.isFinite(rolls)||rolls<=0||!Number.isFinite(perRoll)||perRoll<=0||(!isBoss&&(!Number.isFinite(price)||price<=0))||!source){showToast("Fill in all required fields");return;}
- const mat=selectedMat;if(!mat){showToast("Select a valid material");return;}
+ const materialName=document.getElementById("f-item").value.trim(),rolls=Number(document.getElementById("f-rolls").value),perRoll=Number(document.getElementById("f-per-roll").value),member=document.getElementById("f-member").value,isBoss=member==="Boss",source=document.getElementById("f-source").value,price=isBoss?null:Number(document.getElementById("f-price").value);
+ if(!materialName||!Number.isFinite(rolls)||rolls<=0||!Number.isFinite(perRoll)||perRoll<=0||(!isBoss&&(!Number.isFinite(price)||price<=0))||!source){showToast("Enter material name, quantity and today's valid price.");return;}
+ let mat=materials.find(m=>String(m.name||"").trim().toLowerCase()===materialName.toLowerCase());
+ if(!mat){mat={id:Date.now(),name:materialName,price:isBoss?0:price};materials.push(mat);}else if(!isBoss){mat.name=materialName;mat.price=price;}
+ const materialId=mat.id;saveMaterials();
  const totalQty=rolls*perRoll,unit=canonicalStockUnit(selectedUnit),date=document.getElementById("f-date").value||getToday();let linkedStockMoves=[];
  if(source==="Boss Store"){
   let available=getStockFor(materialId,unit);

@@ -3153,7 +3153,7 @@ function renderDashboard() {
     const bal    = getMemberBalance(name);
     const c      = COLORS[name];
     const pct    = (bal.opening+bal.totalDist) > 0 ? Math.min(100,(bal.totalPaid/(bal.opening+bal.totalDist))*100) : 0;
-    const dCount = distributions.filter(d=>d.member===name&&String(d.date||"")>=AGENT_ACCOUNT_START_DATE).length;
+    const dCount = name==="Boss"?0:distributions.filter(d=>d.member===name&&String(d.date||"")>=AGENT_ACCOUNT_START_DATE).length;
     return `<div class="member-bal-card" style="border-left:4px solid ${c}">
       <div class="avatar" style="background:${c}">${name[0]}</div>
       <div class="bal-info">

@@ -2759,11 +2759,18 @@ function addDistribution() {
  const mat=selectedMat;if(!mat){showToast("Select a valid material");return;}
  const totalQty=rolls*perRoll,unit=canonicalStockUnit(selectedUnit),date=document.getElementById("f-date").value||getToday();let linkedStockMoves=[];
  if(source==="Boss Store"){
-  const available=getStockFor(materialId,unit);
-  if(!available.tracked||totalQty>available.qty+0.000001){showToast(!available.tracked?"Stock is not set up for this material and unit in Boss Store.":"Not enough Boss Store stock. Available: "+available.qty.toLocaleString("en-US",{maximumFractionDigits:2})+" "+unit);return;}
+  let available=getStockFor(materialId,unit);
+  // Boss Store may contain older physical stock that was never entered in the app.
+  // Auto-recognize only the untracked/short quantity needed for this delivery.
+  const untrackedOrShort=Math.max(0,totalQty-(available.tracked?available.qty:0));
+  if(untrackedOrShort>0.000001){
+   const legacyLotId="LEGACY-STORE-"+Date.now()+"-"+Math.floor(Math.random()*100000);
+   stockMoves.unshift({id:Date.now()+1,lotId:legacyLotId,materialId:Number(materialId),item:mat.name,type:"in",unit,qty:untrackedOrShort,unitCost:0,date,supplier:"Legacy Boss Store stock",notes:"Automatically recognized existing Boss Store stock for member delivery",isOpening:true});
+   available=getStockFor(materialId,unit);
+  }
   let remaining=totalQty;
   for(const lot of getAvailableStockLots(materialId,unit)){if(remaining<=0.000001)break;const take=Math.min(remaining,lot.remaining);linkedStockMoves.push({id:Date.now()+Math.floor(Math.random()*100000),lotId:lot.lotId,materialId:Number(materialId),item:mat.name,type:"out",unit,qty:take,unitCost:lot.unitCost,date,supplier:lot.supplier,notes:"Boss Store delivery to "+member});remaining-=take;}
-  if(remaining>0.000001){showToast("Could not match full quantity to Boss Store stock lots.");return;}
+  if(remaining>0.000001){showToast("Could not record this Boss Store delivery. Please try again.");return;}
  }
  const totalAmount=isBoss?0:moneyNumber(totalQty*price),record={id:Date.now(),date,member,item:mat.name,materialId:Number(materialId),rolls,perRoll,totalQty,totalAmount,unit,source,unitCost:0,notes:document.getElementById("f-notes").value.trim()};
  if(!isBoss)record.price=price;

@@ -1472,6 +1472,22 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .members-empty{padding:9px 0 1px;color:var(--text3);font-size:11px}
 @media(max-width:370px){.members-account-card{padding:12px 10px}.members-activity-row{grid-template-columns:47px 64px minmax(0,1fr) auto;gap:5px}.members-balance strong{font-size:14px}}
 .owner-use-note{margin-top:12px;padding:10px 12px;border-radius:9px;background:var(--bg2);color:var(--text2);font-size:12px;border:1px solid var(--border)}
+
+/* Dashboard outstanding-by-agent cards: calm, compact and theme-aware */
+.member-grid{gap:9px!important;margin-bottom:18px!important}
+.member-bal-card{box-sizing:border-box;display:grid!important;grid-template-columns:38px minmax(0,1fr) minmax(112px,auto)!important;align-items:center!important;gap:11px!important;padding:12px 13px!important;background:var(--ui-surface,var(--card))!important;border:1px solid var(--ui-line,var(--border))!important;border-left:1px solid var(--ui-line,var(--border))!important;border-radius:14px!important;box-shadow:0 2px 8px color-mix(in srgb,var(--ui-ink,var(--text)) 5%,transparent)!important;min-width:0}
+.member-bal-card .avatar{width:36px!important;height:36px!important;border-radius:11px!important;font-size:15px!important;font-weight:600!important;box-shadow:none!important;background:color-mix(in srgb,var(--agent-color,var(--ui-primary)) 13%,var(--ui-surface,var(--card)))!important;color:var(--agent-color,var(--ui-primary))!important}
+.member-bal-card .bal-info{min-width:0}
+.member-bal-card .bal-name{font-size:13px!important;font-weight:600!important;line-height:1.35;color:var(--ui-ink,var(--text))!important}
+.member-bal-card .progress-bar{height:4px!important;margin-top:7px!important;background:var(--ui-line,var(--bg3))!important;border-radius:8px!important}
+.member-bal-card .progress-fill{border-radius:8px!important;opacity:.8}
+.member-bal-card .bal-sub{font-size:10px!important;line-height:1.4;margin-top:5px!important;color:var(--ui-muted,var(--text3))!important}
+.member-bal-card .bal-amount{min-width:0;text-align:right}
+.member-bal-card .bal-label{font-size:10px!important;font-weight:400!important;letter-spacing:.1px;color:var(--ui-muted,var(--text3))!important}
+.member-bal-card .bal-val{font-size:13px!important;font-weight:500!important;line-height:1.35;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;color:var(--ui-ink,var(--text))!important}
+@media(max-width:390px){.member-bal-card{grid-template-columns:34px minmax(0,1fr) minmax(104px,auto)!important;gap:8px!important;padding:11px!important}.member-bal-card .avatar{width:33px!important;height:33px!important}.member-bal-card .bal-val{font-size:12px!important}}
+@media(max-width:340px){.member-bal-card{grid-template-columns:32px minmax(0,1fr)!important}.member-bal-card .bal-amount{grid-column:2;text-align:left;display:flex;align-items:baseline;gap:6px;margin-top:2px}.member-bal-card .bal-label{white-space:nowrap}.member-bal-card .bal-val{font-size:13px!important}}
+
 </style>
 
 </head>

@@ -3975,18 +3975,20 @@ function updateEmployeeBalancePreview(index){
  if(out)out.innerHTML='<strong>Calculated balance after today\'s cash: '+ecMoney(remaining)+'</strong>';
 }
 function saveEmployeeConfirmations(){
- const date=document.getElementById("ec-date").value,all=ecRead(EC_CONFIRM_KEY,{}),entry={};
+ const date=document.getElementById("ec-date").value||getToday(),all=ecRead(EC_CONFIRM_KEY,{}),entry={};
+ let invalid=false;
  PAYING_MEMBERS.forEach((name,i)=>{
   const c=document.getElementById("ec-col-"+i)?.value;
   if(c!==""){
    const collected=Number(c);
-   if(!Number.isFinite(collected)||collected<0){showToast("Cash received must be a valid non-negative ETB amount.");return;}
-   const current=getMemberBalance(name);
+   if(!Number.isFinite(collected)||collected<0){invalid=true;return;}
+   const current=getMemberBalance(name,date);
    const paidToday=sumMoney(payments.filter(p=>p.member===name&&p.date===date),p=>p.amount);
    const balance=moneyNumber(current.outstanding+paidToday-collected);
    entry[name]={collected:moneyNumber(collected),balance,confirmedAt:new Date().toISOString()};
   }
  });
+ if(invalid){showToast("Cash received must be a valid non-negative ETB amount. No confirmations were saved.");return;}
  entry._count=PAYING_MEMBERS.filter(n=>entry[n]&&entry[n].collected!==undefined).length+" / "+PAYING_MEMBERS.length;
  all[date]=entry;ecWrite(EC_CONFIRM_KEY,all);auditEvent("Agent cash and balances confirmed",date+" · "+entry._count+" confirmations");renderEmployeeCenter();showToast("Agent cash and calculated balances saved on this device.");
 }

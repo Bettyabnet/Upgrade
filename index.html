@@ -3192,9 +3192,9 @@ function renderDistRecords() {
         <div class="info-box"><div class="info-lbl">ሮሎች</div><div class="info-val">${d.rolls}</div></div>
         <div class="info-box"><div class="info-lbl">በክፍል</div><div class="info-val">${d.perRoll} ${d.unit}</div></div>
         <div class="info-box"><div class="info-lbl">ጠቅላላ</div><div class="info-val">${d.totalQty.toLocaleString("en-US",{maximumFractionDigits:2})} ${d.unit}</div></div>
-        ${d.member === "Boss" ? '<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>' : '<div class="info-box"><div class="info-lbl">ዋጋ/${d.unit}</div><div class="info-val">${fmtFull(d.price)}</div></div>'}
+        ${d.member === "Boss" ? '<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>' : `<div class="info-box"><div class="info-lbl">ዋጋ/${d.unit}</div><div class="info-val">${fmtFull(d.price)}</div></div>`}
       </div>
-      ${d.member === "Boss" ? '<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>' : '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">${d.rolls} × ${d.perRoll}${d.unit} × ${fmtFull(d.price)}</div><div style="font-size:20px;font-weight:900;color:var(--red)">${fmtFull(d.totalAmount)}</div></div>'}
+      ${d.member === "Boss" ? '<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>' : `<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">${d.rolls} × ${d.perRoll} ${d.unit} × ${fmtFull(d.price)}</div><div style="font-size:20px;font-weight:900;color:var(--red)">${fmtFull(d.totalAmount)}</div></div>`}
       ${d.notes?`<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 ${d.notes}</div>`:""}
     </div>`).join("");
 }

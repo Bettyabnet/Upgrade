@@ -3177,7 +3177,7 @@ function renderDashboard() {
 function renderDistRecords() {
   const fm = document.getElementById("rd-member").value;
   const fd = document.getElementById("rd-date").value;
-  const filtered = distributions.filter(d=>(fm==="ሁሉም"||d.member===fm)&&(!fd||d.date===fd));
+  const filtered = distributions.filter(d=>(["ሁሉም","All",""].includes(String(fm||"").trim())||d.member===fm)&&(!fd||d.date===fd));
   document.getElementById("rd-count").textContent = filtered.length + " መዝገብ";
   const list = document.getElementById("rd-list");
   if (!filtered.length){ list.innerHTML='<div class="empty">ምንም ስርጭት አልተገኘም።</div>'; return; }
@@ -3193,7 +3193,7 @@ function renderDistRecords() {
 function renderPayRecords() {
   const fm = document.getElementById("rp-member").value;
   const fd = document.getElementById("rp-date").value;
-  const filtered = payments.filter(p=>(fm==="ሁሉም"||p.member===fm)&&(!fd||p.date===fd));
+  const filtered = payments.filter(p=>(["ሁሉም","All",""].includes(String(fm||"").trim())||p.member===fm)&&(!fd||p.date===fd));
   document.getElementById("rp-count").textContent = filtered.length + " ክፍያ";
   const list = document.getElementById("rp-list");
   if (!filtered.length){ list.innerHTML='<div class="empty">ምንም ክፍያ አልተገኘም።</div>'; return; }

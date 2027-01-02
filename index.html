@@ -1506,6 +1506,46 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 #rp-list .pay-card>div[style*="margin-bottom:13px"]{margin-bottom:9px!important}
 #rp-list .pay-badge{padding:4px 9px!important;font-size:11px!important;font-weight:500!important;border-width:1px!important}
 #rd-list .edit-btn,#rd-list .delete-btn,#rp-list .edit-btn,#rp-list .delete-btn{font-size:16px!important;padding:3px!important;opacity:.55!important}
+
+/* Records workspace: clean, searchable and mobile-first */
+#tab-records .records-intro{font-size:12px;color:var(--text3);margin:-7px 0 15px}
+#tab-records .records-tabs{gap:8px;margin-bottom:14px}
+#tab-records .records-tabs .sub-tab{padding:11px 9px;border-radius:11px;font-size:13px;font-weight:600;border-width:1px}
+#tab-records .records-panel{min-width:0}
+#tab-records .records-toolbar{display:grid;gap:9px;margin-bottom:10px}
+#tab-records .records-search{width:100%;box-sizing:border-box;min-height:43px;border:1px solid var(--border2);border-radius:10px;background:var(--card);color:var(--text);padding:10px 13px;font:400 13px inherit;outline:none}
+#tab-records .records-search:focus,#tab-records .filter-input:focus{border-color:var(--gold);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 13%,transparent)}
+#tab-records .records-filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:7px}
+#tab-records .records-filters .filter-input{min-width:0;width:100%;box-sizing:border-box;padding:10px 8px;min-height:40px;border:1px solid var(--border);border-radius:9px;font-size:12px}
+#tab-records .records-filters .clear-btn{padding:9px 11px;min-height:40px;border:1px solid var(--border);border-radius:9px;font-size:12px;font-weight:500}
+#tab-records .records-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;margin:0 0 10px;background:var(--bg2);border:1px solid var(--border);border-radius:10px}
+#tab-records .records-summary-label{font-size:11px;color:var(--text3);font-weight:400}
+#tab-records .records-summary-value{font-size:13px;color:var(--text);font-weight:600;font-variant-numeric:tabular-nums;text-align:right}
+#tab-records .records-list{display:grid;gap:9px}
+#tab-records .record-item{min-width:0;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:12px 13px;box-shadow:0 1px 3px rgba(20,30,40,.035)}
+#tab-records .record-top{display:flex;align-items:center;gap:9px;min-width:0}
+#tab-records .record-avatar{width:34px;height:34px;flex:0 0 34px;border-radius:10px;display:grid;place-items:center;font-size:13px;font-weight:500;color:#fff}
+#tab-records .record-heading{flex:1;min-width:0}
+#tab-records .record-agent{font-size:13px;font-weight:600;color:var(--text);line-height:1.35}
+#tab-records .record-date{font-size:11px;color:var(--text3);margin-top:2px}
+#tab-records .record-actions{display:flex;gap:2px;flex:0 0 auto}
+#tab-records .record-actions button{width:30px;height:30px;border-radius:8px;font-size:14px;opacity:.7;margin:0}
+#tab-records .record-material{font-size:13px;font-weight:500;color:var(--text);margin:10px 0 8px;overflow-wrap:anywhere}
+#tab-records .record-details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#tab-records .record-detail{min-width:0;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:7px 9px}
+#tab-records .record-detail-label{font-size:10px;color:var(--text3);font-weight:400;margin-bottom:2px}
+#tab-records .record-detail-value{font-size:12px;color:var(--text);font-weight:600;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#tab-records .record-total{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1px solid var(--border);margin-top:9px;padding-top:9px}
+#tab-records .record-total-label{font-size:11px;color:var(--text3)}
+#tab-records .record-total-value{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+#tab-records .record-total-value.debit{color:var(--red)}
+#tab-records .record-total-value.credit{color:var(--green)}
+#tab-records .record-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+#tab-records .record-pill{font-size:10px;font-weight:500;color:var(--text2);background:var(--bg2);border:1px solid var(--border);border-radius:20px;padding:4px 8px}
+#tab-records .record-note{font-size:11px;color:var(--text3);margin-top:8px;overflow-wrap:anywhere}
+#tab-records .records-empty{padding:26px 14px;text-align:center;background:var(--card);border:1px dashed var(--border2);border-radius:12px;color:var(--text3);font-size:12px}
+@media(min-width:600px){#tab-records .records-toolbar{grid-template-columns:1fr}#tab-records .records-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:360px){#tab-records .records-filters{grid-template-columns:1fr 1fr}#tab-records .records-filters .clear-btn{grid-column:1/-1}#tab-records .record-item{padding:10px}}
 </style>
 
 </head>
@@ -1888,34 +1928,41 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 <!-- ========== መዝገብ ========== -->
 
 <div id="tab-records" class="tab">
-  <div class="section-title">ሁሉም መዝገቦች</div>
-  <div class="sub-tabs">
-    <div class="sub-tab active" onclick="showSubTab('dist',this)">📦 ስርጭቶች</div>
-    <div class="sub-tab" onclick="showSubTab('pays',this)">💳 ክፍያዎች</div>
+  <div class="section-title">All Records</div>
+  <div class="records-intro">A clear history of every delivery and payment.</div>
+  <div class="sub-tabs records-tabs">
+    <div class="sub-tab active" onclick="showSubTab('dist',this)">📦 Distributions</div>
+    <div class="sub-tab" onclick="showSubTab('pays',this)">💳 Payments</div>
   </div>
 
-  <div id="sub-dist">
-    <div class="filter-row">
-      <select class="filter-input" id="rd-member" onchange="renderDistRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
-      </select>
-      <input type="date" class="filter-input" id="rd-date" onchange="renderDistRecords()">
-      <button class="clear-btn" onclick="clearDistFilter()">አጽዳ</button>
+  <div id="sub-dist" class="records-panel">
+    <div class="records-toolbar">
+      <input class="records-search" id="rd-search" type="search" placeholder="Search material, agent or notes" oninput="renderDistRecords()">
+      <div class="records-filters">
+        <select class="filter-input" id="rd-member" aria-label="Filter by agent" onchange="renderDistRecords()">
+          <option>All</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
+        </select>
+        <input type="date" class="filter-input" id="rd-date" aria-label="Filter by date" onchange="renderDistRecords()">
+        <button class="clear-btn" onclick="clearDistFilter()">Clear</button>
+      </div>
     </div>
-    <div class="count-lbl" id="rd-count"></div>
-    <div id="rd-list"></div>
+    <div class="records-summary" id="rd-summary"></div>
+    <div id="rd-list" class="records-list"></div>
   </div>
 
-  <div id="sub-pays" style="display:none">
-    <div class="filter-row">
-      <select class="filter-input" id="rp-member" onchange="renderPayRecords()">
-        <option>ሁሉም</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option><option>Boss</option>
-      </select>
-      <input type="date" class="filter-input" id="rp-date" onchange="renderPayRecords()">
-      <button class="clear-btn" onclick="clearPayFilter()">አጽዳ</button>
+  <div id="sub-pays" class="records-panel" style="display:none">
+    <div class="records-toolbar">
+      <input class="records-search" id="rp-search" type="search" placeholder="Search agent, company or reference" oninput="renderPayRecords()">
+      <div class="records-filters">
+        <select class="filter-input" id="rp-member" aria-label="Filter by agent" onchange="renderPayRecords()">
+          <option>All</option><option>Betty</option><option>Hulu</option><option>Gech</option><option>Ashenafi</option><option>Marta</option>
+        </select>
+        <input type="date" class="filter-input" id="rp-date" aria-label="Filter by date" onchange="renderPayRecords()">
+        <button class="clear-btn" onclick="clearPayFilter()">Clear</button>
+      </div>
     </div>
-    <div class="count-lbl" id="rp-count"></div>
-    <div id="rp-list"></div>
+    <div class="records-summary" id="rp-summary"></div>
+    <div id="rp-list" class="records-list"></div>
   </div>
 </div>
 
@@ -3193,48 +3240,36 @@ function renderDashboard() {
 }
 
 function renderDistRecords() {
-  const fm = document.getElementById("rd-member").value;
-  const fd = document.getElementById("rd-date").value;
-  const filtered = distributions.filter(d=>(["ሁሉም","All",""].includes(String(fm||"").trim())||d.member===fm)&&(!fd||d.date===fd));
-  document.getElementById("rd-count").textContent = filtered.length + " መዝገብ";
-  const list = document.getElementById("rd-list");
-  if (!filtered.length){ list.innerHTML='<div class="empty">ምንም ስርጭት አልተገኘም።</div>'; return; }
-  list.innerHTML = filtered.map(d=>{
-    const boss=d.member==="Boss", unit=escapeHTML(d.unit||""), member=escapeHTML(d.member||""), item=escapeHTML(d.item||""), date=escapeHTML(d.date||"");
+  const fm=document.getElementById("rd-member").value,fd=document.getElementById("rd-date").value;
+  const q=(document.getElementById("rd-search")?.value||"").trim().toLowerCase();
+  const filtered=distributions.filter(d=>(["ሁሉም","All",""].includes(String(fm||"").trim())||d.member===fm)&&(!fd||d.date===fd)&&(!q||[d.member,d.item,d.unit,d.source,d.notes,d.date].some(v=>String(v||"").toLowerCase().includes(q)))).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0));
+  const total=filtered.reduce((s,d)=>s+Number(d.totalAmount||0),0),summary=document.getElementById("rd-summary");
+  summary.innerHTML='<span class="records-summary-label">'+filtered.length+' distribution record'+(filtered.length===1?'':'s')+'</span><span class="records-summary-value">'+fmtFull(total)+'</span>';
+  const list=document.getElementById("rd-list");
+  if(!filtered.length){list.innerHTML='<div class="records-empty">No matching distribution records. Try changing your search or filters.</div>';return;}
+  list.innerHTML=filtered.map(d=>{
+    const boss=d.member==="Boss",member=escapeHTML(d.member||"Unknown"),item=escapeHTML(d.item||"—"),unit=escapeHTML(d.unit||""),date=escapeHTML(d.date||"");
     const qty=Number(d.totalQty||0).toLocaleString("en-US",{maximumFractionDigits:2});
-    const details=boss?'<div class="info-box"><div class="info-lbl">Account</div><div class="info-val">Owner use</div></div>':'<div class="info-box"><div class="info-lbl">ዋጋ/'+unit+'</div><div class="info-val">'+fmtFull(d.price)+'</div></div>';
-    const amount=boss?'<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>':'<div style="display:flex;justify-content:space-between;align-items:center;margin-top:13px;padding-top:13px;border-top:1px solid var(--border)"><div style="font-size:15px;color:var(--text3)">'+escapeHTML(d.rolls)+' × '+escapeHTML(d.perRoll)+' '+unit+' × '+fmtFull(d.price)+'</div><div style="font-size:20px;font-weight:900;color:var(--red)">'+fmtFull(d.totalAmount)+'</div></div>';
-    return '<div class="txn-card"><div class="txn-header"><div style="display:flex;align-items:center;gap:13px;flex:1"><div class="avatar" style="background:'+(COLORS[d.member]||"#64748b")+';width:50px;height:50px;font-size:20px">'+escapeHTML((d.member||"?")[0])+'</div><div><div style="font-weight:800;color:var(--text);font-size:18px">'+member+' <span class="txn-tag">'+unit+'</span></div><div style="font-size:15px;color:var(--text3)">'+date+'</div></div></div><button class="edit-btn" onclick="startEditDist('+Number(d.id)+')">✏️</button><button class="delete-btn" onclick="deleteDist('+Number(d.id)+')">🗑️</button></div><div style="color:var(--text2);font-size:18px;margin-bottom:13px;font-weight:600">🧵 '+item+'</div><div class="info-grid"><div class="info-box"><div class="info-lbl">ሮሎች</div><div class="info-val">'+escapeHTML(d.rolls)+'</div></div><div class="info-box"><div class="info-lbl">በክፍል</div><div class="info-val">'+escapeHTML(d.perRoll)+' '+unit+'</div></div><div class="info-box"><div class="info-lbl">ጠቅላላ</div><div class="info-val">'+qty+' '+unit+'</div></div>'+details+'</div>'+amount+(d.notes?'<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 '+escapeHTML(d.notes)+'</div>':'')+'</div>';
+    const avatarColor=COLORS[d.member]||"#64748b";
+    const detail=(label,value)=>'<div class="record-detail"><div class="record-detail-label">'+label+'</div><div class="record-detail-value">'+value+'</div></div>';
+    const price=boss?detail("Account","Owner use"):detail("Unit price",fmtFull(d.price));
+    const amount=boss?'<div class="owner-use-note">Recorded for Boss personal use. No price or payment applies.</div>':'<div class="record-total"><span class="record-total-label">Delivery value</span><span class="record-total-value debit">'+fmtFull(d.totalAmount)+'</span></div>';
+    return '<article class="record-item"><div class="record-top"><div class="record-avatar" style="background:'+avatarColor+'">'+escapeHTML((d.member||"?")[0])+'</div><div class="record-heading"><div class="record-agent">'+member+'</div><div class="record-date">'+date+'</div></div><div class="record-actions"><button class="edit-btn" aria-label="Edit distribution" title="Edit" onclick="startEditDist('+Number(d.id)+')">✎</button><button class="delete-btn" aria-label="Delete distribution" title="Delete" onclick="deleteDist('+Number(d.id)+')">×</button></div></div><div class="record-material"> '+item+'</div><div class="record-pills"><span class="record-pill">'+unit+'</span><span class="record-pill">'+escapeHTML(d.source||"Direct delivery")+'</span></div><div class="record-details">'+detail("Rolls",escapeHTML(d.rolls??"—"))+detail("Per roll",escapeHTML(d.perRoll??"—")+" "+unit)+detail("Total quantity",qty+" "+unit)+price+'</div>'+amount+(d.notes?'<div class="record-note">Note: '+escapeHTML(d.notes)+'</div>':'')+'</article>';
   }).join("");
 }
 
 function renderPayRecords() {
-  const fm = document.getElementById("rp-member").value;
-  const fd = document.getElementById("rp-date").value;
-  const filtered = payments.filter(p=>(["ሁሉም","All",""].includes(String(fm||"").trim())||p.member===fm)&&(!fd||p.date===fd));
-  document.getElementById("rp-count").textContent = filtered.length + " ክፍያ";
-  const list = document.getElementById("rp-list");
-  if (!filtered.length){ list.innerHTML='<div class="empty">ምንም ክፍያ አልተገኘም።</div>'; return; }
-  list.innerHTML = filtered.map(p=>`
-    <div class="pay-card">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:13px">
-        <div style="display:flex;align-items:center;gap:13px;flex:1">
-          <div class="avatar" style="background:${COLORS[p.member]};width:50px;height:50px;font-size:20px">${p.member[0]}</div>
-          <div>
-            <div style="font-weight:800;font-size:18px;color:var(--text)">${p.member}</div>
-            <div style="font-size:15px;color:var(--text3)">${p.date}</div>
-          </div>
-        </div>
-        <button class="edit-btn" onclick="startEditPay(${p.id})">✏️</button>
-        <button class="delete-btn" onclick="deletePay(${p.id})">🗑️</button>
-      </div>
-      <div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:13px">
-        <span class="pay-badge">🏢 ${p.company}</span>
-        <span class="pay-badge" style="background:#dcfce7;color:#15803d">🏦 ${p.method}</span>
-      </div>
-      <div style="font-size:25px;font-weight:900;color:var(--green)">${fmtFull(p.amount)}</div>
-      ${p.notes?`<div style="font-size:15px;color:var(--text3);margin-top:10px">📝 ${p.notes}</div>`:""}
-    </div>`).join("");
+  const fm=document.getElementById("rp-member").value,fd=document.getElementById("rp-date").value;
+  const q=(document.getElementById("rp-search")?.value||"").trim().toLowerCase();
+  const filtered=payments.filter(p=>(["ሁሉም","All",""].includes(String(fm||"").trim())||p.member===fm)&&(!fd||p.date===fd)&&(!q||[p.member,p.company,p.method,p.notes,p.date].some(v=>String(v||"").toLowerCase().includes(q)))).slice().sort((a,b)=>String(b.date||"").localeCompare(String(a.date||""))||Number(b.id||0)-Number(a.id||0));
+  const total=filtered.reduce((s,p)=>s+Number(p.amount||0),0);
+  document.getElementById("rp-summary").innerHTML='<span class="records-summary-label">'+filtered.length+' payment record'+(filtered.length===1?'':'s')+'</span><span class="records-summary-value">'+fmtFull(total)+'</span>';
+  const list=document.getElementById("rp-list");
+  if(!filtered.length){list.innerHTML='<div class="records-empty">No matching payment records. Try changing your search or filters.</div>';return;}
+  list.innerHTML=filtered.map(p=>{
+    const member=escapeHTML(p.member||"Unknown"),date=escapeHTML(p.date||""),color=COLORS[p.member]||"#64748b";
+    return '<article class="record-item"><div class="record-top"><div class="record-avatar" style="background:'+color+'">'+escapeHTML((p.member||"?")[0])+'</div><div class="record-heading"><div class="record-agent">'+member+'</div><div class="record-date">'+date+'</div></div><div class="record-actions"><button class="edit-btn" aria-label="Edit payment" title="Edit" onclick="startEditPay('+Number(p.id)+')">✎</button><button class="delete-btn" aria-label="Delete payment" title="Delete" onclick="deletePay('+Number(p.id)+')">×</button></div></div><div class="record-pills"><span class="record-pill">'+escapeHTML(p.company||"Company not set")+'</span><span class="record-pill">'+escapeHTML(p.method||"Method not set")+'</span></div><div class="record-total"><span class="record-total-label">Payment received</span><span class="record-total-value credit">'+fmtFull(p.amount)+'</span></div>'+(p.notes?'<div class="record-note">Reference: '+escapeHTML(p.notes)+'</div>':'')+'</article>';
+  }).join("");
 }
 
 function renderMembers() {
@@ -3267,8 +3302,8 @@ function renderMembers() {
   }).join("");
   list.innerHTML = '<div class="members-page-intro"><div class="members-page-kicker">ACCOUNT OVERVIEW</div><h2>Agent accounts</h2><p>Review deliveries, payments and outstanding balances for each agent.</p><div class="members-page-count">' + MEMBERS.length + ' accounts</div></div><div class="members-account-list">' + cards + '</div>';
 }
-function clearDistFilter(){ document.getElementById("rd-member").value="ሁሉም"; document.getElementById("rd-date").value=""; renderDistRecords(); }
-function clearPayFilter() { document.getElementById("rp-member").value="ሁሉም"; document.getElementById("rp-date").value=""; renderPayRecords(); }
+function clearDistFilter(){ document.getElementById("rd-member").value="All"; document.getElementById("rd-date").value=""; document.getElementById("rd-search").value=""; renderDistRecords(); }
+function clearPayFilter() { document.getElementById("rp-member").value="All"; document.getElementById("rp-date").value=""; document.getElementById("rp-search").value=""; renderPayRecords(); }
 
 
 // ============ ADVANCED TEXTILE MANAGEMENT ============

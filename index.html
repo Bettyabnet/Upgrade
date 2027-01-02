@@ -4005,7 +4005,18 @@ function recordSupplierPayment(){
  auditEvent("Approved supplier transfer recorded",supplier+" · "+ecMoney(amount)+" · "+reference);renderSupplierLedger();showToast("Supplier payment recorded.");
 }
 
-function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}</style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
+function ecReportHtml(title,body){const w=window.open("","_blank");if(!w){showToast("Allow pop-ups to generate the report.");return}w.document.open();w.document.write('<!doctype html><html><head><meta charset="utf-8"><title>'+ecEsc(title)+'</title><style>body{font:14px Arial,sans-serif;color:#222;margin:28px}h1{font-size:22px}h2{font-size:16px;margin-top:24px}table{border-collapse:collapse;width:100%;margin:10px 0 20px}th,td{border:1px solid #bbb;padding:8px;text-align:left}th{background:#eee}.muted{color:#666;font-size:12px}.right{text-align:right}@media print{button{display:none}body{margin:12mm}}
+/* Refined agent balance cards: lighter typography and mobile-first layout */
+#d-member-grid .member-bal-card{display:grid!important;grid-template-columns:42px minmax(0,1fr)!important;grid-template-areas:"avatar info" "amount amount"!important;align-items:center!important;gap:10px 12px!important;padding:14px 15px!important;border:1px solid var(--ui-line,var(--border2))!important;border-left:1px solid var(--ui-line,var(--border2))!important;border-radius:14px!important;box-shadow:none!important}
+#d-member-grid .avatar{grid-area:avatar;width:40px!important;height:40px!important;border-radius:11px!important;font-size:17px!important;font-weight:600!important;box-shadow:none!important}
+#d-member-grid .bal-info{grid-area:info;min-width:0}
+#d-member-grid .bal-name{font-size:16px!important;font-weight:600!important;line-height:1.3}
+#d-member-grid .bal-sub{font-size:12px!important;font-weight:400!important;margin-top:3px!important;line-height:1.4}
+#d-member-grid .progress-bar{display:none!important}
+#d-member-grid .bal-amount{grid-area:amount;display:flex!important;align-items:baseline!important;justify-content:space-between!important;gap:10px!important;text-align:left!important;border-top:1px solid var(--ui-line,var(--border2));padding-top:10px;margin-top:2px}
+#d-member-grid .bal-label{font-size:12px!important;font-weight:400!important}
+#d-member-grid .bal-val{font-size:clamp(15px,4vw,19px)!important;font-weight:600!important;letter-spacing:-.2px!important;overflow-wrap:anywhere!important;text-align:right!important}
+</style></head><body><button onclick="window.print()">Print / Save as PDF</button><h1>'+ecEsc(title)+'</h1><p class="muted">Generated '+new Date().toLocaleString()+'</p>'+body+'</body></html>');w.document.close()}
 function ecAgentTable(dateFrom,dateTo){
  return MEMBERS.map(name=>{const ds=distributions.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),ps=payments.filter(x=>x.member===name&&x.date>=dateFrom&&x.date<=dateTo),all=getMemberBalance(name),del=sumMoney(ds,x=>x.totalAmount),paid=sumMoney(ps,x=>x.amount);return {name,ds,ps,del,paid,balance:all.outstanding}}).map(x=>'<tr><td>'+ecEsc(x.name)+'</td><td>'+ecMoney(x.del)+'</td><td>'+ecMoney(x.paid)+'</td><td>'+ecMoney(x.balance)+'</td><td>'+x.ds.length+' / '+x.ps.length+'</td></tr>').join("");
 }

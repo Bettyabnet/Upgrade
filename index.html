@@ -1995,6 +1995,19 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <div id="tab-members" class="tab">
   <div class="section-title">የአባላት ሂሳብ</div>
+  <div class="form-card" style="margin-bottom:14px">
+    <div class="form-card-title">Opening agent balances · 1 January 2027</div>
+    <p class="advanced-muted">Enter each agent's unpaid balance carried forward from 31 December 2026. These amounts are added to new deliveries and reduced by payments recorded from 1 January. Enter positive ETB amounts owed to the business. Betty remains unconfirmed until her closing balance is known.</p>
+    <div class="form-grid-2">
+      <div class="form-group"><label for="opening-marta">Marta (ETB)</label><input id="opening-marta" type="number" min="0" step="0.01" value="8010497"></div>
+      <div class="form-group"><label for="opening-ashenafi">Ashenafi (ETB)</label><input id="opening-ashenafi" type="number" min="0" step="0.01" value="11269087.1"></div>
+      <div class="form-group"><label for="opening-hulu">Hulu (ETB)</label><input id="opening-hulu" type="number" min="0" step="0.01" value="6758790"></div>
+      <div class="form-group"><label for="opening-gech">Gech (ETB)</label><input id="opening-gech" type="number" min="0" step="0.01" value="0"></div>
+      <div class="form-group"><label for="opening-betty">Betty (ETB) · pending</label><input id="opening-betty" type="number" min="0" step="0.01" placeholder="Enter after 31 Dec closing"></div>
+    </div>
+    <button class="btn-primary" type="button" onclick="saveOpeningBalances()">Save opening balances</button>
+    <p class="advanced-muted" id="opening-balance-status" style="margin-top:8px">Initial balances are ready. Save after entering Betty's confirmed amount.</p>
+  </div>
   <div id="m-list"></div>
 </div>
 
@@ -2725,11 +2738,38 @@ function updateCalc() {
 }
 
 // ============ BALANCE ============
+const OPENING_BALANCE_KEY = "texa_agent_opening_balances_2027";
+const DEFAULT_OPENING_BALANCES = {Marta:8010497,Ashenafi:11269087.1,Hulu:6758790,Gech:0,Betty:null};
+function readOpeningBalances(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(OPENING_BALANCE_KEY)||"null");
+    return saved&&typeof saved==="object"?{...DEFAULT_OPENING_BALANCES,...saved}:{...DEFAULT_OPENING_BALANCES};
+  }catch(e){return {...DEFAULT_OPENING_BALANCES};}
+}
+function saveOpeningBalances(){
+  const fields={Marta:"opening-marta",Ashenafi:"opening-ashenafi",Hulu:"opening-hulu",Gech:"opening-gech",Betty:"opening-betty"};
+  const values={};
+  for(const [name,id] of Object.entries(fields)){
+    const raw=document.getElementById(id)?.value??"";
+    if(raw.trim()===""){values[name]=null;continue;}
+    const n=Number(raw);
+    if(!Number.isFinite(n)||n<0){showToast("Enter a valid non-negative opening balance for "+name+".");return;}
+    values[name]=Math.round(n*100)/100;
+  }
+  localStorage.setItem(OPENING_BALANCE_KEY,JSON.stringify(values));
+  auditEvent("Agent opening balances saved","Opening balances as of 31 December 2026");
+  renderMembers();updatePayBalance();renderDashboard();renderReports();renderEmployeeCenter();
+  const status=document.getElementById("opening-balance-status");
+  if(status)status.textContent=values.Betty===null?"Saved. Betty's opening balance is still pending confirmation.":"Saved. All five opening balances are confirmed.";
+  showToast("Opening agent balances saved.");
+}
 function getMemberBalance(name) {
-  if (name === "Boss") return { totalDist: 0, totalPaid: 0, outstanding: 0 };
+  if (name === "Boss") return { totalDist: 0, totalPaid: 0, opening:0, outstanding: 0 };
+  const opening=readOpeningBalances()[name];
+  const openingAmount=opening===null||opening===undefined?0:Number(opening)||0;
   const totalDist = sumMoney(distributions.filter(d=>d.member===name && d.member!=="Boss"),d=>d.totalAmount);
   const totalPaid = sumMoney(payments.filter(p=>p.member===name),p=>p.amount);
-  return { totalDist, totalPaid, outstanding: totalDist - totalPaid };
+  return { totalDist, totalPaid, opening:openingAmount, openingConfirmed:opening!==null&&opening!==undefined, outstanding: openingAmount + totalDist - totalPaid };
 }
 
 function updatePayBalance() {
@@ -3205,6 +3245,11 @@ function renderPayRecords() {
 function renderMembers() {
   const list = document.getElementById("m-list");
   if (!list) return;
+  const opening=readOpeningBalances();
+  const openingInputs={Marta:"opening-marta",Ashenafi:"opening-ashenafi",Hulu:"opening-hulu",Gech:"opening-gech",Betty:"opening-betty"};
+  Object.entries(openingInputs).forEach(([name,id])=>{const el=document.getElementById(id);if(el&&document.activeElement!==el)el.value=opening[name]===null||opening[name]===undefined?"":String(opening[name]);});
+  const status=document.getElementById("opening-balance-status");
+  if(status)status.textContent=opening.Betty===null||opening.Betty===undefined?"Betty's 31 December balance is pending confirmation. Other opening balances are loaded.":"All opening balances are saved.";
   const cards = MEMBERS.map(name => {
     const bal = getMemberBalance(name);
     const color = COLORS[name] || "var(--gold)";

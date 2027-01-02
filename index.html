@@ -1659,31 +1659,6 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 
 <main>
 
-<!-- ========== MATERIALS ========== -->
-
-<div id="tab-materials" class="tab">
-  <div class="section-title">🧵 ጨርቅ ና ዋጋ</div>
-
-  <!-- Incoming Materials Section -->
-
-  <div class="form-card">
-    <div class="form-card-title">➕ አዲስ ጨርቅ ጨምር</div>
-    <div class="add-material-form">
-      <input type="text" id="m-name" placeholder="ጨርቅ ስም" class="form-input">
-      <input type="number" id="m-price" placeholder="ዋጋ (ብር)" min="0" step="0.01" class="form-input">
-      <button class="btn-primary" onclick="addMaterial()">✅ ጨምር</button>
-    </div>
-    <p class="form-hint">የጨርቅ ስምና ዋጋ እዚህ ያስገቡ። ዋጋውን በኋላ Edit በመጫን ማዘመን ይችላሉ።</p>
-    <button class="btn-sm btn-delete" style="margin-top:10px" onclick="clearAllMaterials()">🗑️ ሁሉንም ጨርቅና ዋጋ አጥፋ</button>
-  </div>
-
-  <div class="material-list" id="material-list"></div>
-
-
-
-</div>
-
-
 <div id="tab-boss-store" class="tab">
   <div class="section-title">🏬 Boss Store</div>
   <section class="form-card" id="boss-store-dashboard">
@@ -2621,7 +2596,7 @@ function dismissBanner() {
 }
 
 // ============ TAB NAVIGATION ============
-const PAGE_ORDER=["dashboard","materials","boss-store","add","payment","records","members","reports","history","settings","employee"];
+const PAGE_ORDER=["dashboard","boss-store","add","payment","records","members","reports","history","settings","employee"];
 function showTab(id, btn, slideDirection) {
   const target=document.getElementById("tab-"+id);
   if(!target)return;
